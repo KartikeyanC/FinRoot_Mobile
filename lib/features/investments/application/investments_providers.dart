@@ -2,9 +2,12 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/money/money.dart';
+import '../../../domain/constants.dart';
+import '../../transactions/data/transactions_repository.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../data/investments_gateway.dart';
 import '../data/live_price_gateway.dart';
+import '../domain/dividend_links.dart';
 import '../domain/investment.dart';
 import '../domain/live_price.dart';
 
@@ -94,3 +97,33 @@ final livePricesUnavailableProvider = Provider<bool>((ref) {
   final prices = ref.watch(holdingPricesProvider).value;
   return prices is LivePrices && prices.lookupFailed;
 }, name: 'livePricesUnavailable');
+
+/// Dividends received per stock ([stockKeyOf]): the Dividend-category income
+/// on this phone, each linked to the holding whose company paid it
+/// (`dividend_links.dart`). The phone keeps about the last 180 days, so older
+/// dividends show on the web only.
+final holdingDividendsProvider = StreamProvider<Map<String, DividendTotal>>((
+  ref,
+) {
+  final tenantId = ref.watch(currentTenantIdProvider);
+  final records = ref.watch(investmentsProvider).value ?? const [];
+  if (tenantId == null || records.isEmpty) return Stream.value(const {});
+  return ref
+      .watch(transactionsRepositoryProvider)
+      .watchLedger(
+        tenantId,
+        type: TxnType.income,
+        categories: const {'Dividend'},
+        limit: 1000,
+      )
+      .map(
+        (txns) => dividendsByStock([
+          for (final t in txns)
+            (
+              description: t.description ?? '',
+              amount: t.amount.amount.toDouble(),
+              date: t.occurredAt,
+            ),
+        ], records),
+      );
+}, name: 'holdingDividends');

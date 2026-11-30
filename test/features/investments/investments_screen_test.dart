@@ -1,6 +1,7 @@
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/domain/constants.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
+import 'package:finroot_mobile/features/investments/domain/dividend_links.dart';
 import 'package:finroot_mobile/features/investments/domain/investment.dart';
 import 'package:finroot_mobile/features/investments/presentation/investments_screen.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
@@ -33,6 +34,7 @@ InvestmentRecord _rec(
 Widget _host({
   MenuStatus menu = MenuStatus.available,
   List<InvestmentRecord> records = const [],
+  Map<String, DividendTotal> dividends = const {},
 }) {
   return ProviderScope(
     overrides: [
@@ -40,6 +42,7 @@ Widget _host({
       menuStatusProvider(FeatureMenu.investments).overrideWithValue(menu),
       investmentsProvider.overrideWith((ref) async => records),
       holdingPricesProvider.overrideWith((ref) async => const {}),
+      holdingDividendsProvider.overrideWith((ref) => Stream.value(dividends)),
       priceAlertsProvider.overrideWith((ref) async => const []),
       alertPricesProvider.overrideWith((ref) async => const {}),
     ],
@@ -141,6 +144,37 @@ void main() {
     expect(find.text('Edit holding'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     expect(find.text('P&L'), findsWidgets);
+  });
+
+  testWidgets('a holding shows the dividends linked to it', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        records: [
+          const InvestmentRecord(
+            id: 'pfc',
+            asset: 'stocks',
+            currency: 'INR',
+            fields: {'name': 'PFC', 'ticker': 'NSE:PFC', 'qty': '18', 'buy': '85.61'},
+            derived: {'total': 1540.95},
+          ),
+          const InvestmentRecord(
+            id: 'tmb',
+            asset: 'stocks',
+            currency: 'INR',
+            fields: {'name': 'TMB', 'ticker': 'NSE:TMB', 'qty': '24', 'buy': '453.22'},
+            derived: {'total': 10877.35},
+          ),
+        ],
+        dividends: {
+          'PFC': DividendTotal(total: 73.8, count: 1, last: DateTime(2026, 11, 30)),
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    expect(find.text('Qty. 18  •  Avg. 85.61  •  Div. 73.80'), findsOneWidget);
+    expect(find.text('Qty. 24  •  Avg. 453.22'), findsOneWidget);
   });
 
   testWidgets('price alerts are a tab of Investments', (tester) async {

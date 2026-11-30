@@ -12,6 +12,7 @@ import '../../price_alerts/presentation/price_alerts_screen.dart'
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
 import '../domain/bond.dart';
+import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
@@ -55,6 +56,10 @@ class HoldingRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final prices = ref.watch(holdingPricesProvider).value ?? const {};
     final h = figuresFor(item, prices);
+    final stock = stockKeyOf(h.record);
+    final dividends = stock == null
+        ? null
+        : ref.watch(holdingDividendsProvider).value?[stock];
     final palette = context.palette;
     final gainColor = h.up ? context.finance.income : context.finance.expense;
     const tabular = [FontFeature.tabularFigures()];
@@ -75,6 +80,8 @@ class HoldingRow extends ConsumerWidget {
       if (h.qty > 0) 'Qty. ${qtyLabel(h.qty)}',
       if (h.avgPrice > 0) 'Avg. ${plainAmount(h.avgPrice, h.currency)}',
       if (h.isGroup) '${h.lots.length} buys',
+      // Dividends linked to this stock (dividend_links.dart).
+      if (dividends != null) 'Div. ${plainAmount(dividends.total, 'INR')}',
     ];
 
     return Semantics(
