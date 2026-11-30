@@ -39,38 +39,45 @@ class SupabaseReceiptScanGateway implements ReceiptScanGateway {
         );
       }
       return ScanResult.fromJson(Map<String, dynamic>.from(data));
-    } on FunctionException catch (e, stack) {
-      throw _mapFunctionError(e, stack);
+    } on FunctionException catch (e) {
+      throw receiptScanFailure(e);
     } catch (error, stack) {
       if (error is Failure) rethrow;
       throw mapError(error, stack);
     }
   }
+}
 
-  Failure _mapFunctionError(FunctionException e, StackTrace stack) {
-    if (e is FunctionsFetchException) return NetworkFailure(cause: e);
-    final detail = e.details;
-    final message = detail is Map && detail['error'] is String
-        ? detail['error'] as String
-        : null;
-    return switch (e.status) {
-      401 => AuthFailure.sessionExpired(),
-      403 => const PermissionFailure(
-        message: 'Bill scan isn\'t available in this workspace.',
-      ),
-      429 => ValidationFailure(
-        message ?? 'Daily scan limit reached. Try again tomorrow.',
-        cause: e,
-      ),
-      422 => ValidationFailure(
-        message ?? 'Could not read that receipt — try a clearer photo.',
-        cause: e,
-      ),
-      400 => ValidationFailure(message ?? 'That receipt could not be sent.',
-          cause: e),
-      _ => UnexpectedFailure(cause: e),
-    };
-  }
+/// What a failed `scan-receipt` call means to the person. The function puts
+/// a sentence in `{ error }` (the Gemini model gone, the service busy, no
+/// key on the server ...); show it rather than a bare "something went wrong".
+Failure receiptScanFailure(FunctionException e) {
+  if (e is FunctionsFetchException) return NetworkFailure(cause: e);
+  final detail = e.details;
+  final message = detail is Map && detail['error'] is String
+      ? detail['error'] as String
+      : null;
+  return switch (e.status) {
+    401 => AuthFailure.sessionExpired(),
+    403 => const PermissionFailure(
+      message: 'Bill scan isn\'t available in this workspace.',
+    ),
+    429 => ValidationFailure(
+      message ?? 'Daily scan limit reached. Try again tomorrow.',
+      cause: e,
+    ),
+    422 => ValidationFailure(
+      message ?? 'Could not read that receipt — try a clearer photo.',
+      cause: e,
+    ),
+    400 => ValidationFailure(
+      message ?? 'That receipt could not be sent.',
+      cause: e,
+    ),
+    500 || 502 || 503 when message != null && message.trim().isNotEmpty =>
+      ValidationFailure(message, cause: e),
+    _ => UnexpectedFailure(cause: e),
+  };
 }
 
 final receiptScanGatewayProvider = Provider<ReceiptScanGateway>(
