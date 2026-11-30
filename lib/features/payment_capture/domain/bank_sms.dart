@@ -29,6 +29,7 @@ class BankSmsExtract {
     this.reference,
     this.paymentMode,
     this.bank,
+    this.dividend = false,
   });
 
   final Decimal amount;
@@ -46,6 +47,9 @@ class BankSmsExtract {
   final String? reference;
   final String? paymentMode;
   final String? bank;
+
+  /// A dividend credit; [merchant] is then the company that paid it.
+  final bool dividend;
 
   /// The key the database de-duplicates on (`raw_payload_hash`).
   String hashFor(String userId) => rawPayloadHash(
@@ -86,6 +90,7 @@ BankSmsExtract bankSmsExtractOf(DetectedPayment p) => BankSmsExtract(
   reference: p.reference,
   paymentMode: p.paymentMode,
   bank: p.bank,
+  dividend: p.dividend,
 );
 
 /// `sms` when a bank SMS was among the payment's sources, else `notification`

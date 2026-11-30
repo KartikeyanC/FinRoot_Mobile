@@ -3,6 +3,7 @@ import 'package:decimal/decimal.dart';
 import '../../../core/money/money.dart';
 import '../../../domain/constants.dart';
 import '../../transactions/domain/transaction.dart';
+import 'dividend_sms.dart';
 import 'sms_fields.dart';
 
 /// One notification the Android listener kept because it looked like a
@@ -50,6 +51,7 @@ class DetectedPayment {
     this.paymentMode,
     this.accountLast4,
     this.bank,
+    this.dividend = false,
   });
 
   final List<String> noticeIds;
@@ -73,8 +75,12 @@ class DetectedPayment {
   /// Part of the ingest de-dup key (`ingest_hash.dart`).
   final String? accountLast4;
 
-  /// The bank, from an SMS sender id ("AD-HDFCBK" → "HDFC Bank").
+  /// The bank, from an SMS sender id ("AD-HDFCBK" → "HDFC Bank") or the
+  /// alert's sign-off ("- TMB").
   final String? bank;
+
+  /// A dividend credit; [counterparty] is then the company that paid it.
+  final bool dividend;
 
   String get id => noticeIds.first;
 
@@ -82,6 +88,8 @@ class DetectedPayment {
 
   /// "Paid to Ravi Kumar" / "Received from Swiggy" / "Payment".
   String get headline => switch ((direction, counterparty)) {
+    (PaymentDirection.received, final String who) when dividend =>
+      'Dividend from $who',
     (PaymentDirection.paid, final String who) => 'Paid to $who',
     (PaymentDirection.received, final String who) => 'Received from $who',
     (PaymentDirection.paid, null) => 'Payment made',
@@ -99,6 +107,7 @@ class DetectedPayment {
     paymentMode: paymentMode ?? o.paymentMode,
     accountLast4: accountLast4 ?? o.accountLast4,
     bank: bank ?? o.bank,
+    dividend: dividend || o.dividend,
   );
 }
 
@@ -231,10 +240,21 @@ DetectedPayment? parsePaymentNotice(PaymentNotice n) {
       ? PaymentDirection.paid
       : PaymentDirection.received;
 
-  var who = _firstName(
-    direction == PaymentDirection.paid ? _paidTo : _receivedFrom,
-    text,
-  );
+  // A NACH credit names its payer ("NACH-ECS-POWER FINANCE CORPO") more
+  // cleanly than any "from …" / "by …" reading of the same text.
+  final payer = direction == PaymentDirection.received
+      ? achPayerIn(text)
+      : null;
+  final dividend =
+      direction == PaymentDirection.received &&
+      looksLikeDividend(text, payer: payer);
+
+  var who =
+      payer ??
+      _firstName(
+        direction == PaymentDirection.paid ? _paidTo : _receivedFrom,
+        text,
+      );
   // App notifications often put the person in the title ("Ravi Kumar" /
   // "You paid ₹200"). An SMS title is the bank's sender id — never a payee.
   if (who == null && !isSms) {
@@ -276,7 +296,8 @@ DetectedPayment? parsePaymentNotice(PaymentNotice n) {
     reference: ref,
     paymentMode: mode,
     accountLast4: accountLast4In(text),
-    bank: isSms ? bankFromSender(n.title) : null,
+    bank: isSms ? bankFromSender(n.title) ?? bankSignOffIn(n.text) : null,
+    dividend: dividend,
   );
 }
 

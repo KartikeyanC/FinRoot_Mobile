@@ -11,6 +11,7 @@ import '../../quick_add/presentation/quick_add_sheet.dart';
 import '../application/payment_capture_controller.dart';
 import '../data/payment_capture_gateway.dart';
 import '../domain/detected_payment.dart';
+import '../domain/dividend_sms.dart';
 
 /// Payments FinRoot noticed in your UPI / bank app notifications, waiting for
 /// one tap to add (or ignore). Nothing reaches the ledger without that tap.
@@ -295,12 +296,21 @@ Future<bool?> openQuickAddForPayment(BuildContext context, DetectedPayment p) =>
       prefill: QuickAddPrefill(
         amount: p.amount,
         // The note is what identifies the payment later (and is searchable).
+        // A dividend's says who paid it and which account it reached.
         note: [
-          if (p.counterparty != null) p.headline,
+          if (p.dividend)
+            dividendNote(
+              company: p.counterparty,
+              bank: p.bank,
+              accountLast4: p.accountLast4,
+            )
+          else if (p.counterparty != null)
+            p.headline,
           if (p.reference != null) 'Ref ${p.reference}',
-        ].join(' · '),
+        ].where((s) => s.isNotEmpty).join(' · '),
         paymentMode: p.paymentMode,
         occurredAt: p.occurredAt,
+        category: p.dividend ? 'Dividend' : null,
       ),
     );
 

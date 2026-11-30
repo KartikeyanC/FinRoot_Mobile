@@ -37,6 +37,7 @@ DetectedPayment? paymentFromSharedText(String text, {required DateTime now}) {
     paymentMode: p.paymentMode,
     accountLast4: p.accountLast4,
     bank: p.bank,
+    dividend: p.dividend,
   );
 }
 

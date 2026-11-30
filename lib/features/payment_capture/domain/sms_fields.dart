@@ -13,10 +13,10 @@ RegExp _re(String p) => RegExp(p, caseSensitive: false);
 
 final _accountPatterns = <RegExp>[
   // "A/c XX5678", "a/c no. XXXXXX5678", "Acct *5678", "card no. XX4321",
-  // "A/C **5678", "AC X5678", "Card xx4321"
+  // "A/C **5678", "AC X5678", "Card xx4321", "A/c No: XXXXXXXXX316789"
   _re(
     r'\b(?:a/?c|acct|account|card|ac)\b(?:\s*(?:no|number)\.?)?'
-    r'[\s:.-]*[x*•]+[\s-]*(\d{4})\b',
+    r'[\s:.-]*[x*•]+[\s-]*\d*(\d{4})\b',
   ),
   // "card ending 4321", "A/c ending with 1234", "Card ending in XX4321"
   _re(
@@ -293,6 +293,11 @@ const _senderBanks = <String, String>{
   'SCBANK': 'Standard Chartered',
   'PAYTMB': 'Paytm Payments Bank',
   'AIRBNK': 'Airtel Payments Bank',
+  // After PAYTMB, which also contains TMB.
+  'TMB': 'Tamilnad Mercantile Bank',
+  'KVB': 'Karur Vysya Bank',
+  'CUB': 'City Union Bank',
+  'INDBNK': 'Indian Bank',
 };
 
 /// "HDFC Bank" for "AD-HDFCBK", or null for a sender that is not a known bank.
@@ -302,4 +307,15 @@ String? bankFromSender(String sender) {
     if (id.contains(e.key)) return e.value;
   }
   return null;
+}
+
+// "… under NACH-ECS-POWER FINANCE CORPO - TMB", "… call 1800111109. -SBI"
+final _signOff = RegExp(r'\s-\s*([A-Za-z][A-Za-z &]{1,30}?)\s*\.?$');
+
+/// The bank that signed the alert off at its end ("- TMB" → "Tamilnad
+/// Mercantile Bank"), for a message whose sender id is unknown (pasted or
+/// shared), or null.
+String? bankSignOffIn(String text) {
+  final m = _signOff.firstMatch(text.trim());
+  return m == null ? null : bankFromSender(m.group(1)!);
 }

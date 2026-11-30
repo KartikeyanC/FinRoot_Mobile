@@ -16,6 +16,7 @@ import '../../../domain/constants.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
 import '../../payment_capture/domain/bank_sms.dart';
+import '../../payment_capture/domain/dividend_sms.dart';
 import '../../payment_capture/domain/ingest_hash.dart';
 import '../../payment_capture/domain/sms_fields.dart';
 import '../../sync/application/sync_engine.dart';
@@ -288,11 +289,22 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           date: printed ?? now,
           type: income ? 'income' : 'expense',
           amount: e.amount,
-          category: income ? 'Other' : 'Uncategorized',
-          description: [
-            ?e.merchant,
-            if (e.paymentMode != null) 'via ${e.paymentMode}',
-          ].join(' '),
+          category: e.dividend
+              ? 'Dividend'
+              : income
+              ? 'Other'
+              : 'Uncategorized',
+          // A dividend keeps who paid it and which account it reached.
+          description: e.dividend
+              ? dividendNote(
+                  company: e.merchant,
+                  bank: e.bank,
+                  accountLast4: e.accountLast4,
+                )
+              : [
+                  ?e.merchant,
+                  if (e.paymentMode != null) 'via ${e.paymentMode}',
+                ].join(' '),
         ),
       );
     }

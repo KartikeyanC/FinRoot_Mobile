@@ -100,6 +100,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         _note.text = p.note ?? '';
         _paymentMode = p.paymentMode;
         _occurredAt = p.occurredAt ?? _occurredAt;
+        _category = p.category;
       }
     }
   }
@@ -370,6 +371,7 @@ class QuickAddPrefill {
     this.note,
     this.paymentMode,
     this.occurredAt,
+    this.category,
   });
 
   final Money? amount;
@@ -378,6 +380,9 @@ class QuickAddPrefill {
   /// One of kPaymentModes.
   final String? paymentMode;
   final DateTime? occurredAt;
+
+  /// A category of the entry's kind ("Dividend" for a dividend credit).
+  final String? category;
 }
 
 // ---------------------------------------------------------------------------
