@@ -18,6 +18,7 @@ import '../../application/home_wealth.dart';
 import '../../domain/home_layout.dart';
 import '../../domain/wealth_figures.dart';
 import 'home_parts.dart';
+import 'wealth_charts.dart';
 
 /// One of the web dashboard's "Wealth" cards (`DashboardWealth.tsx`), rebuilt
 /// for the phone in NineFlow's structure: the heads-up pill, the net-worth
@@ -94,12 +95,13 @@ class WealthBlock extends ConsumerWidget {
             Stat('${w.summary.transactionCount}', 'Entries'),
         ]);
       case HomeBlock.cashFlow:
-        return _CashFlowPanel(
-          inflows: w.summary.categoryIncome.take(4).toList(),
-          outflows: w.summary.categorySpend.take(4).toList(),
-          incomeMom: w.incomeMom,
-          maskIncome: ref.watch(incomePrivacyProvider).masked,
+        return CashFlowMonthsCard(
+          months: w.flowMonths,
+          masked: ref.watch(incomePrivacyProvider).masked,
         );
+      case HomeBlock.budgets:
+        if (!can(FeatureMenu.budget)) return const SizedBox.shrink();
+        return const BudgetRingsCard();
       case HomeBlock.health:
         return _HealthPanel(w.health);
       case HomeBlock.spending:
@@ -110,10 +112,10 @@ class WealthBlock extends ConsumerWidget {
         return _UpcomingBills(w.upcoming.take(4).toList());
       case HomeBlock.investments:
         if (!can(FeatureMenu.investments)) return const SizedBox.shrink();
-        return _InvestmentPanel(
+        return InvestmentsByTypeCard(
+          groups: w.investmentGroups,
           current: w.investedCurrent,
           invested: w.invested,
-          series: w.investmentSeries,
         );
       case HomeBlock.recent:
       case HomeBlock.trackers:
@@ -139,6 +141,8 @@ bool wealthBlockShows(WidgetRef ref, HomeBlock block) {
     HomeBlock.cashFlow ||
     HomeBlock.health => true,
     HomeBlock.spending => can(FeatureMenu.expenses),
+    HomeBlock.budgets =>
+      can(FeatureMenu.budget) && ref.watch(homeBudgetsProvider).isNotEmpty,
     HomeBlock.bills => can(FeatureMenu.reminders),
     HomeBlock.investments => can(FeatureMenu.investments),
     HomeBlock.recent || HomeBlock.trackers || HomeBlock.insights => false,
@@ -499,146 +503,6 @@ class _HealthPanel extends StatelessWidget {
   }
 }
 
-// ─────────────────────────── cash flow ───────────────────────────
-
-class _CashFlowPanel extends StatelessWidget {
-  const _CashFlowPanel({
-    required this.inflows,
-    required this.outflows,
-    required this.incomeMom,
-    this.maskIncome = false,
-  });
-  final List<CategorySpendPoint> inflows;
-  final List<CategorySpendPoint> outflows;
-  final bool maskIncome;
-  final double? incomeMom;
-
-  @override
-  Widget build(BuildContext context) {
-    final values = [
-      ...inflows,
-      ...outflows,
-    ].map((c) => c.amount.amount.toDouble());
-    final max = values.isEmpty ? 1.0 : math.max(1.0, values.reduce(math.max));
-    final mom = incomeMom;
-    return HomeSection(
-      title: 'Cash flow',
-      trailing: mom == null
-          ? null
-          : TonePill(
-              '${mom >= 0 ? '+' : ''}${mom.toStringAsFixed(1)}% income',
-              mom >= 0 ? HomeTone.mint : HomeTone.coral,
-              dot: false,
-            ),
-      child: inflows.isEmpty && outflows.isEmpty
-          ? const HomeEmpty(
-              icon: Icons.show_chart_rounded,
-              title: 'No cash flow yet',
-              message: 'Log income and expenses to see your flow.',
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (inflows.isNotEmpty)
-                  _FlowGroup(
-                    'In',
-                    inflows,
-                    max,
-                    income: true,
-                    masked: maskIncome,
-                  ),
-                if (inflows.isNotEmpty && outflows.isNotEmpty)
-                  const SizedBox(height: AppSpacing.lg),
-                if (outflows.isNotEmpty)
-                  _FlowGroup('Out', outflows, max, income: false),
-              ],
-            ),
-    );
-  }
-}
-
-class _FlowGroup extends StatelessWidget {
-  const _FlowGroup(
-    this.label,
-    this.rows,
-    this.max, {
-    required this.income,
-    this.masked = false,
-  });
-
-  /// Show amounts as ₹ •••• (hidden income).
-  final bool masked;
-  final String label;
-  final List<CategorySpendPoint> rows;
-  final double max;
-  final bool income;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final color = income ? context.finance.income : context.finance.expense;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Eyebrow(label, color: color),
-        const SizedBox(height: AppSpacing.sm),
-        for (final r in rows)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        r.category,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.bodyStrong.copyWith(
-                          color: palette.ink,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      masked
-                          ? kIncomeMask
-                          : MoneyFormat.compact(r.amount.amount.toDouble()),
-                      maxLines: 1,
-                      style: _num(context, 14),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                ClipRRect(
-                  borderRadius: AppRadius.chip,
-                  child: Container(
-                    height: 8,
-                    color: palette.line,
-                    alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      heightFactor: 1,
-                      widthFactor: math
-                          .max(0.04, r.amount.amount.toDouble() / max)
-                          .clamp(0.0, 1.0),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: color,
-                          borderRadius: AppRadius.chip,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 // ─────────────────────────── net spending donut ───────────────────────────
 
 class _SpendingDonut extends StatefulWidget {
@@ -922,129 +786,4 @@ class _UpcomingBills extends StatelessWidget {
             ),
     );
   }
-}
-
-// ─────────────────────────── investment performance ───────────────────────────
-
-class _InvestmentPanel extends StatelessWidget {
-  const _InvestmentPanel({
-    required this.current,
-    required this.invested,
-    required this.series,
-  });
-  final double current;
-  final double invested;
-  final List<double> series;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final delta = current - invested;
-    final pct = invested > 0 ? delta / invested * 100 : 0.0;
-    final up = delta >= 0;
-    return HomeSection(
-      title: 'Investments',
-      trailing: invested > 0
-          ? TonePill(
-              '${up ? '+' : ''}${pct.toStringAsFixed(1)}%',
-              up ? HomeTone.mint : HomeTone.coral,
-              dot: false,
-            )
-          : null,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              MoneyFormat.money(current),
-              style: AppTypography.display.copyWith(
-                color: palette.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          if (series.isEmpty) ...[
-            const SizedBox(height: AppSpacing.lg),
-            const HomeEmpty(
-              icon: Icons.stacked_line_chart_rounded,
-              title: 'No holdings yet',
-              message:
-                  'Add holdings on the Investments page to track performance.',
-            ),
-          ] else ...[
-            const SizedBox(height: AppSpacing.md),
-            SizedBox(
-              height: 110,
-              width: double.infinity,
-              child: CustomPaint(painter: _AreaPainter(series, palette.accent)),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'Cumulative value across ${series.length} holding${series.length == 1 ? '' : 's'}.',
-              style: AppTypography.label.copyWith(
-                color: palette.muted,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// The web's monotone area chart (35% → 0 fill).
-class _AreaPainter extends CustomPainter {
-  _AreaPainter(this.values, this.color);
-  final List<double> values;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.isEmpty) return;
-    final max = values.reduce(math.max);
-    const pad = 6.0;
-    final w = size.width - pad * 2;
-    final h = size.height - pad;
-    final pts = [
-      for (var i = 0; i < values.length; i++)
-        Offset(
-          pad + (values.length == 1 ? w / 2 : w * i / (values.length - 1)),
-          pad + h - (max > 0 ? values[i] / max * h : 0),
-        ),
-    ];
-    final line = Path()..moveTo(pts.first.dx, pts.first.dy);
-    for (var i = 1; i < pts.length; i++) {
-      final a = pts[i - 1];
-      final b = pts[i];
-      final mx = (a.dx + b.dx) / 2;
-      line.cubicTo(mx, a.dy, mx, b.dy, b.dx, b.dy);
-    }
-    final area = Path.from(line)
-      ..lineTo(pts.last.dx, size.height)
-      ..lineTo(pts.first.dx, size.height)
-      ..close();
-    canvas.drawPath(
-      area,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: 0.35), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      line,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_AreaPainter old) =>
-      old.values != values || old.color != color;
 }

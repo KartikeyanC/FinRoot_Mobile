@@ -10,6 +10,7 @@ export 'components/app_card.dart';
 export 'components/badges.dart';
 export 'components/bulk_select.dart';
 export 'components/button_styles.dart';
+export 'components/capsule_charts.dart';
 export 'components/content_bounds.dart';
 export 'components/gradient_fab.dart';
 export 'components/hit_slop.dart';

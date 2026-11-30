@@ -3,13 +3,16 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/error/failure.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/money_format.dart';
 import '../../../core/time/relative_time.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/presentation/wealth_kit.dart';
+import '../../home/domain/home_charts.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
 import '../../workspace/application/workspace_providers.dart';
@@ -102,129 +105,142 @@ class NetWorthScreen extends ConsumerWidget {
   }
 }
 
-class _HeadlineCard extends StatelessWidget {
+class _HeadlineCard extends StatefulWidget {
   const _HeadlineCard({required this.totals, required this.history});
   final NetWorthTotals totals;
   final List<NetWorthPoint> history;
 
   @override
+  State<_HeadlineCard> createState() => _HeadlineCardState();
+}
+
+/// The headline figure over capsule columns from the ₹0 line, one per month
+/// (design v2). While net worth is below zero they hang down, so you watch
+/// them shrink. The range row above picks how many months.
+class _HeadlineCardState extends State<_HeadlineCard> {
+  WorthRange _range = WorthRange.y1;
+  int? _picked;
+
+  @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     final finance = context.finance;
+    final totals = widget.totals;
+    final history = widget.history;
+    final monthly = monthlyNetWorth([
+      for (final p in history)
+        (on: p.capturedOn, value: p.netWorth.amount.toDouble()),
+    ]);
+    final byMonth = monthly.length >= 2;
+    // Under two months recorded: one column a day, the last fortnight.
+    final days = history.length > 14
+        ? history.sublist(history.length - 14)
+        : history;
+    final points = byMonth
+        ? [
+            for (final m in _range.take(monthly))
+              (label: DateFormat('MMM').format(m.month), value: m.value),
+          ]
+        : [
+            for (final p in days)
+              (
+                label: DateFormat('d MMM').format(p.capturedOn),
+                value: p.netWorth.amount.toDouble(),
+              ),
+          ];
 
     String? status;
     var up = true;
-    if (history.length >= 2) {
-      final delta = history.last.netWorth - history.first.netWorth;
-      up = delta.amount.sign >= 0;
-      status =
-          '${up ? '+' : '-'}${delta.abs.formatShort()} since '
-          '${RelativeTime.dayLabel(history.first.capturedOn)}';
+    if (points.length >= 2) {
+      final delta = points.last.value - points.first.value;
+      up = delta >= 0;
+      final amount = MoneyFormat.short(delta.abs());
+      status = byMonth
+          ? '${up ? '▲' : '▼'} $amount in ${_range.span}'
+          : '${up ? '+' : '-'}$amount since '
+                '${RelativeTime.dayLabel(days.first.capturedOn)}';
     }
+    final sel = points.isEmpty
+        ? 0
+        : (_picked ?? points.length - 1).clamp(0, points.length - 1);
 
-    return MetricCard(
-      eyebrow: 'Net worth',
-      figure: totals.netWorth.formatShort(),
-      status: status ?? 'Assets minus liabilities',
-      statusColor: status == null
-          ? palette.muted
-          : (up ? finance.income : finance.expense),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (history.length >= 2) ...[
-            _Sparkline(
-              values: [
-                for (final p in history) p.netWorth.amount.toDouble(),
-              ],
-              color: up ? finance.income : finance.expense,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-          ],
-          SplitBar([
-            BarSegment(
-              'Assets',
-              totals.assets.amount.toDouble(),
-              palette.accent,
-              amountLabel: totals.assets.formatShort(),
-            ),
-            BarSegment(
-              'Liabilities',
-              totals.liabilities.amount.toDouble(),
-              Tones.coral(context).fg,
-              amountLabel: totals.liabilities.formatShort(),
-            ),
-          ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (byMonth) ...[
+          FilterPills<WorthRange>(
+            options: [
+              for (final r in WorthRange.values) FilterPill(r, r.label),
+            ],
+            selected: _range,
+            onSelected: (r) => setState(() {
+              _range = r;
+              _picked = null;
+            }),
+          ),
+          const SizedBox(height: AppSpacing.md),
         ],
-      ),
+        MetricCard(
+          eyebrow: 'Net worth',
+          figure: totals.netWorth.formatShort(),
+          status: status ?? 'Assets minus liabilities',
+          statusColor: status == null
+              ? palette.muted
+              : (up ? finance.income : finance.expense),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (points.length >= 2) ...[
+                CapsuleColumns(
+                  key: const Key('net-worth-chart'),
+                  columns: [
+                    for (final p in points)
+                      CapsuleColumn(label: p.label, value: p.value),
+                  ],
+                  selected: sel,
+                  onSelect: (i) => setState(() => _picked = i),
+                  zeroLine: true,
+                  bubble: (i) {
+                    final p = points[i];
+                    if (i == 0) return (MoneyFormat.money(p.value), p.label);
+                    final ch = p.value - points[i - 1].value;
+                    return (
+                      MoneyFormat.money(p.value),
+                      '${p.label} · ${ch >= 0 ? '▲' : '▼'} ${MoneyFormat.short(ch.abs())}',
+                    );
+                  },
+                  semanticsLabel:
+                      'Net worth by ${byMonth ? 'month' : 'day'}: ${[for (final p in points) '${p.label} ${MoneyFormat.money(p.value)}'].join(', ')}',
+                  height: 188,
+                  maxBarWidth: 20,
+                  labelStep: points.length > 10
+                      ? 3
+                      : points.length > 6
+                      ? 2
+                      : 1,
+                ),
+                const SizedBox(height: AppSpacing.lg),
+              ],
+              SplitBar([
+                BarSegment(
+                  'Assets',
+                  totals.assets.amount.toDouble(),
+                  palette.accent,
+                  amountLabel: totals.assets.formatShort(),
+                ),
+                BarSegment(
+                  'Liabilities',
+                  totals.liabilities.amount.toDouble(),
+                  Tones.coral(context).fg,
+                  amountLabel: totals.liabilities.formatShort(),
+                ),
+              ]),
+            ],
+          ),
+        ),
+      ],
     );
   }
-}
-
-/// A tiny history line under the headline figure (net worth per snapshot).
-class _Sparkline extends StatelessWidget {
-  const _Sparkline({required this.values, required this.color});
-  final List<double> values;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 56,
-    child: CustomPaint(
-      painter: _SparklinePainter(values, color),
-      size: Size.infinite,
-    ),
-  );
-}
-
-class _SparklinePainter extends CustomPainter {
-  _SparklinePainter(this.values, this.color);
-  final List<double> values;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (values.length < 2) return;
-    final lo = values.reduce((a, b) => a < b ? a : b);
-    final hi = values.reduce((a, b) => a > b ? a : b);
-    final span = (hi - lo).abs() < 1e-9 ? 1.0 : hi - lo;
-    const pad = 4.0;
-    Offset at(int i) => Offset(
-      pad + (size.width - 2 * pad) * i / (values.length - 1),
-      pad + (size.height - 2 * pad) * (1 - (values[i] - lo) / span),
-    );
-    final line = Path()..moveTo(at(0).dx, at(0).dy);
-    for (var i = 1; i < values.length; i++) {
-      line.lineTo(at(i).dx, at(i).dy);
-    }
-    final fill = Path.from(line)
-      ..lineTo(at(values.length - 1).dx, size.height)
-      ..lineTo(at(0).dx, size.height)
-      ..close();
-    canvas.drawPath(
-      fill,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-    canvas.drawPath(
-      line,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.5
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    canvas.drawCircle(at(values.length - 1), 4, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_SparklinePainter old) =>
-      old.values != values || old.color != color;
 }
 
 IconData _iconForGroup(String group) => switch (group) {
@@ -304,42 +320,42 @@ class _EntryRow extends ConsumerWidget {
             maxWidth: MediaQuery.sizeOf(context).width * 0.5,
           ),
           child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: AmountText(
-                entry.amount.amount.toDouble(),
-                currency: entry.amount.currency,
-                signed: false,
-                color: entry.isAsset ? null : context.finance.expense,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: AmountText(
+                  entry.amount.amount.toDouble(),
+                  currency: entry.amount.currency,
+                  signed: false,
+                  color: entry.isAsset ? null : context.finance.expense,
+                ),
               ),
-            ),
-            if (canWrite && source == null)
-              RowMenu(
-                tooltip: 'Entry actions',
-                onSelected: (v) async {
-                  if (v == 'edit') {
-                    unawaited(
-                      openNetWorthEntryForm(context, editing: entry),
-                    );
-                    return;
-                  }
-                  final messenger = ScaffoldMessenger.of(context);
-                  try {
-                    await ref
-                        .read(netWorthEditorControllerProvider)
-                        .delete(entry.id);
-                  } on Failure catch (f) {
-                    messenger.showSnackBar(SnackBar(content: Text(f.message)));
-                  }
-                },
-                items: const [
-                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                  PopupMenuItem(value: 'delete', child: Text('Delete')),
-                ],
-              ),
-          ],
-        ),
+              if (canWrite && source == null)
+                RowMenu(
+                  tooltip: 'Entry actions',
+                  onSelected: (v) async {
+                    if (v == 'edit') {
+                      unawaited(openNetWorthEntryForm(context, editing: entry));
+                      return;
+                    }
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      await ref
+                          .read(netWorthEditorControllerProvider)
+                          .delete(entry.id);
+                    } on Failure catch (f) {
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(f.message)),
+                      );
+                    }
+                  },
+                  items: const [
+                    PopupMenuItem(value: 'edit', child: Text('Edit')),
+                    PopupMenuItem(value: 'delete', child: Text('Delete')),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

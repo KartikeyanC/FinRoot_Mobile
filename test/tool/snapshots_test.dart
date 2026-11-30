@@ -15,6 +15,7 @@ import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
+import 'package:finroot_mobile/features/home/presentation/widgets/wealth_charts.dart';
 import 'package:finroot_mobile/features/insights/application/insights_providers.dart';
 import 'package:finroot_mobile/features/insights/domain/insight.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
@@ -100,6 +101,7 @@ final _common = [
   ).overrideWith((ref) => Stream.value(const <TransactionEntity>[])),
   debtsProvider.overrideWith((ref) async => const <Debt>[]),
   investmentsProvider.overrideWith((ref) async => const []),
+  homeBudgetsProvider.overrideWithValue(const []),
   goalsProvider.overrideWith((ref) => Stream.value(const [])),
 ];
 

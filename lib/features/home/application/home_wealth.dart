@@ -13,6 +13,7 @@ import '../../recurring/application/recurring_providers.dart';
 import '../../recurring/domain/recurring_item.dart';
 import '../../summary/application/summary_providers.dart';
 import '../../summary/domain/workspace_summary.dart';
+import '../domain/home_charts.dart';
 import '../domain/wealth_figures.dart';
 
 /// Every figure the web-style Home cards draw, worked out once so each card
@@ -27,7 +28,8 @@ class HomeWealth {
     required this.liabilities,
     required this.investedCurrent,
     required this.invested,
-    required this.investmentSeries,
+    required this.investmentGroups,
+    required this.flowMonths,
     required this.incomeMom,
     required this.health,
     required this.upcoming,
@@ -43,7 +45,12 @@ class HomeWealth {
   final double liabilities;
   final double investedCurrent;
   final double invested;
-  final List<double> investmentSeries;
+
+  /// Holdings summed into the six types the Investments card shows.
+  final List<GroupValue> investmentGroups;
+
+  /// The last six months' income and spending, this month last.
+  final List<FlowMonth> flowMonths;
   final double? incomeMom;
   final HealthScore health;
 
@@ -103,9 +110,22 @@ final homeWealthProvider = Provider<HomeWealth>((ref) {
     liabilities: liabilities,
     investedCurrent: invCurrent,
     invested: portfolio.invested.amount.toDouble(),
-    investmentSeries: cumulativeHoldings([
-      for (final r in investments) effectiveCurrent(r, livePrices),
+    investmentGroups: groupInvestments([
+      for (final r in investments)
+        (
+          asset: r.asset,
+          now: effectiveCurrent(r, livePrices),
+          invested: r.invested.amount.toDouble(),
+        ),
     ]),
+    flowMonths: lastMonths([
+      for (final p in summary.monthlySeries)
+        (
+          month: p.month,
+          income: p.income.amount.toDouble(),
+          spent: p.expense.amount.toDouble(),
+        ),
+    ], summary.fetchedAt.toLocal()),
     incomeMom: monthOnMonth([
       for (final p in series) p.income.amount.toDouble(),
     ]),

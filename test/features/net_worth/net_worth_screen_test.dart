@@ -24,6 +24,7 @@ Widget _host({
   MenuStatus menu = MenuStatus.available,
   List<NetWorthEntry> entries = const [],
   List<NetWorthEntry> synced = const [],
+  List<NetWorthPoint> history = const [],
 }) {
   return ProviderScope(
     overrides: [
@@ -31,7 +32,7 @@ Widget _host({
       menuStatusProvider(FeatureMenu.netWorth).overrideWithValue(menu),
       netWorthEntriesProvider.overrideWith((ref) async => entries),
       netWorthSyncedProvider.overrideWithValue(synced),
-      netWorthHistoryProvider.overrideWith((ref) async => const []),
+      netWorthHistoryProvider.overrideWith((ref) async => history),
     ],
     child: MaterialApp(theme: AppTheme.light, home: const NetWorthScreen()),
   );
@@ -64,6 +65,41 @@ void main() {
     expect(find.text('SBI'), findsOneWidget);
     // 600,000 - 150,000 = ₹4.50L
     expect(find.textContaining('4.50L'), findsWidgets);
+  });
+
+  testWidgets('net worth by month: capsules, the range row picks the months', (
+    tester,
+  ) async {
+    // Monthly snapshots from Oct 2025 to Nov 2026, liabilities shrinking.
+    final history = [
+      for (var i = 0; i < 14; i++)
+        NetWorthPoint(
+          capturedOn: DateTime(2025, 10 + i, 28),
+          assets: Money.parse('181000'),
+          liabilities: Money.parse('${270000 - i * 5000}'),
+        ),
+    ];
+    await tester.pumpWidget(
+      _host(entries: [_e('SBI', 'asset', 'bank', '181000')], history: history),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    expect(find.byKey(const Key('net-worth-chart')), findsOneWidget);
+    for (final r in ['3M', '6M', '1Y', 'All']) {
+      expect(find.text(r), findsOneWidget, reason: r);
+    }
+    // 1Y: Dec 2025 (-79,000) to Nov 2026 (-24,000) is up 55k.
+    expect(find.text('▲ ₹55.0k in a year'), findsOneWidget);
+    expect(
+      find.text('-₹24,000'),
+      findsOneWidget,
+      reason: 'latest month bubble',
+    );
+
+    await tester.tap(find.text('3M'));
+    await tester.pump();
+    expect(find.text('▲ ₹10.0k in 3 months'), findsOneWidget);
   });
 
   testWidgets('empty state prompts to add', (tester) async {

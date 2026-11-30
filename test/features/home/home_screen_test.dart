@@ -8,6 +8,7 @@ import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
+import 'package:finroot_mobile/features/home/presentation/widgets/wealth_charts.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
 import 'package:finroot_mobile/features/profile/profile_providers.dart';
@@ -59,8 +60,11 @@ Widget _host({
       ),
       debtsProvider.overrideWith((ref) async => const <Debt>[]),
       investmentsProvider.overrideWith((ref) async => const []),
+      homeBudgetsProvider.overrideWithValue(const []),
       goalsProvider.overrideWith((ref) => Stream.value(const [])),
-      recurringItemsProvider.overrideWith((ref) async => const <RecurringItem>[]),
+      recurringItemsProvider.overrideWith(
+        (ref) async => const <RecurringItem>[],
+      ),
       currentUserProvider.overrideWithValue(null),
       profileProvider.overrideWith(
         (ref) async => const Profile(id: 'u1', displayName: 'Priya Kumar'),
@@ -79,14 +83,9 @@ Widget _host({
       trackersWithSpendProvider.overrideWithValue(
         AsyncValue.data(foldTrackerSpend(trackers, null)),
       ),
-      menuStatusProvider(
-        FeatureMenu.trackers,
-      ).overrideWithValue(trackerMenu),
+      menuStatusProvider(FeatureMenu.trackers).overrideWithValue(trackerMenu),
     ],
-    child: MaterialApp(
-      theme: AppTheme.light,
-      home: const HomeScreen(),
-    ),
+    child: MaterialApp(theme: AppTheme.light, home: const HomeScreen()),
   );
 }
 
@@ -94,11 +93,15 @@ void main() {
   // The web-style dashboard is tall; give the test a long phone so the
   // sections below it are built too.
   setUp(() {
-    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.physicalSize = const Size(1080, 12000);
     view.devicePixelRatio = 2.625;
   });
-  tearDown(() => TestWidgetsFlutterBinding.instance.platformDispatcher.views.first.reset());
+  tearDown(
+    () => TestWidgetsFlutterBinding.instance.platformDispatcher.views.first
+        .reset(),
+  );
 
   testWidgets('greets by first name, like the web dashboard', (tester) async {
     await tester.pumpWidget(_host());
@@ -110,7 +113,9 @@ void main() {
     expect(find.text('Add'), findsNothing);
   });
 
-  testWidgets('the web dashboard cards are all there, in order', (tester) async {
+  testWidgets('the web dashboard cards are all there, in order', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       _host(
         summary: WorkspaceSummary(
@@ -120,33 +125,63 @@ void main() {
           transactionCount: 9,
           fetchedAt: DateTime(2026, 10, 29),
           monthlySeries: [
-            MonthPoint(month: '2026-09', income: Money.parse('80000'), expense: Money.parse('50000')),
-            MonthPoint(month: '2026-10', income: Money.parse('100000'), expense: Money.parse('60000')),
+            MonthPoint(
+              month: '2026-09',
+              income: Money.parse('80000'),
+              expense: Money.parse('50000'),
+            ),
+            MonthPoint(
+              month: '2026-10',
+              income: Money.parse('100000'),
+              expense: Money.parse('60000'),
+            ),
           ],
           categorySpend: [
-            CategorySpendPoint(category: 'Rent', amount: Money.parse('40000'), count: 1),
-            CategorySpendPoint(category: 'Food & Dining', amount: Money.parse('20000'), count: 6),
+            CategorySpendPoint(
+              category: 'Rent',
+              amount: Money.parse('40000'),
+              count: 1,
+            ),
+            CategorySpendPoint(
+              category: 'Food & Dining',
+              amount: Money.parse('20000'),
+              count: 6,
+            ),
           ],
           categoryIncome: [
-            CategorySpendPoint(category: 'Salary', amount: Money.parse('100000'), count: 1),
+            CategorySpendPoint(
+              category: 'Salary',
+              amount: Money.parse('100000'),
+              count: 1,
+            ),
           ],
         ),
       ),
     );
     await tester.pump();
 
-    for (final t in ['NET WORTH', 'Financial health', 'Cash flow', 'Net spending']) {
+    for (final t in [
+      'NET WORTH',
+      'Financial health',
+      'Cash flow · 6 months',
+      'Net spending',
+    ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(
       tester.getTopLeft(find.text('NET WORTH')).dy,
-      lessThan(tester.getTopLeft(find.text('Cash flow')).dy),
+      lessThan(tester.getTopLeft(find.text('Cash flow · 6 months')).dy),
     );
-    // Income month-on-month: 80k to 100k is +25.0%.
-    expect(find.text('+25.0% income'), findsOneWidget);
-    // Salary is income: it shows under cash flow In, not in the spending donut.
-    expect(find.text('Salary'), findsOneWidget);
-    expect(find.text('67%'), findsOneWidget, reason: 'Rent is 40k of 60k spent');
+    // Cash flow by month: 180k in, 110k out over the six months is 39% saved.
+    expect(find.text('39% saved'), findsOneWidget);
+    expect(find.byKey(const Key('home-flow-chart')), findsOneWidget);
+    // Salary is income: it is not in the spending donut.
+    expect(find.text('Salary'), findsNothing);
+    expect(
+      find.text('67%'),
+      findsOneWidget,
+      reason: 'Rent is 40k of 60k spent',
+    );
     // Savings rate 40% in the metrics strip.
     expect(find.text('40%'), findsOneWidget);
   });

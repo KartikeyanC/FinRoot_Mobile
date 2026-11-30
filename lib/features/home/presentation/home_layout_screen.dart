@@ -98,6 +98,7 @@ class HomeLayoutScreen extends ConsumerWidget {
   static FeatureMenu? _menuOf(HomeBlock b) => switch (b) {
     HomeBlock.netWorth => FeatureMenu.netWorth,
     HomeBlock.spending => FeatureMenu.expenses,
+    HomeBlock.budgets => FeatureMenu.budget,
     HomeBlock.bills => FeatureMenu.reminders,
     HomeBlock.investments => FeatureMenu.investments,
     HomeBlock.trackers => FeatureMenu.trackers,

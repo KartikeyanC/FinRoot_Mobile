@@ -57,11 +57,3 @@ HealthScore healthScore({
     HealthCheck('Goals on track', goalAvg >= 0.3 && goalProgress.isNotEmpty),
   ]);
 }
-
-/// Running total of holdings' current values, largest first — the web's
-/// "investment performance" area series.
-List<double> cumulativeHoldings(Iterable<double> currentValues) {
-  final sorted = currentValues.where((v) => v > 0).toList()..sort((a, b) => b.compareTo(a));
-  var acc = 0.0;
-  return [for (final v in sorted) acc += v];
-}

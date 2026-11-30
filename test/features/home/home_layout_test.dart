@@ -12,10 +12,7 @@ void main() {
     });
 
     test('move puts the card at the index it ends up at', () {
-      final l = HomeLayout.defaults.move(
-        HomeBlock.bills.index,
-        0,
-      );
+      final l = HomeLayout.defaults.move(HomeBlock.bills.index, 0);
       expect(l.order.first, HomeBlock.bills);
       expect(l.order[1], HomeBlock.nudge);
       expect(l.order.toSet(), HomeBlock.values.toSet());
@@ -91,7 +88,7 @@ void main() {
       expect(l.order.first, HomeBlock.bills);
       expect(
         l.order.indexOf(HomeBlock.health),
-        l.order.indexOf(HomeBlock.cashFlow) + 1,
+        l.order.indexOf(HomeBlock.budgets) + 1,
       );
       expect(
         l.order.indexOf(HomeBlock.insights),
@@ -118,6 +115,7 @@ void main() {
         'netWorth',
         'monthStats',
         'cashFlow',
+        'budgets',
         'health',
         'spending',
         'bills',

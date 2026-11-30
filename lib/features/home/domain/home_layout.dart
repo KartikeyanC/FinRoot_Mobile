@@ -28,8 +28,13 @@ enum HomeBlock {
   ),
   cashFlow(
     'Cash flow',
-    'Where money came from and where it went',
+    'Income and spending, month by month',
     Icons.swap_vert_rounded,
+  ),
+  budgets(
+    'Budgets',
+    "This month's spending against each budget",
+    Icons.donut_small_outlined,
   ),
   health(
     'Financial health',
@@ -44,8 +49,8 @@ enum HomeBlock {
   bills('Upcoming bills', 'Your next bill reminders', Icons.event_outlined),
   investments(
     'Investments',
-    'Portfolio value and growth',
-    Icons.show_chart_rounded,
+    'Value by type and how each is doing',
+    Icons.bar_chart_rounded,
   ),
   recent(
     'Recent activity',

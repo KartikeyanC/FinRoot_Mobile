@@ -9,6 +9,7 @@ import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/domain/home_layout.dart';
 import 'package:finroot_mobile/features/home/presentation/home_layout_screen.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
+import 'package:finroot_mobile/features/home/presentation/widgets/wealth_charts.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
 import 'package:finroot_mobile/features/profile/profile_providers.dart';
@@ -64,6 +65,7 @@ Future<SharedPreferences> _pump(
         ),
         debtsProvider.overrideWith((ref) async => const <Debt>[]),
         investmentsProvider.overrideWith((ref) async => const []),
+        homeBudgetsProvider.overrideWithValue(const []),
         goalsProvider.overrideWith((ref) => Stream.value(const [])),
         recurringItemsProvider.overrideWith(
           (ref) async => const <RecurringItem>[],
