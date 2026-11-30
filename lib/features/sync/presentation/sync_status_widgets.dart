@@ -92,9 +92,17 @@ class SyncStatusBanner extends ConsumerWidget {
           ? 'The last sync didn\'t finish.'
           : 'The last sync didn\'t finish: $why';
     }
+    // Say why the server refused it; the reason says what to fix.
+    final reason = view.failedReason;
+    if (reason == null) {
+      return n == 1
+          ? '1 change didn\'t sync. Open the transaction marked "Not synced".'
+          : '$n changes didn\'t sync. '
+                'Open the transactions marked "Not synced".';
+    }
     return n == 1
-        ? '1 change didn\'t sync.'
-        : '$n changes didn\'t sync.';
+        ? '1 change didn\'t sync: $reason'
+        : '$n changes didn\'t sync. The latest: $reason';
   }
 }
 

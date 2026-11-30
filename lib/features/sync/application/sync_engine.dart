@@ -6,6 +6,7 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/providers/providers.dart';
+import '../../../data/local/app_database.dart';
 import '../../../data/local/database_providers.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../data/mutation_gateway.dart';
@@ -152,3 +153,9 @@ class SyncEngine extends Notifier<SyncSnapshot> {
 final unsyncedCountProvider = StreamProvider<int>((ref) {
   return ref.watch(appDatabaseProvider).syncOutboxDao.watchUnsyncedCount();
 }, name: 'unsyncedCount');
+
+/// Changes the server refused, newest first, each with its reason. Live, so
+/// the banner clears the moment an edit or delete takes a change out.
+final failedChangesProvider = StreamProvider<List<OutboxEntry>>((ref) {
+  return ref.watch(appDatabaseProvider).syncOutboxDao.watchFailed();
+}, name: 'failedChanges');

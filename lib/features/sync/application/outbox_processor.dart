@@ -6,6 +6,7 @@ import '../../../data/local/app_database.dart';
 import '../data/mutation_gateway.dart';
 import '../data/row_mappers.dart';
 import '../domain/failure_disposition.dart';
+import '../domain/sync_failure_reason.dart';
 import '../domain/sync_types.dart';
 
 class OutboxRunResult {
@@ -59,9 +60,10 @@ class OutboxProcessor {
         _log.info('${entry.operation.name} ${result.status}');
       } on Failure catch (f) {
         final disposition = classifyMutationFailure(f);
+        final reason = syncFailureReason(f);
         switch (disposition) {
           case FailureDisposition.holdBackendMissing:
-            await _dao.markRetry(entry.id, f.message);
+            await _dao.markRetry(entry.id, reason);
             _log.warning(
               'apply_transaction_mutation not deployed — holding queue',
             );
@@ -77,11 +79,11 @@ class OutboxProcessor {
           case FailureDisposition.retry:
             final fresh = await _dao.byMutationId(entry.mutationId);
             if (fresh != null && fresh.attempts >= maxAttempts) {
-              await _dao.markFailed(entry.id, f.message);
+              await _dao.markFailed(entry.id, reason);
               await _flagCacheFailed(entry);
               failed++;
             } else {
-              await _dao.markRetry(entry.id, f.message);
+              await _dao.markRetry(entry.id, reason);
               retried++;
             }
             return OutboxRunResult(
@@ -89,11 +91,11 @@ class OutboxProcessor {
               failed: failed,
               retried: retried,
               stopped: true,
-              lastError: f.message,
+              lastError: reason,
             );
 
           case FailureDisposition.permanent:
-            await _dao.markFailed(entry.id, f.message);
+            await _dao.markFailed(entry.id, reason);
             await _flagCacheFailed(entry);
             failed++;
             _log.warning('${entry.operation.name} failed permanently');

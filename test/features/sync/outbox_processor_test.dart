@@ -149,6 +149,33 @@ void main() {
     expect(perm!.status, OutboxStatus.failed);
   });
 
+  test(
+    'a refused change stores the specific reason, not the generic line',
+    () async {
+      await seedPendingCreate('gone-account');
+      gateway.enqueueError(
+        const ValidationFailure(
+          "That didn't pass a check. Review the details and try again.",
+          cause: PostgrestException(
+            message:
+                'insert or update on table "transactions" violates foreign key '
+                'constraint "transactions_account_id_fkey"',
+            code: '23503',
+            details:
+                'Key (account_id)=(a1) is not present in table "accounts".',
+          ),
+        ),
+      );
+
+      await processor.run();
+
+      final entry = await db.syncOutboxDao.byMutationId('m-gone-account');
+      expect(entry!.status, OutboxStatus.failed);
+      expect(entry.lastError, startsWith('Its account was deleted.'));
+      expect(entry.lastError, endsWith('(23503)'));
+    },
+  );
+
   test('P0002 on a delete → local row dropped, entry cleared', () async {
     await db
         .into(db.localTransactions)

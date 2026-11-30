@@ -117,6 +117,37 @@ class SyncOutboxDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Entries the server refused, newest attempt first. Each carries the reason
+  /// in `lastError`; the banner and the transaction's detail sheet show it.
+  Stream<List<OutboxEntry>> watchFailed() {
+    return (select(syncOutbox)
+          ..where((t) => t.status.equalsValue(OutboxStatus.failed))
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.lastAttemptAt),
+            (t) => OrderingTerm.desc(t.id),
+          ]))
+        .watch();
+  }
+
+  /// Entries for one cached row that are not being sent right now (pending or
+  /// failed), oldest first.
+  Future<List<OutboxEntry>> waitingFor(String entityLocalId) {
+    return (select(syncOutbox)
+          ..where(
+            (t) =>
+                t.entityLocalId.equals(entityLocalId) &
+                t.status.equalsValue(OutboxStatus.inFlight).not(),
+          )
+          ..orderBy([(t) => OrderingTerm.asc(t.id)]))
+        .get();
+  }
+
+  Future<void> removeEntries(Iterable<int> ids) {
+    final list = ids.toList();
+    if (list.isEmpty) return Future.value();
+    return (delete(syncOutbox)..where((t) => t.id.isIn(list))).go();
+  }
+
   /// User asked to retry everything that had failed.
   Future<void> requeueFailed() {
     return (update(syncOutbox)

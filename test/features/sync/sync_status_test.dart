@@ -1,4 +1,5 @@
 import 'package:finroot_mobile/core/providers/providers.dart';
+import 'package:finroot_mobile/data/local/app_database.dart';
 import 'package:finroot_mobile/features/sync/application/sync_engine.dart';
 import 'package:finroot_mobile/features/sync/application/sync_status.dart';
 import 'package:finroot_mobile/features/sync/domain/sync_types.dart';
@@ -16,6 +17,7 @@ SyncStatusView _view(
   SyncSnapshot snapshot, {
   bool online = true,
   int? unsynced,
+  List<OutboxEntry>? refused,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -27,6 +29,11 @@ SyncStatusView _view(
         unsynced == null
             ? const AsyncValue<int>.loading()
             : AsyncValue<int>.data(unsynced),
+      ),
+      failedChangesProvider.overrideWithValue(
+        refused == null
+            ? const AsyncValue<List<OutboxEntry>>.loading()
+            : AsyncValue<List<OutboxEntry>>.data(refused),
       ),
     ],
   );
@@ -45,7 +52,9 @@ void main() {
   });
 
   test('a failed sync is a problem and shows the banner', () {
-    final v = _view(const SyncSnapshot(phase: SyncPhase.failed, failedCount: 1));
+    final v = _view(
+      const SyncSnapshot(phase: SyncPhase.failed, failedCount: 1),
+    );
     expect(v.tone, SyncTone.problem);
     expect(v.failedCount, 1);
     expect(v.showBanner, isTrue);
@@ -80,5 +89,44 @@ void main() {
     expect(v.pendingCount, 3);
     expect(v.unsyncedCount, 4);
     expect(v.tone, SyncTone.problem); // a failure is present
+  });
+
+  OutboxEntry refusedEntry(int id, String? reason) => OutboxEntry(
+    id: id,
+    mutationId: 'm$id',
+    tenantId: 't1',
+    entity: 'transaction',
+    operation: OutboxOperation.createTransaction,
+    entityLocalId: 'tx$id',
+    status: OutboxStatus.failed,
+    attempts: 1,
+    lastError: reason,
+    createdAt: DateTime.utc(2026, 11, 30),
+  );
+
+  test('the live refused list sets the count and the latest reason', () {
+    final v = _view(
+      const SyncSnapshot(failedCount: 3),
+      unsynced: 2,
+      refused: [
+        refusedEntry(2, 'Its account was deleted. (23503)'),
+        refusedEntry(1, 'older'),
+      ],
+    );
+    expect(v.tone, SyncTone.problem);
+    expect(v.failedCount, 2);
+    expect(v.failedReason, 'Its account was deleted. (23503)');
+  });
+
+  test('fixing the refused change clears the problem at once', () {
+    // The snapshot still counts the old failure until the next sync runs.
+    final v = _view(
+      const SyncSnapshot(failedCount: 1),
+      unsynced: 1,
+      refused: const [],
+    );
+    expect(v.tone, SyncTone.waiting);
+    expect(v.failedCount, 0);
+    expect(v.failedReason, isNull);
   });
 }

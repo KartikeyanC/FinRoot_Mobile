@@ -33,6 +33,7 @@ class SyncStatusView {
     required this.failedCount,
     this.lastSyncedAt,
     this.lastError,
+    this.failedReason,
   });
 
   final SyncTone tone;
@@ -41,6 +42,9 @@ class SyncStatusView {
   final int failedCount;
   final DateTime? lastSyncedAt;
   final String? lastError;
+
+  /// Why the server refused the most recent failed change, when one failed.
+  final String? failedReason;
 
   /// Total changes not yet confirmed by the server.
   int get unsyncedCount => pendingCount + failedCount;
@@ -56,7 +60,8 @@ class SyncStatusView {
       pendingCount = 0,
       failedCount = 0,
       lastSyncedAt = null,
-      lastError = null;
+      lastError = null,
+      failedReason = null;
 
   static const empty = SyncStatusView._empty();
 }
@@ -64,7 +69,11 @@ class SyncStatusView {
 final syncStatusProvider = Provider<SyncStatusView>((ref) {
   final snap = ref.watch(syncEngineProvider);
   final online = ref.watch(isOnlineProvider);
-  final failed = snap.failedCount;
+  // The live list wins over the snapshot, which only updates after a sync:
+  // fixing or deleting the refused transaction should clear the banner now.
+  final refused = ref.watch(failedChangesProvider).value;
+  final failed = refused?.length ?? snap.failedCount;
+  final reason = refused?.firstOrNull?.lastError?.trim();
   // `unsyncedCountProvider` streams pending + failed entries (everything not
   // in flight) and is the most live count; fall back to the snapshot until it
   // produces its first value.
@@ -87,5 +96,6 @@ final syncStatusProvider = Provider<SyncStatusView>((ref) {
     failedCount: failed,
     lastSyncedAt: snap.lastSyncedAt,
     lastError: snap.lastError,
+    failedReason: reason == null || reason.isEmpty ? null : reason,
   );
 }, name: 'syncStatus');

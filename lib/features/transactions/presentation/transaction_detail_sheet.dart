@@ -14,6 +14,7 @@ import '../../quick_add/application/quick_add_controller.dart';
 import '../../quick_add/data/custom_subcategories.dart';
 import '../../quick_add/domain/expense_subcategories.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
+import '../../sync/application/sync_engine.dart';
 import '../../trackers/application/tracker_editor_controller.dart';
 import '../../trackers/application/trackers_providers.dart';
 import '../../trackers/presentation/tracker_picker_sheet.dart';
@@ -208,6 +209,10 @@ class TransactionDetailView extends ConsumerWidget {
                 ),
             ],
           ),
+          if (txn.hasFailedSync) ...[
+            const SizedBox(height: AppSpacing.md),
+            _SyncProblem(id: txn.id, canWrite: canWrite),
+          ],
           const SizedBox(height: AppSpacing.lg),
           AppCard(
             padding: const EdgeInsets.symmetric(
@@ -309,6 +314,39 @@ class TransactionDetailView extends ConsumerWidget {
     } on Failure catch (f) {
       messenger.showSnackBar(SnackBar(content: Text(f.message)));
     }
+  }
+}
+
+/// Why the server refused this transaction's change, and what to do about it.
+/// Only built for a row marked "Not synced", so the outbox is read only then.
+class _SyncProblem extends ConsumerWidget {
+  const _SyncProblem({required this.id, required this.canWrite});
+
+  final String id;
+  final bool canWrite;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final refused = ref.watch(failedChangesProvider).value ?? const [];
+    final reason = refused
+        .where((e) => e.entityLocalId == id)
+        .map((e) => e.lastError?.trim() ?? '')
+        .firstWhere((r) => r.isNotEmpty, orElse: () => '');
+    final scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      container: true,
+      child: Text(
+        [
+          reason.isEmpty
+              ? "The server didn't accept this change."
+              : "The server didn't accept this change: $reason",
+          if (canWrite)
+            'Edit it to fix the details and send it again, or delete it.',
+        ].join('\n'),
+        key: const Key('txn-sync-problem'),
+        style: AppTypography.body.copyWith(color: scheme.error),
+      ),
+    );
   }
 }
 
