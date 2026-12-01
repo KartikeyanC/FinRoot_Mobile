@@ -77,7 +77,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
 
     expect(find.text('ITC'), findsOneWidget);
-    expect(find.text('Invested'), findsOneWidget);
+    // The summary's, and one over each holding's first column.
+    expect(find.text('Invested'), findsNWidgets(3));
     expect(find.text('Current'), findsOneWidget);
     expect(find.text('30,000.00'), findsOneWidget);
     expect(find.text('32,000.00'), findsOneWidget);
@@ -116,27 +117,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
 
     expect(find.text('Qty. 10  •  Avg. 200.00'), findsOneWidget);
+    // LTP top right, from the saved value (no live price here): 2,500 ÷ 10.
+    expect(find.text('LTP 250.00', findRichText: true), findsOneWidget);
+    // The return sits next to the profit.
     expect(find.byKey(const Key('holding-pct')), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const Key('holding-pct'))).data,
-      '+25.00%',
+      '(+25.00%)',
     );
     expect(
       tester.widget<Text>(find.byKey(const Key('holding-gain'))).data,
       '+500.00',
     );
-    // Shown as "Invt.", read aloud as "Invested".
-    expect(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Text &&
-            w.textSpan?.toPlainText(includeSemanticsLabels: false) ==
-                'Invt. 2,000.00',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('Invested 2,000.00', findRichText: true), findsOneWidget);
-    expect(find.text('Total 2,500.00', findRichText: true), findsOneWidget);
+    // Invested | Dividend | Total: a column each, the label above the figure.
+    Finder cell(String key, String text) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+    expect(cell('holding-invested', 'Invested'), findsOneWidget);
+    expect(cell('holding-invested', '2,000.00'), findsOneWidget);
+    expect(cell('holding-total', 'Total'), findsOneWidget);
+    expect(cell('holding-total', '2,500.00'), findsOneWidget);
+    // A share always has the Dividend column: "—" until one is linked.
+    expect(cell('holding-div', 'Dividend'), findsOneWidget);
+    expect(cell('holding-div', '—'), findsOneWidget);
 
     // Tapping the row opens its detail sheet with Edit and Delete.
     await tester.tap(find.text('ITC'));
@@ -166,15 +168,139 @@ void main() {
           ),
         ],
         dividends: {
-          'PFC': DividendTotal(total: 73.8, count: 1, last: DateTime(2026, 11, 30)),
+          'PFC': DividendTotal(
+            total: 73.8,
+            count: 1,
+            last: DateTime(2026, 11, 30),
+            entries: [
+              (
+                description:
+                    'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
+                amount: 73.8,
+                date: DateTime(2026, 11, 30),
+                accountId: null,
+              ),
+            ],
+          ),
         },
       ),
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
 
-    expect(find.text('Qty. 18  •  Avg. 85.61  •  Div. 73.80'), findsOneWidget);
+    // PFC's Dividend column shows what came in; TMB's says none yet.
+    final divCells = find.byKey(const Key('holding-div'));
+    expect(divCells, findsNWidgets(2));
+    expect(
+      find.descendant(of: divCells, matching: find.text('73.80')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: divCells, matching: find.text('—')),
+      findsOneWidget,
+    );
     expect(find.text('Qty. 24  •  Avg. 453.22'), findsOneWidget);
+
+    // Tapping it opens the history, chart first: the total and yield on cost
+    // (73.80 ÷ 1,540.95), a bar per dividend, then each payment with its rate
+    // a share × the shares held, and the bank account it reached.
+    await tester.tap(find.text('73.80'));
+    await tester.pumpAndSettle();
+    expect(find.text('PFC dividends'), findsOneWidget);
+    expect(
+      find.text(
+        '₹73.80 from 1 dividend  •  yield on cost 4.79%',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('dividend-chart')), findsOneWidget);
+    expect(find.text('30 Nov 2026'), findsOneWidget);
+    expect(
+      find.text(
+        '₹4.10 a share × 18 shares  •  Tamilnad Mercantile Bank …6789',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('dividend-add')), findsOneWidget);
+  });
+
+  testWidgets('eight-digit figures fit a 360dp phone in full', (tester) async {
+    tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _host(
+        records: [
+          const InvestmentRecord(
+            id: 'ril',
+            asset: 'stocks',
+            currency: 'INR',
+            fields: {
+              'name': 'RELIANCE',
+              'ticker': 'NSE:RELIANCE',
+              'qty': '7000',
+              'buy': '1420.35',
+              'current': '10589600',
+            },
+            derived: {'total': 9942450},
+          ),
+        ],
+        dividends: {
+          'RELIANCE': DividendTotal(
+            total: 38500,
+            count: 1,
+            last: DateTime(2026, 8, 21),
+          ),
+        },
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    // No overflow, and every figure is there to the paisa.
+    expect(tester.takeException(), isNull);
+    Finder cell(String key, String text) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.text(text));
+    expect(cell('holding-invested', '99,42,450.00'), findsOneWidget);
+    expect(cell('holding-div', '38,500.00'), findsOneWidget);
+    expect(cell('holding-total', '1,05,89,600.00'), findsOneWidget);
+  });
+
+  testWidgets('a holding with no dividends offers to add one from its sheet', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        records: [
+          const InvestmentRecord(
+            id: 'tmb',
+            asset: 'stocks',
+            currency: 'INR',
+            fields: {'name': 'TMB', 'ticker': 'NSE:TMB', 'qty': '24', 'buy': '453.22'},
+            derived: {'total': 10877.35},
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    // No dividend yet: the column says so (and opens the history too).
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('holding-div')),
+        matching: find.text('—'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('TMB'));
+    await tester.pumpAndSettle();
+    expect(find.text('None linked yet'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('holding-dividends')));
+    await tester.pumpAndSettle();
+    expect(find.text('TMB dividends'), findsOneWidget);
+    expect(find.byKey(const Key('dividend-add')), findsOneWidget);
   });
 
   testWidgets('price alerts are a tab of Investments', (tester) async {

@@ -28,7 +28,12 @@ final holdings = [
 /// The stock one dividend links to among [holdings].
 String? linkOf(String description, [List<InvestmentRecord>? among]) {
   final totals = dividendsByStock([
-    (description: description, amount: 1, date: DateTime(2026, 11, 30)),
+    (
+      description: description,
+      amount: 1,
+      date: DateTime(2026, 11, 30),
+      accountId: null,
+    ),
   ], among ?? holdings);
   return totals.keys.singleOrNull;
 }
@@ -85,14 +90,21 @@ void main() {
             'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
         amount: 73.8,
         date: DateTime(2026, 11, 30),
+        accountId: null,
       ),
       (
         description:
             'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
         amount: 63,
         date: DateTime(2026, 8, 21),
+        accountId: null,
       ),
-      (description: 'Coal India Ltd', amount: 50, date: DateTime(2026, 9, 2)),
+      (
+        description: 'Coal India Ltd',
+        amount: 50,
+        date: DateTime(2026, 9, 2),
+        accountId: null,
+      ),
     ], holdings);
     final pfc = totals['PFC']!;
     expect(pfc.total, 136.8);
@@ -119,5 +131,51 @@ void main() {
     expect(symbolWordsUsed('PFC', ['POWER', 'FINANCE', 'CORPORATION']), 3);
     expect(symbolWordsUsed('KARURVYSYA', ['KARUR', 'VYSYA', 'BANK']), 2);
     expect(symbolWordsUsed('TMCV', ['TAMILNAD', 'MERCANTILE', 'BANK']), 0);
+  });
+
+  group('the history page', () {
+    test('the bank a dividend reached, from its SMS; none for a note', () {
+      expect(
+        dividendBank(
+          'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
+        ),
+        'Tamilnad Mercantile Bank …6789',
+      );
+      expect(dividendBank('PFC dividend'), isNull);
+    });
+
+    test(
+      'shares held on the day: dated purchases up to it, undated always',
+      () {
+        final purchases = <Purchase>[
+          (qty: 10, bought: DateTime(2026, 1, 5)),
+          (qty: 8, bought: DateTime(2026, 9, 2)),
+          (qty: 5, bought: null), // an import that didn't say
+        ];
+        expect(sharesHeldOn(DateTime(2026, 8, 21), purchases), 15);
+        expect(sharesHeldOn(DateTime(2026, 9, 2, 12), purchases), 23);
+        expect(sharesHeldOn(DateTime(2025, 12, 2), purchases), 5);
+      },
+    );
+
+    test('a stated purchase date only, never when the record was saved', () {
+      expect(
+        statedPurchaseDate(stock({'name': 'PFC', 'buy_date': '2026-01-05'})),
+        DateTime(2026, 1, 5),
+      );
+      expect(
+        statedPurchaseDate(
+          InvestmentRecord(
+            id: 'kite',
+            asset: 'stocks',
+            currency: 'INR',
+            fields: const {'name': 'PFC'},
+            derived: const {},
+            savedAt: DateTime(2026, 12, 2),
+          ),
+        ),
+        isNull,
+      );
+    });
   });
 }

@@ -16,21 +16,25 @@ import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
+import 'dividend_history_sheet.dart';
 import 'holding_sheet.dart';
 import 'investment_form_sheet.dart';
 
-/// One holding in the list — flat, full width, three aligned rows with the
-/// labels down the left edge and every figure on one right edge:
+/// One holding in the list — flat, full width, three aligned rows with every
+/// right-hand figure on one right edge:
 ///
-///   Qty. 10 • Avg. 410.00                       +6.83%
-///   ITC Limited                                +280.00
-///   Invt. 4,100.00  [⏰ 400.00]          Total 4,380.00
+///   Qty. 10 • Avg. 410.00                     LTP 438.00
+///   ITC Limited [⏰ 400.00]           +280.00 (+6.83%)
+///   Invested          Dividend                 Total
+///   4,100.00           75.00                4,380.00
 ///
-/// "Invt." is short for invested, like Qty. and Avg. (a screen reader still
-/// hears "Invested"). The alarm tag sits after it, where a status tag belongs. No ⋮ menu
-/// on the row (it pushed the right edge in): tap the row for the detail
-/// sheet — LTP, the price alert, each purchase, Edit and Delete. Nothing is
-/// ever cut off; a long name or a large text size wraps instead.
+/// The figures line has a column each, labels above, so seven- and
+/// eight-digit amounts fit in full. A share always shows Dividend ("—" until
+/// one is linked); tapping it opens the history, where one can be added. No
+/// ⋮ menu on the row (it pushed the right edge in): tap the row for the
+/// detail sheet — the price alert, each purchase, Edit and Delete. Nothing is
+/// ever cut off; a long name wraps, and a figure too wide for its column
+/// shrinks to fit.
 ///
 /// Long-press ticks it for a bulk delete ([onLongPress]); while its list is
 /// [selecting], a check circle leads the row and a tap toggles it.
@@ -80,9 +84,13 @@ class HoldingRow extends ConsumerWidget {
       if (h.qty > 0) 'Qty. ${qtyLabel(h.qty)}',
       if (h.avgPrice > 0) 'Avg. ${plainAmount(h.avgPrice, h.currency)}',
       if (h.isGroup) '${h.lots.length} buys',
-      // Dividends linked to this stock (dividend_links.dart).
-      if (dividends != null) 'Div. ${plainAmount(dividends.total, 'INR')}',
     ];
+    void openDividends() => showDividendHistory(
+      context,
+      figures: h,
+      dividends: dividends,
+      canWrite: canWrite,
+    );
 
     return Semantics(
       button: true,
@@ -102,10 +110,9 @@ class HoldingRow extends ConsumerWidget {
                   onEdit: (r) => openInvestmentForm(context, editing: r),
                   onDelete: (r, what) => deleteHolding(context, ref, r, what),
                   onNeedTicker: () => _needTicker(context, h.record),
+                  onDividends: stock == null ? null : openDividends,
                 ),
           child: Padding(
-            // No bottom padding here: the last line supplies it, so the
-            // alarm tag's 48dp target can hang into it.
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenGutter,
               AppSpacing.md,
@@ -122,7 +129,8 @@ class HoldingRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Qty and average price | return on what was paid.
+                      // Qty and average price | LTP: what was paid and what
+                      // it trades at, on one line.
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -134,110 +142,124 @@ class HoldingRow extends ConsumerWidget {
                               style: muted,
                             ),
                           ),
-                          const SizedBox(width: AppSpacing.md),
-                          Text(
-                            signedPct(h.returnPct),
-                            key: const Key('holding-pct'),
-                            style: muted.copyWith(
-                              color: gainColor,
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: tabular,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      // Name | profit.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              h.name,
-                              style: AppTypography.bodyStrong.copyWith(
-                                color: palette.ink,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Text(
-                            signedAmount(h.gain, h.currency),
-                            key: const Key('holding-gain'),
-                            style: AppTypography.bodyStrong.copyWith(
-                              color: gainColor,
-                              fontSize: 16,
-                              fontFeatures: tabular,
-                            ),
-                          ),
-                        ],
-                      ),
-                      // Invested (+ alarm tag) | total = invested + profit. Total
-                      // stays on the Invested line when the tag wraps below it.
-                      // The 6dp gap above this line and the row's bottom
-                      // padding live inside it, so the alarm tag's 48dp target
-                      // can span them.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Wrap(
-                              spacing: AppSpacing.xs,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                    top: alarmTagInset,
-                                    right: AppSpacing.xs,
-                                    bottom: AppSpacing.md,
-                                  ),
-                                  child: Text.rich(
-                                    TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: 'Invt. ',
-                                          semanticsLabel: 'Invested ',
-                                          style: muted,
-                                        ),
-                                        TextSpan(
-                                          text: plainAmount(
-                                            h.invested,
-                                            h.currency,
-                                          ),
-                                          style: strong,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                if (h.canAlert)
-                                  HoldingAlarmTag(
-                                    symbol: h.symbol,
-                                    name: h.name,
-                                    currency: h.currency,
-                                    canWrite: canWrite,
-                                    onNeedTicker: () =>
-                                        _needTicker(context, h.record),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                              top: alarmTagInset,
-                              bottom: AppSpacing.md,
-                            ),
-                            child: Text.rich(
-                              key: const Key('holding-total'),
+                          if (h.ltp case final ltp?) ...[
+                            const SizedBox(width: AppSpacing.md),
+                            Text.rich(
+                              key: const Key('holding-ltp'),
                               TextSpan(
                                 children: [
-                                  TextSpan(text: 'Total ', style: muted),
+                                  TextSpan(text: 'LTP ', style: muted),
                                   TextSpan(
-                                    text: plainAmount(h.current, h.currency),
+                                    text: plainAmount(ltp, h.currency),
                                     style: strong,
                                   ),
                                 ],
                               ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      // Name (+ price alert) | profit (return on what was
+                      // paid). The line is as tall as the alarm tag's target,
+                      // which takes the place of the gaps around the name.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minHeight: nameLineHeight,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppSpacing.xs,
+                                children: [
+                                  Text(
+                                    h.name,
+                                    style: AppTypography.bodyStrong.copyWith(
+                                      color: palette.ink,
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  if (h.canAlert)
+                                    HoldingAlarmTag(
+                                      symbol: h.symbol,
+                                      name: h.name,
+                                      currency: h.currency,
+                                      canWrite: canWrite,
+                                      onNeedTicker: () =>
+                                          _needTicker(context, h.record),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  signedAmount(h.gain, h.currency),
+                                  key: const Key('holding-gain'),
+                                  style: AppTypography.bodyStrong.copyWith(
+                                    color: gainColor,
+                                    fontSize: 16,
+                                    fontFeatures: tabular,
+                                  ),
+                                ),
+                                if (h.returnPct != null) ...[
+                                  const SizedBox(width: AppSpacing.xs),
+                                  Text(
+                                    '(${signedPct(h.returnPct)})',
+                                    key: const Key('holding-pct'),
+                                    style: muted.copyWith(
+                                      color: gainColor,
+                                      fontWeight: FontWeight.w600,
+                                      fontFeatures: tabular,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Invested | Dividend | Total — labels above, each
+                      // figure its own column, so 1,05,89,600.00 fits in full.
+                      // A share always has the Dividend column (tap it for the
+                      // history, or to add one); anything else has two.
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _FigureCell(
+                              key: const Key('holding-invested'),
+                              label: 'Invested',
+                              value: plainAmount(h.invested, h.currency),
+                            ),
+                          ),
+                          if (stock != null)
+                            Expanded(
+                              child: _FigureCell(
+                                key: const Key('holding-div'),
+                                label: 'Dividend',
+                                value: dividends == null
+                                    ? '—'
+                                    : plainAmount(dividends.total, 'INR'),
+                                color: dividends == null
+                                    ? palette.muted
+                                    : context.finance.income,
+                                align: CrossAxisAlignment.center,
+                                onTap: openDividends,
+                                semanticsHint: 'Show dividend history',
+                              ),
+                            ),
+                          Expanded(
+                            child: _FigureCell(
+                              key: const Key('holding-total'),
+                              label: 'Total',
+                              value: plainAmount(h.current, h.currency),
+                              align: CrossAxisAlignment.end,
                             ),
                           ),
                         ],
@@ -281,9 +303,83 @@ Future<void> deleteHolding(
   }
 }
 
-/// How far the alarm tag's visual sits below the top of its 48dp target:
-/// the gap between the name line and the "Invt." line.
-const alarmTagInset = 6.0;
+/// The name line's height: the alarm tag's tap target, which stands in for
+/// the gaps above and below the name, so the tag costs the row no height.
+const nameLineHeight = 40.0;
+
+/// One column of the figures line: a small label over the figure, which
+/// shrinks rather than wraps when it is very long. With [onTap] it is a
+/// button whose target spans the row's bottom padding (48dp).
+class _FigureCell extends StatelessWidget {
+  const _FigureCell({
+    super.key,
+    required this.label,
+    required this.value,
+    this.color,
+    this.align = CrossAxisAlignment.start,
+    this.onTap,
+    this.semanticsHint,
+  });
+
+  final String label;
+  final String value;
+  final Color? color;
+  final CrossAxisAlignment align;
+  final VoidCallback? onTap;
+  final String? semanticsHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final fit = switch (align) {
+      CrossAxisAlignment.center => Alignment.center,
+      CrossAxisAlignment.end => Alignment.centerRight,
+      _ => Alignment.centerLeft,
+    };
+    final body = Padding(
+      padding: const EdgeInsets.only(top: 2, bottom: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: align,
+        children: [
+          Text(
+            label,
+            style: AppTypography.label.copyWith(
+              color: palette.muted,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: fit,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: AppTypography.label.copyWith(
+                color: color ?? palette.ink,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    final cell = MergeSemantics(
+      child: Semantics(button: onTap != null, hint: semanticsHint, child: body),
+    );
+    if (onTap == null) return cell;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSpacing.minTouchTarget),
+        child: cell,
+      ),
+    );
+  }
+}
 
 /// The price alert on a holding: an alarm and the amount ("⏰ 400.00") once
 /// one is set — accent while watching, green once it fired — and a quiet
@@ -315,15 +411,13 @@ class HoldingAlarmTag extends ConsumerWidget {
     final tone = t == null
         ? null
         : (t.triggered ? Tones.mint(context) : Tones.accent(context));
-    // The "Invt." line it sits on: 13sp at the label style's 16/12 height.
-    final lineHeight = MediaQuery.textScalerOf(context).scale(13) * 16 / 12;
     final onTap = sym == null
         ? onNeedTicker
         : () => openHoldingAlerts(context, ref, symbol: sym, name: name);
 
-    // A 48dp target around a small visual. The visual sits [alarmTagInset]
-    // from the top, level with the "Invt." line; the rest of the target hangs
-    // into the row's bottom padding, so the figures keep their rhythm.
+    // A [nameLineHeight] × 48dp target around a small visual, right after the
+    // name and centred on its line at any text size; the target is the name
+    // line itself, so it adds no height to the row.
     return Tooltip(
       message: t == null ? 'Set a price alert' : 'Price alerts',
       excludeFromSemantics: true,
@@ -337,67 +431,52 @@ class HoldingAlarmTag extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(
               minWidth: AppSpacing.minTouchTarget,
-              minHeight: AppSpacing.minTouchTarget,
+              minHeight: nameLineHeight,
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(top: alarmTagInset),
-              // Left-aligned, one text line tall: the visual sits right after
-              // "Invt." and centred on its line at any text size; the spare
-              // target extends right and down into empty space.
-              child: Align(
-                alignment: Alignment.topLeft,
-                widthFactor: 1,
-                heightFactor: 1,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: lineHeight),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: t == null
-                        ? Icon(
-                            Icons.alarm_add_rounded,
-                            size: 16,
-                            color: palette.faint,
-                          )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 1,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tone!.bg,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  t.triggered
-                                      ? Icons.alarm_on_rounded
-                                      : Icons.alarm_rounded,
-                                  size: 13,
-                                  color: tone.fg,
-                                ),
-                                const SizedBox(width: 3),
-                                Text(
-                                  '${plainAmount(t.price, currency)}'
-                                  '${t.more > 0 ? ' +${t.more}' : ''}',
-                                  style: AppTypography.label.copyWith(
-                                    color: tone.fg,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    fontFeatures: const [
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                ),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              widthFactor: 1,
+              child: t == null
+                  ? Icon(
+                      Icons.alarm_add_rounded,
+                      size: 16,
+                      color: palette.faint,
+                    )
+                  : Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 1,
+                      ),
+                      decoration: BoxDecoration(
+                        color: tone!.bg,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            t.triggered
+                                ? Icons.alarm_on_rounded
+                                : Icons.alarm_rounded,
+                            size: 13,
+                            color: tone.fg,
+                          ),
+                          const SizedBox(width: 3),
+                          Text(
+                            '${plainAmount(t.price, currency)}'
+                            '${t.more > 0 ? ' +${t.more}' : ''}',
+                            style: AppTypography.label.copyWith(
+                              color: tone.fg,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
                               ],
                             ),
                           ),
-                  ),
-                ),
-              ),
+                        ],
+                      ),
+                    ),
             ),
           ),
         ),
