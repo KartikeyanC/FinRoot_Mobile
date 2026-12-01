@@ -182,8 +182,21 @@ void main() {
       findsOneWidget,
       reason: 'Rent is 40k of 60k spent',
     );
-    // Savings rate 40% in the metrics strip.
-    expect(find.text('40%'), findsOneWidget);
+    // The balance hero leads: 100k in, 60k out is 40k saved this month.
+    final hero = find.byKey(const Key('home-balance-hero'));
+    expect(hero, findsOneWidget);
+    expect(
+      find.descendant(of: hero, matching: find.textContaining('Saved in')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: hero, matching: find.textContaining('40,000')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getTopLeft(hero).dy,
+      lessThan(tester.getTopLeft(find.text('NET WORTH')).dy),
+    );
   });
 
   testWidgets('empty recent activity shows a useful prompt, no "See all"', (

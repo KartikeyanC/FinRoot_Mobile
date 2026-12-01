@@ -403,8 +403,12 @@ final homeBudgetsProvider = Provider<List<BudgetWithSpend>>((ref) {
   ];
 }, name: 'homeBudgets');
 
-class BudgetRingsCard extends ConsumerWidget {
-  const BudgetRingsCard({super.key, this.now});
+/// FinRoot Soft's budget bars for Home: one tall pastel bar per jar with an
+/// amount set this month, on one scale, each with its emoji, amount and
+/// percent and a dashed outline at its limit. The header carries the month and
+/// how the whole budget is going; tapping goes to Budget.
+class BudgetBarsCard extends ConsumerWidget {
+  const BudgetBarsCard({super.key, this.now});
 
   /// Today, for the pace; null is the clock.
   final DateTime? now;
@@ -415,174 +419,82 @@ class BudgetRingsCard extends ConsumerWidget {
     if (list.isEmpty) return const SizedBox.shrink();
     final today = now ?? DateTime.now();
     final palette = context.palette;
-    final tones = ChartTones.of(context);
     final limit = list.fold<double>(
       0,
       (s, b) => s + b.budget.allocated.amount.toDouble(),
     );
     final spent = list.fold<double>(0, (s, b) => s + b.spent.amount.toDouble());
     final pace = budgetPace(spent: spent, limit: limit, now: today);
-    final days = daysLeftInMonth(today);
+    final bars = [
+      for (final b in list)
+        BudgetBar(
+          label: b.budget.bucket,
+          look: CategoryLook.of(b.budget.bucket),
+          spent: b.spent.amount.toDouble(),
+          limit: b.budget.allocated.amount.toDouble(),
+          spentText: MoneyFormat.compact(b.spent.amount.toDouble()),
+          limitText: MoneyFormat.compact(b.budget.allocated.amount.toDouble()),
+        ),
+    ]..sort((a, b) => b.spent.compareTo(a.spent));
 
-    Color? colorOf(BudgetPace p) => switch (p) {
-      BudgetPace.over => tones.over,
-      BudgetPace.fast => tones.fast,
-      BudgetPace.onTrack => null,
+    final month = DateFormat('MMMM').format(today);
+    final paceWords = switch (pace) {
+      BudgetPace.over => '${MoneyFormat.compact(spent - limit)} over',
+      BudgetPace.fast => 'spending fast',
+      BudgetPace.onTrack => 'on track',
     };
-
-    return HomeSection(
-      title: 'Budgets · ${DateFormat('MMMM').format(today)}',
-      onTap: () => context.push('/budget'),
-      trailing: switch (pace) {
-        BudgetPace.over => TonePill(
-          '${MoneyFormat.money(spent - limit)} over',
-          HomeTone.coral,
-          dot: false,
-        ),
-        BudgetPace.fast => const TonePill(
-          'Spending fast',
-          HomeTone.butter,
-          dot: false,
-        ),
-        BudgetPace.onTrack => const TonePill(
-          '✓ On track',
-          HomeTone.mint,
-          dot: false,
-        ),
-      },
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final gauge = math.min(c.maxWidth, 232.0);
-          final cell = (c.maxWidth - AppSpacing.sm * 2) / 3;
-          return Column(
-            children: [
-              Semantics(
-                label:
-                    'Spent ${MoneyFormat.money(spent)} of ${MoneyFormat.money(limit)}',
-                excludeSemantics: true,
-                child: RingGauge(
-                  key: const Key('home-budget-gauge'),
-                  half: true,
-                  size: gauge,
-                  stroke: 16,
-                  fraction: limit > 0 ? spent / limit : 0,
-                  color: colorOf(pace),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          MoneyFormat.compact(spent),
-                          style: AppTypography.title.copyWith(
-                            fontSize: 26,
-                            height: 1.15,
-                            color: palette.ink,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ],
+    // Labels the node around the card (Home's long-press), as the hero does.
+    return Semantics(
+      label: 'Budgets for $month: $paceWords',
+      child: Column(
+      key: const Key('home-budget-bars'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        InkWell(
+          onTap: () => context.push('/budget'),
+          borderRadius: AppRadius.chip,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      'Budgets · $month',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.section.copyWith(color: palette.ink),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                limit >= spent
-                    ? 'of ${MoneyFormat.compact(limit)} · ${MoneyFormat.compact(limit - spent)} left for $days ${days == 1 ? 'day' : 'days'}'
-                    : 'of ${MoneyFormat.compact(limit)}',
-                textAlign: TextAlign.center,
-                style: AppTypography.caption.copyWith(color: palette.muted),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.md,
-                children: [
-                  for (final b in list)
-                    SizedBox(
-                      width: cell,
-                      child: _BudgetRing(
-                        b,
-                        pace: budgetPace(
-                          spent: b.spent.amount.toDouble(),
-                          limit: b.budget.allocated.amount.toDouble(),
-                          now: today,
-                        ),
-                        color: colorOf,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          );
-        },
+                const SizedBox(width: AppSpacing.sm),
+                switch (pace) {
+                  BudgetPace.over => TonePill(
+                    '${MoneyFormat.compact(spent - limit)} over',
+                    HomeTone.coral,
+                    dot: false,
+                  ),
+                  BudgetPace.fast => const TonePill(
+                    'Spending fast',
+                    HomeTone.butter,
+                    dot: false,
+                  ),
+                  BudgetPace.onTrack => const TonePill(
+                    '✓ On track',
+                    HomeTone.mint,
+                    dot: false,
+                  ),
+                },
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        BudgetBars(bars: bars, onTap: (_) => context.push('/budget')),
+      ],
       ),
     );
   }
 }
 
-class _BudgetRing extends StatelessWidget {
-  const _BudgetRing(this.b, {required this.pace, required this.color});
-
-  final BudgetWithSpend b;
-  final BudgetPace pace;
-  final Color? Function(BudgetPace) color;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final limit = b.budget.allocated.amount.toDouble();
-    final spent = b.spent.amount.toDouble();
-    final pct = limit > 0 ? (spent / limit * 100).round() : 0;
-    final status = switch (pace) {
-      BudgetPace.over => '${MoneyFormat.compact(spent - limit)} over',
-      BudgetPace.fast => 'Spending fast',
-      BudgetPace.onTrack => '${MoneyFormat.compact(limit - spent)} left',
-    };
-    final statusColor = color(pace);
-    return Semantics(
-      label:
-          '${b.budget.bucket}: ${MoneyFormat.compact(spent)} of ${MoneyFormat.compact(limit)}, $status',
-      excludeSemantics: true,
-      child: Column(
-        children: [
-          RingGauge(
-            size: 64,
-            stroke: 7,
-            fraction: limit > 0 ? spent / limit : 0,
-            color: statusColor,
-            child: Center(
-              child: Text(
-                '$pct%',
-                style: AppTypography.label.copyWith(
-                  color: palette.ink,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxs),
-          Text(
-            b.budget.bucket,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.label.copyWith(color: palette.ink),
-          ),
-          Text(
-            status,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.caption.copyWith(
-              color: statusColor ?? palette.muted,
-              fontWeight: statusColor == null
-                  ? FontWeight.w400
-                  : FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

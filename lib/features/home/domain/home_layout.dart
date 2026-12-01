@@ -5,12 +5,23 @@ import 'package:flutter/material.dart' show IconData, Icons;
 
 /// One card on Home that the person can move or hide.
 ///
-/// The declaration order is the default Home order. The [name]s are the
+/// The declaration order is the default Home order: FinRoot Soft leads with
+/// the month's balance hero and the budget bars. The [name]s are the
 /// stored ids, the same as the web dashboard's (`src/lib/dashboardCards.ts`)
 /// wherever the card exists on both. Never rename one: a stored layout would
 /// forget it. A card added later is slotted in at its default place
 /// ([HomeLayout.decode]).
 enum HomeBlock {
+  monthStats(
+    'This month',
+    'What you saved, with what went out and came in',
+    Icons.calendar_view_month_outlined,
+  ),
+  budgets(
+    'Budgets',
+    "This month's spending against each budget, as bars",
+    Icons.bar_chart_rounded,
+  ),
   nudge(
     'Heads-up',
     'A bill due this week, or your top insight',
@@ -21,20 +32,10 @@ enum HomeBlock {
     'Assets, liabilities and what you saved',
     Icons.account_balance_outlined,
   ),
-  monthStats(
-    'This month',
-    'Income, spent, saved and savings rate',
-    Icons.calendar_view_month_outlined,
-  ),
   cashFlow(
     'Cash flow',
     'Income and spending, month by month',
     Icons.swap_vert_rounded,
-  ),
-  budgets(
-    'Budgets',
-    "This month's spending against each budget",
-    Icons.donut_small_outlined,
   ),
   health(
     'Financial health',

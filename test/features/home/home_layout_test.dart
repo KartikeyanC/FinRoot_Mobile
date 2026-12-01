@@ -14,7 +14,7 @@ void main() {
     test('move puts the card at the index it ends up at', () {
       final l = HomeLayout.defaults.move(HomeBlock.bills.index, 0);
       expect(l.order.first, HomeBlock.bills);
-      expect(l.order[1], HomeBlock.nudge);
+      expect(l.order[1], HomeBlock.values.first);
       expect(l.order.toSet(), HomeBlock.values.toSet());
       expect(l.isDefault, isFalse);
 
@@ -26,10 +26,13 @@ void main() {
     test('move to the end, and out-of-range moves, stay whole', () {
       final last = HomeBlock.values.length - 1;
       final l = HomeLayout.defaults.move(0, last);
-      expect(l.order.last, HomeBlock.nudge);
+      expect(l.order.last, HomeBlock.values.first);
       expect(l.order.length, HomeBlock.values.length);
       expect(HomeLayout.defaults.move(99, 0), HomeLayout.defaults);
-      expect(HomeLayout.defaults.move(0, 99).order.last, HomeBlock.nudge);
+      expect(
+        HomeLayout.defaults.move(0, 99).order.last,
+        HomeBlock.values.first,
+      );
     });
 
     test('hiding keeps the card in the order but out of the visible list', () {
@@ -88,7 +91,7 @@ void main() {
       expect(l.order.first, HomeBlock.bills);
       expect(
         l.order.indexOf(HomeBlock.health),
-        l.order.indexOf(HomeBlock.budgets) + 1,
+        l.order.indexOf(HomeBlock.values[HomeBlock.health.index - 1]) + 1,
       );
       expect(
         l.order.indexOf(HomeBlock.insights),
@@ -100,10 +103,10 @@ void main() {
     test('a new first card goes back at the top', () {
       final stored = [
         for (final b in HomeBlock.values.reversed)
-          if (b != HomeBlock.nudge) b.name,
+          if (b != HomeBlock.values.first) b.name,
       ];
       final l = HomeLayout.decode(jsonEncode({'order': stored}));
-      expect(l.order.first, HomeBlock.nudge);
+      expect(l.order.first, HomeBlock.values.first);
       expect(l.order[1], HomeBlock.insights);
     });
 
@@ -111,11 +114,11 @@ void main() {
       // The web dashboard uses the same ids for the cards both have
       // (src/lib/dashboardCards.ts).
       expect(HomeBlock.values.map((b) => b.name), [
+        'monthStats',
+        'budgets',
         'nudge',
         'netWorth',
-        'monthStats',
         'cashFlow',
-        'budgets',
         'health',
         'spending',
         'bills',

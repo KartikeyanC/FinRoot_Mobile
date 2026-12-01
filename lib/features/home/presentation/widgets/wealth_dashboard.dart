@@ -9,6 +9,7 @@ import '../../../../core/money/money_format.dart';
 import '../../../../design/design.dart';
 import '../../../../domain/constants.dart';
 import '../../../../navigation/quick_add_entry.dart';
+import '../../../budget/domain/budget_spend.dart';
 import '../../../insights/domain/insight.dart';
 import '../../../menus/application/menu_providers.dart';
 import '../../../privacy/income_privacy.dart';
@@ -67,33 +68,7 @@ class WealthBlock extends ConsumerWidget {
           canBudget: can(FeatureMenu.budget),
         );
       case HomeBlock.monthStats:
-        return _MonthStats([
-          Stat(
-            incomeText(ref, MoneyFormat.short(w.income)),
-            'Income',
-            color: context.finance.income,
-          ),
-          Stat(
-            MoneyFormat.short(w.expense),
-            'Spent',
-            color: context.finance.expense,
-          ),
-          // Saved = income − spent, so it is hidden with income.
-          Stat(
-            incomeText(ref, MoneyFormat.short(w.savings)),
-            'Saved',
-            color: w.savings >= 0
-                ? context.finance.income
-                : context.finance.expense,
-          ),
-          if (can(FeatureMenu.budget))
-            Stat(
-              incomeText(ref, '${w.rate}%').replaceAll('₹ ', ''),
-              'Savings rate',
-            )
-          else
-            Stat('${w.summary.transactionCount}', 'Entries'),
-        ]);
+        return _MonthHero(w, canBudget: can(FeatureMenu.budget));
       case HomeBlock.cashFlow:
         return CashFlowMonthsCard(
           months: w.flowMonths,
@@ -101,7 +76,7 @@ class WealthBlock extends ConsumerWidget {
         );
       case HomeBlock.budgets:
         if (!can(FeatureMenu.budget)) return const SizedBox.shrink();
-        return const BudgetRingsCard();
+        return const BudgetBarsCard();
       case HomeBlock.health:
         return _HealthPanel(w.health);
       case HomeBlock.spending:
@@ -149,124 +124,56 @@ bool wealthBlockShows(WidgetRef ref, HomeBlock block) {
   };
 }
 
-// ─────────────────────────── month stats ───────────────────────────
+// ─────────────────────────── month hero ───────────────────────────
 
-/// The month's figures as one [StatStrip] when all four fit at full size,
-/// else a 2×2 card so a narrow phone or large text never shrinks the money
-/// figures or cuts a label short.
-class _MonthStats extends StatelessWidget {
-  const _MonthStats(this.stats);
+/// FinRoot Soft's balance hero for the month: what was saved (income − spent)
+/// as the screen's one big number, a verdict on the budgets beside its label,
+/// and a pill of what went out and came in. Hiding income hides the saved
+/// figure and its sign too, since both are worked out from income.
+class _MonthHero extends ConsumerWidget {
+  const _MonthHero(this.w, {required this.canBudget});
 
-  final List<Stat> stats;
-
-  static final _valueStyle = AppTypography.display.copyWith(
-    fontSize: 24,
-    height: 30 / 24,
-    fontFeatures: const [FontFeature.tabularFigures()],
-  );
-  static final _labelStyle = AppTypography.label.copyWith(
-    fontWeight: FontWeight.w500,
-  );
+  final HomeWealth w;
+  final bool canBudget;
 
   @override
-  Widget build(BuildContext context) {
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    double width(String text, TextStyle style) {
-      final p = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: direction,
-        textScaler: scaler,
-        maxLines: 1,
-      )..layout();
-      final w = p.width;
-      p.dispose();
-      return w;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final masked = ref.watch(incomePrivacyProvider).masked;
+    final month = DateFormat('MMMM').format(DateTime.now());
+    final saved = w.savings;
+
+    String? verdict;
+    Color? verdictColor;
+    final budgets = canBudget
+        ? ref.watch(homeBudgetsProvider)
+        : const <BudgetWithSpend>[];
+    if (budgets.isNotEmpty) {
+      final limit = budgets.fold<double>(
+        0,
+        (s, b) => s + b.budget.allocated.amount.toDouble(),
+      );
+      final spent = budgets.fold<double>(
+        0,
+        (s, b) => s + b.spent.amount.toDouble(),
+      );
+      if (spent > limit) {
+        verdict = '${MoneyFormat.compact(spent - limit)} over budget';
+        verdictColor = context.finance.expense;
+      } else {
+        verdict = '${MoneyFormat.compact(limit - spent)} left in budgets';
+        verdictColor = context.palette.accentText;
+      }
     }
 
-    // Each column needs its widest line plus the strip's 6dp side padding.
-    final need = stats
-        .map(
-          (s) =>
-              math.max(
-                width(s.value, _valueStyle),
-                width(s.label, _labelStyle),
-              ) +
-              12,
-        )
-        .reduce(math.max);
-    return LayoutBuilder(
-      builder: (context, c) {
-        // StatStrip: 8dp card padding each side and a 1dp hairline per gap.
-        final column =
-            (c.maxWidth - AppSpacing.sm * 2 - (stats.length - 1)) /
-            stats.length;
-        if (stats.length < 4 || need <= column) return StatStrip(stats);
-        return _StatGrid(stats);
-      },
-    );
-  }
-}
-
-class _StatGrid extends StatelessWidget {
-  const _StatGrid(this.stats);
-
-  final List<Stat> stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    Widget cell(Stat s) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                s.value,
-                style: _MonthStats._valueStyle.copyWith(
-                  color: s.color ?? palette.ink,
-                ),
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              s.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: _MonthStats._labelStyle.copyWith(color: palette.muted),
-            ),
-          ],
-        ),
-      ),
-    );
-    final rows = [
-      for (var i = 0; i < stats.length; i += 2)
-        IntrinsicHeight(
-          child: Row(
-            children: [
-              cell(stats[i]),
-              VerticalDivider(width: 1, color: palette.line),
-              if (i + 1 < stats.length) cell(stats[i + 1]) else const Spacer(),
-            ],
-          ),
-        ),
-    ];
-    return AppCard(
-      padding: const EdgeInsets.symmetric(
-        vertical: AppSpacing.lg,
-        horizontal: AppSpacing.sm,
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) Divider(height: AppSpacing.xxl, color: palette.line),
-            rows[i],
-          ],
-        ],
-      ),
+    return BalanceHero(
+      key: const Key('home-balance-hero'),
+      label: saved < 0 ? 'Overspent in $month' : 'Saved in $month',
+      figure: incomeText(ref, MoneyFormat.money(saved.abs())),
+      negative: masked ? null : saved < 0,
+      verdict: verdict,
+      verdictColor: verdictColor,
+      spent: MoneyFormat.money(w.expense),
+      income: incomeText(ref, MoneyFormat.money(w.income)),
     );
   }
 }
