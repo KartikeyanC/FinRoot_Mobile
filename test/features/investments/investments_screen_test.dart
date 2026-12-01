@@ -178,6 +178,7 @@ void main() {
                     'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
                 amount: 73.8,
                 date: DateTime(2026, 11, 30),
+                accountId: null,
               ),
             ],
           ),
@@ -200,15 +201,27 @@ void main() {
     );
     expect(find.text('Qty. 24  •  Avg. 453.22'), findsOneWidget);
 
-    // Tapping it opens the history: totals, then each payment and its bank.
+    // Tapping it opens the history, chart first: the total and yield on cost
+    // (73.80 ÷ 1,540.95), a bar per dividend, then each payment with its rate
+    // a share × the shares held, and the bank account it reached.
     await tester.tap(find.text('73.80'));
     await tester.pumpAndSettle();
     expect(find.text('PFC dividends'), findsOneWidget);
-    expect(find.text('Received'), findsOneWidget);
-    expect(find.text('4.10'), findsOneWidget); // 73.80 ÷ 18 shares
-    expect(find.text('4.79%'), findsOneWidget); // 73.80 ÷ 1,540.95
+    expect(
+      find.text(
+        '₹73.80 from 1 dividend  •  yield on cost 4.79%',
+        findRichText: true,
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('dividend-chart')), findsOneWidget);
     expect(find.text('30 Nov 2026'), findsOneWidget);
-    expect(find.text('Tamilnad Mercantile Bank …6789'), findsOneWidget);
+    expect(
+      find.text(
+        '₹4.10 a share × 18 shares  •  Tamilnad Mercantile Bank …6789',
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('dividend-add')), findsOneWidget);
   });
 

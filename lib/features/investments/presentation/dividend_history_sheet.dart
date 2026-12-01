@@ -1,17 +1,28 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../design/design.dart';
 import '../../../navigation/quick_add_entry.dart';
+import '../../accounts/application/accounts_providers.dart';
+import '../../accounts/domain/account.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
 import '../../quick_add/presentation/quick_add_sheet.dart';
 import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 
 final _date = DateFormat('d MMM yyyy');
+final _month = DateFormat("MMM ''yy");
 
-/// A holding's dividends: what came in, per share and as a yield on what was
-/// paid, then each payment and where it went. The bank's dividend SMS fills
+/// How many dividends the chart shows: the latest, oldest on the left.
+const _chartBars = 8;
+
+/// A holding's dividends, chart first: what came in and the yield on what was
+/// paid, a bar per dividend to show whether it is paying more or less, then
+/// each payment — its date and amount, the rate a share × the shares held
+/// that day, and the bank account it reached. The bank's dividend SMS fills
 /// it on its own (`dividend_links.dart`); Add dividend is for one it missed
 /// (an old dividend, no SMS). Add closes this sheet and opens Quick Add as a
 /// Dividend whose note names the holding, so the new one links straight back
@@ -44,7 +55,7 @@ Future<void> showDividendHistory(
   }
 }
 
-class DividendHistorySheet extends StatelessWidget {
+class DividendHistorySheet extends ConsumerWidget {
   const DividendHistorySheet({
     super.key,
     required this.figures,
@@ -57,14 +68,29 @@ class DividendHistorySheet extends StatelessWidget {
   final bool canWrite;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final h = figures;
     final d = dividends;
     final palette = context.palette;
     final income = context.finance.income;
     final total = d?.total ?? 0;
+    final count = d?.count ?? 0;
     final muted = AppTypography.label.copyWith(color: palette.muted);
-    const tabular = [FontFeature.tabularFigures()];
+    final accounts = <String, String>{
+      for (final a
+          in ref.watch(workspaceAccountsProvider).value ??
+              const <AccountEntity>[])
+        a.id: a.name,
+    };
+    // Each purchase and the day it says it was bought, for the shares held
+    // on each payment date.
+    final purchases = [
+      for (final l in h.lots)
+        (qty: l.qty, bought: statedPurchaseDate(l.record)),
+    ];
+    final yieldPct = h.invested > 0 && total > 0
+        ? '${(total / h.invested * 100).toStringAsFixed(2)}%'
+        : null;
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -81,80 +107,58 @@ class DividendHistorySheet extends StatelessWidget {
               '${h.name} dividends',
               style: AppTypography.title.copyWith(color: palette.ink),
             ),
-            const SizedBox(height: AppSpacing.lg),
-            AppCard(
-              child: Row(
+            const SizedBox(height: AppSpacing.xs),
+            Text.rich(
+              key: const Key('dividend-summary'),
+              TextSpan(
                 children: [
-                  _Figure(
-                    label: 'Received',
-                    value: plainAmount(total, 'INR'),
-                    color: income,
+                  TextSpan(
+                    text: '₹${plainAmount(total, 'INR')}',
+                    style: AppTypography.bodyStrong.copyWith(color: income),
                   ),
-                  _Figure(
-                    label: 'Per share',
-                    value: h.qty > 0 && total > 0
-                        ? plainAmount(total / h.qty, 'INR')
-                        : '—',
-                  ),
-                  _Figure(
-                    label: 'Yield on cost',
-                    value: h.invested > 0 && total > 0
-                        ? '${(total / h.invested * 100).toStringAsFixed(2)}%'
-                        : '—',
-                    end: true,
+                  TextSpan(
+                    text:
+                        ' from $count dividend${count == 1 ? '' : 's'}'
+                        '${yieldPct == null ? '' : '  •  yield on cost $yieldPct'}',
+                    style: muted,
                   ),
                 ],
               ),
             ),
-            const SectionTitle('Payments'),
-            if (d == null || d.entries.isEmpty)
+            if (d == null || d.entries.isEmpty) ...[
+              const SizedBox(height: AppSpacing.lg),
               Text(
                 'None linked yet. A dividend shows here once its bank SMS '
                 'is imported or shared to FinRoot.',
                 style: muted,
-              )
-            else
+              ),
+            ] else ...[
+              const SizedBox(height: AppSpacing.lg),
+              _DividendChart(entries: d.entries),
+              const SectionTitle('Payments'),
               AppCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
                 ),
                 child: Column(
                   children: [
-                    for (final e in d.entries)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.sm,
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: 96,
-                              child: Text(_date.format(e.date), style: muted),
-                            ),
-                            Expanded(
-                              child: Text(
-                                dividendDetail(e.description),
-                                style: AppTypography.body.copyWith(
-                                  color: palette.ink,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: AppSpacing.md),
-                            Text(
-                              plainAmount(e.amount, 'INR'),
-                              style: AppTypography.bodyStrong.copyWith(
-                                color: income,
-                                fontFeatures: tabular,
-                              ),
-                            ),
-                          ],
-                        ),
+                    for (final (i, e) in d.entries.indexed)
+                      _PaymentRow(
+                        entry: e,
+                        shares: () {
+                          final held = sharesHeldOn(e.date, purchases);
+                          return held > 0 ? held : h.qty;
+                        }(),
+                        account:
+                            dividendBank(e.description) ??
+                            accounts[e.accountId],
+                        divider: i > 0,
                       ),
                   ],
                 ),
               ),
+            ],
             const SizedBox(height: AppSpacing.sm),
             Text(
               'This phone keeps about the last 180 days; the web lists '
@@ -177,41 +181,166 @@ class DividendHistorySheet extends StatelessWidget {
   }
 }
 
-class _Figure extends StatelessWidget {
-  const _Figure({
-    required this.label,
-    required this.value,
-    this.color,
-    this.end = false,
-  });
+/// A bar per dividend — the latest [_chartBars], oldest on the left — its
+/// amount above and its month below, so a rising or falling payout shows at
+/// a glance.
+class _DividendChart extends StatelessWidget {
+  const _DividendChart({required this.entries});
 
-  final String label;
-  final String value;
-  final Color? color;
-  final bool end;
+  final List<DividendTxn> entries;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return Expanded(
+    final income = context.finance.income;
+    final shown = entries.take(_chartBars).toList().reversed.toList();
+    final top = shown.map((e) => e.amount).fold<double>(0, math.max);
+    final small = AppTypography.label.copyWith(
+      fontSize: 11,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    const barSpace = 96.0;
+
+    return Semantics(
+      label:
+          'Dividends over time: '
+          '${shown.map((e) => '${_month.format(e.date)} ${plainAmount(e.amount, 'INR')}').join(', ')}',
+      excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: end
-            ? CrossAxisAlignment.end
-            : CrossAxisAlignment.start,
+        key: const Key('dividend-chart'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            label,
-            style: AppTypography.label.copyWith(color: palette.muted),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: AppTypography.bodyStrong.copyWith(
-              color: color ?? palette.ink,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          SizedBox(
+            height: barSpace + 18,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                for (final e in shown)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              plainAmount(e.amount, 'INR'),
+                              style: small.copyWith(color: income),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Container(
+                            height: top > 0
+                                ? math.max(4, e.amount / top * barSpace)
+                                : 4,
+                            decoration: BoxDecoration(
+                              color: income.withValues(alpha: 0.25),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
+          Divider(height: 1, color: palette.line),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              for (final e in shown)
+                Expanded(
+                  child: Text(
+                    _month.format(e.date),
+                    textAlign: TextAlign.center,
+                    style: small.copyWith(color: palette.muted),
+                  ),
+                ),
+            ],
+          ),
+          if (entries.length > _chartBars) ...[
+            const SizedBox(height: 4),
+            Text(
+              'The latest $_chartBars of ${entries.length}',
+              style: small.copyWith(color: palette.muted),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+}
+
+/// One payment: date | amount, then "₹4.10 a share × 18 shares" and the bank
+/// account it reached.
+class _PaymentRow extends StatelessWidget {
+  const _PaymentRow({
+    required this.entry,
+    required this.shares,
+    required this.account,
+    required this.divider,
+  });
+
+  final DividendTxn entry;
+  final double shares;
+  final String? account;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final e = entry;
+    final perShare = shares > 0 ? e.amount / shares : null;
+    final detail = [
+      if (perShare != null)
+        '₹${plainAmount(perShare, 'INR')} a share × ${qtyLabel(shares)} '
+            'share${shares == 1 ? '' : 's'}',
+      ?account,
+    ].join('  •  ');
+
+    return Container(
+      decoration: divider
+          ? BoxDecoration(
+              border: Border(top: BorderSide(color: palette.line)),
+            )
+          : null,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    _date.format(e.date),
+                    style: AppTypography.bodyStrong.copyWith(
+                      color: palette.ink,
+                    ),
+                  ),
+                ),
+                Text(
+                  plainAmount(e.amount, 'INR'),
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: context.finance.income,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+            if (detail.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              Text(
+                detail,
+                style: AppTypography.label.copyWith(color: palette.muted),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

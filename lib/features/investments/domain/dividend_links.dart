@@ -31,15 +31,47 @@ class DividendTotal {
   final List<DividendTxn> entries;
 }
 
-/// Where a dividend went or what it says: the part of its description after
-/// the company ("Tamilnad Mercantile Bank …6789"), else the whole of it.
-String dividendDetail(String description) {
+/// The bank account a dividend reached, as its SMS named it — the part of
+/// the description after the company ("Tamilnad Mercantile Bank …6789") —
+/// or null for one written by hand ("PFC dividend").
+String? dividendBank(String description) {
   final i = description.indexOf(' · ');
-  return i == -1 ? description : description.substring(i + 3);
+  if (i == -1) return null;
+  final bank = description.substring(i + 3).trim();
+  return bank.isEmpty ? null : bank;
 }
 
-/// One Dividend-category income: what its description says, and the amount.
-typedef DividendTxn = ({String description, double amount, DateTime date});
+/// One Dividend-category income: what its description says, the amount, and
+/// the FinRoot account it was saved to (null for an imported SMS).
+typedef DividendTxn = ({
+  String description,
+  double amount,
+  DateTime date,
+  String? accountId,
+});
+
+/// One purchase of a stock: how many shares, and the day it says it was
+/// bought (`buy_date`), or null when it doesn't say (an import).
+typedef Purchase = ({double qty, DateTime? bought});
+
+/// The purchase date a holding states (`buy_date`), or null. Unlike a lot's
+/// date this never falls back to when the record was saved: a Kite import
+/// saved today held its shares long before.
+DateTime? statedPurchaseDate(InvestmentRecord r) {
+  final raw = '${r.fields['buy_date'] ?? ''}';
+  return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw)
+      ? DateTime.tryParse(raw)
+      : null;
+}
+
+/// Shares held on [day]: every purchase dated on or before it, and every
+/// one with no date. 0 when none qualifies.
+double sharesHeldOn(DateTime day, Iterable<Purchase> purchases) {
+  final end = DateTime(day.year, day.month, day.day + 1);
+  return purchases
+      .where((p) => p.bought == null || p.bought!.isBefore(end))
+      .fold(0, (s, p) => s + p.qty);
+}
 
 /// A held stock as [matchDividend] sees it: its key, bare ticker and name.
 typedef DividendStock = ({String key, String symbol, String name});
