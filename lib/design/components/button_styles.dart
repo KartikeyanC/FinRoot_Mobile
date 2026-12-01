@@ -5,11 +5,11 @@ import '../tokens/app_palette.dart';
 
 /// Button styling the [ButtonStyle] color properties can't express.
 ///
-/// The primary action wears the colour theme's one gradient (`brand-a` →
-/// `brand-b`, left to right; FinRoot: #0E8466 → #0A5E48). [AppTheme] installs
-/// [gradientBackground] as the `filledButtonTheme`'s background layer, so every
-/// plain [FilledButton] / [FilledButton.icon] gets it with no call-site
-/// change. The two filled variants that must NOT wear it opt out:
+/// The primary action wears the colour theme's flat brand fill (FinRoot Soft:
+/// `brandA` == `brandB`, FinRoot #0D7A5F, white label in both modes). [AppTheme]
+/// installs [gradientBackground] as the `filledButtonTheme`'s background layer,
+/// so every plain [FilledButton] / [FilledButton.icon] gets it with no
+/// call-site change. The two filled variants that must NOT wear it opt out:
 /// - tonal buttons: `style: AppButtonStyles.noGradient`
 /// - confirm-delete buttons: `style: AppButtonStyles.destructive`
 abstract final class AppButtonStyles {
@@ -60,7 +60,7 @@ abstract final class AppButtonStyles {
     backgroundBuilder: _plainBackground,
   );
 
-  /// Solid danger (#D7373D) with white text — only for confirming a delete.
+  /// Solid danger (#C93B34) with white text — only for confirming a delete.
   static final ButtonStyle destructive = FilledButton.styleFrom(
     backgroundColor: AppColors.dangerFill,
     foregroundColor: Colors.white,

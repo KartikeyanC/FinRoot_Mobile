@@ -211,11 +211,11 @@ final _snapshotOverrides = [
 ];
 
 Future<void> _loadFonts() async {
-  final inter = FontLoader('Inter');
-  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
-    inter.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
+  final nunito = FontLoader('Nunito');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
+    nunito.addFont(rootBundle.load('assets/fonts/Nunito-$w.ttf'));
   }
-  await inter.load();
+  await nunito.load();
   final icons = FontLoader('MaterialIcons')
     ..addFont(() async {
       final bytes = await File(

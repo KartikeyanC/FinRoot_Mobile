@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../tokens/app_palette.dart';
 import '../tokens/app_shadows.dart';
 
-/// NineFlow's "+" on phones: a circle in the colour theme's gradient, white
-/// icon, `shadow-lift`. The app shell docks one in the middle of the bottom
-/// bar; it is the app's single quick-add action.
+/// FinRoot Soft's "+": a lime circle with a forest icon and the lime glow
+/// (`shadow-fab`). The app shell floats one beside the bottom toolbar; it is
+/// the app's single quick-add action. (The name predates FinRoot Soft.)
 class GradientFab extends StatelessWidget {
   const GradientFab({
     super.key,
@@ -30,8 +30,8 @@ class GradientFab extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: palette.gradient,
-          boxShadow: AppShadows.lift(palette.shadow),
+          color: palette.lime,
+          boxShadow: AppShadows.fab,
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -42,7 +42,7 @@ class GradientFab extends StatelessWidget {
             customBorder: const CircleBorder(),
             child: SizedBox.square(
               dimension: size,
-              child: Icon(icon, size: size * 0.5, color: Colors.white),
+              child: Icon(icon, size: size * 0.46, color: palette.onLime),
             ),
           ),
         ),
@@ -51,12 +51,11 @@ class GradientFab extends StatelessWidget {
   }
 }
 
-/// A screen's own floating action ("+ Tracker", "+ Goal"): the same fully
-/// round gradient button as every other primary action, with a label.
+/// A screen's own floating action ("+ Tracker", "+ Goal"): the lime add
+/// pill with forest text and the lime glow, as FinRoot Soft draws every add.
 ///
 /// Drop-in for `FloatingActionButton.extended` — same `icon`, `label` and
-/// `onPressed` — so a screen's add button follows the design system (full
-/// radius, brand gradient, white bold text) instead of Material's solid FAB.
+/// `onPressed` — so a screen's add button follows the design system.
 class GradientExtendedFab extends StatelessWidget {
   const GradientExtendedFab({
     super.key,
@@ -79,8 +78,8 @@ class GradientExtendedFab extends StatelessWidget {
     final button = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(height / 2),
-        gradient: palette.gradient,
-        boxShadow: AppShadows.lift(palette.shadow),
+        color: palette.lime,
+        boxShadow: AppShadows.fab,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -94,12 +93,12 @@ class GradientExtendedFab extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: IconTheme.merge(
-                data: const IconThemeData(color: Colors.white, size: 20),
+                data: IconThemeData(color: palette.onLime, size: 20),
                 child: DefaultTextStyle.merge(
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: palette.onLime,
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w800,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

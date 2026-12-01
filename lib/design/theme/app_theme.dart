@@ -9,18 +9,18 @@ import 'finance_colors.dart';
 
 /// The FinRoot Mobile design system, expressed as two [ThemeData]s.
 ///
-/// Rules encoded here (NineFlow's design system, FinRoot green; tokens in
-/// `design-system/finroot-nineflow-tokens.css`). Every value comes from an
+/// Rules encoded here (FinRoot Soft; tokens in
+/// `design-system/finroot-soft-tokens.css`). Every value comes from an
 /// [AppPalette] (colour theme × mode), installed as a theme extension next to
 /// [FinanceColors].
 /// - Material 3 throughout (`useMaterial3: true`).
-/// - Warm surfaces: white cards with a hairline border and a warm, low shadow
-///   on a cream page (#FAF7F0); dark uses NineFlow's dark surfaces and black
-///   shadows.
-/// - Corners from [AppRadius]: 12 inputs, 20 cards/dialogs, 24 sheet tops,
+/// - Soft surfaces: white cards raised by a near-invisible shadow on a
+///   mint-white page (#F2F6F3), no borders; dark uses green-black surfaces.
+/// - Corners from [AppRadius]: 12 inputs, 24 cards, 32 dialogs and sheet tops,
 ///   fully round buttons, chips, tabs and segmented controls.
-/// - One gradient, on the primary [FilledButton] and the active tab
-///   ([AppButtonStyles]).
+/// - One flat green fill on the primary [FilledButton] ([AppButtonStyles]);
+///   lime for the add button and the chosen segment or tab; forest for a
+///   selected filter chip.
 /// - Large touch targets: buttons are min 52dp tall, list rows honour
 ///   [AppSpacing.minTouchTarget].
 /// - Financial hierarchy survives dark mode — semantic colors are redefined,
@@ -70,7 +70,7 @@ abstract final class AppTheme {
     final canvas = p.page;
     final brandText = p.accentText;
     final faint = p.faint;
-    final inputBorder = p.line;
+    final inputBorder = p.controlLine;
     final accentTint = p.tint;
     final shadowTint = p.shadow;
     final scrim = const Color(0xFF111111).withValues(alpha: 0.3);
@@ -106,23 +106,27 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         color: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.card,
-          side: BorderSide(color: scheme.outline),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
       ),
       dividerTheme: DividerThemeData(
         color: p.line,
         thickness: 1,
         space: 1,
       ),
+      // Unselected chips are a quiet fill; a selected one turns forest with a
+      // lime check (FinRoot Soft filter pills).
       chipTheme: ChipThemeData(
         shape: const StadiumBorder(),
-        side: BorderSide(color: scheme.outline),
-        backgroundColor: scheme.surface,
-        selectedColor: accentTint,
-        checkmarkColor: brandText,
-        labelStyle: text.labelLarge,
+        side: BorderSide.none,
+        backgroundColor: p.subtle,
+        selectedColor: p.forest,
+        checkmarkColor: p.lime,
+        labelStyle: text.labelLarge?.copyWith(
+          color: WidgetStateColor.resolveWith(
+            (states) =>
+                states.contains(WidgetState.selected) ? p.onForest : p.ink,
+          ),
+        ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.sm,
@@ -130,8 +134,8 @@ abstract final class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        // Inputs sit on the page tone, a step below the card around them.
-        fillColor: canvas,
+        // White fields with a 3:1 control edge (FinRoot Soft).
+        fillColor: p.card,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
           vertical: AppSpacing.md,
@@ -157,10 +161,10 @@ abstract final class AppTheme {
               shape: const StadiumBorder(),
               textStyle: text.labelLarge?.copyWith(
                 fontFamily: AppTypography.displayFamily,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ).copyWith(
-              // The brand gradient; see AppButtonStyles for the opt-outs
+              // The flat brand fill; see AppButtonStyles for the opt-outs
               // (tonal, destructive).
               backgroundBuilder: AppButtonStyles.gradientBackground,
             ),
@@ -170,8 +174,8 @@ abstract final class AppTheme {
           minimumSize: const Size.fromHeight(52),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           shape: const StadiumBorder(),
-          backgroundColor: scheme.surface,
-          side: BorderSide(color: scheme.outline),
+          backgroundColor: Colors.transparent,
+          side: BorderSide(color: p.controlLine),
           foregroundColor: scheme.onSurface,
         ),
       ),
@@ -183,41 +187,42 @@ abstract final class AppTheme {
           textStyle: text.labelLarge,
         ),
       ),
-      // Track = subtle, fully round; the active segment is solid accent. (SegmentedButton drops ButtonStyle.backgroundBuilder, so
-      // the gradient can't reach it.)
+      // Track = subtle, fully round, no outline; the chosen segment is lime
+      // with forest text (10.9:1 in both modes).
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: ButtonStyle(
           shape: const WidgetStatePropertyAll(StadiumBorder()),
-          side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
+          side: const WidgetStatePropertyAll(
+            BorderSide(color: Colors.transparent),
+          ),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (states) => states.contains(WidgetState.selected)
-                ? scheme.primary
-                : scheme.outlineVariant,
+            (states) =>
+                states.contains(WidgetState.selected) ? p.lime : p.subtle,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.disabled)
                 ? scheme.onSurface.withValues(alpha: 0.38)
                 : states.contains(WidgetState.selected)
-                ? scheme.onPrimary
+                ? p.onLime
                 : scheme.onSurfaceVariant,
           ),
           iconColor: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.selected)
-                ? scheme.onPrimary
+                ? p.onLime
                 : scheme.onSurfaceVariant,
           ),
           textStyle: WidgetStatePropertyAll(text.labelLarge),
         ),
       ),
-      // Active tab = a gradient pill inset 4dp in its slot; no underline.
+      // Active tab = a lime pill inset 4dp in its slot; no underline.
       tabBarTheme: TabBarThemeData(
         indicator: _PillIndicator(
-          gradient: p.gradient,
+          gradient: LinearGradient(colors: [p.lime, p.lime]),
           inset: const EdgeInsets.all(AppSpacing.xs),
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: Colors.transparent,
-        labelColor: Colors.white,
+        labelColor: p.onLime,
         unselectedLabelColor: scheme.onSurfaceVariant,
         labelStyle: text.labelLarge,
         unselectedLabelStyle: text.labelLarge,
@@ -226,9 +231,9 @@ abstract final class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        // shadow-modal (0 24 64 at 22%) approximated with elevation.
+        // shadow-sheet approximated with elevation.
         elevation: 24,
-        shadowColor: shadowTint.withValues(alpha: 0.22),
+        shadowColor: shadowTint.withValues(alpha: 0.14),
         shape: const RoundedRectangleBorder(borderRadius: AppRadius.dialog),
         barrierColor: scrim,
         insetPadding: const EdgeInsets.all(AppSpacing.xxl),
@@ -244,10 +249,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shadowColor: shadowTint.withValues(alpha: 0.10),
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.card,
-          side: BorderSide(color: scheme.outline),
-        ),
+        shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
       ),
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
@@ -287,7 +289,7 @@ abstract final class AppTheme {
       ),
       textSelectionTheme: TextSelectionThemeData(cursorColor: brandText),
       switchTheme: SwitchThemeData(
-        trackOutlineColor: WidgetStatePropertyAll(p.line),
+        trackOutlineColor: WidgetStatePropertyAll(p.controlLine),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: p.accent,
@@ -301,14 +303,13 @@ abstract final class AppTheme {
         selectedColor: p.accentText,
         selectedTileColor: p.tint,
       ),
-      // Material's default FAB is primaryContainer (a pale mint on light);
-      // FABs are primary actions, so they carry the brand green itself.
+      // The add action is lime with forest ink in both modes (FinRoot Soft).
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: scheme.primary,
-        foregroundColor: scheme.onPrimary,
-        // shadow-lift approximated with elevation in the palette tint.
-        elevation: 6,
-        highlightElevation: 8,
+        backgroundColor: p.lime,
+        foregroundColor: p.onLime,
+        // shadow-fab approximated with elevation.
+        elevation: 4,
+        highlightElevation: 6,
         // Stadium = a circle on the square "+" buttons (it also fills the
         // bottom bar's circular notch) and pill ends on "+ Tracker"-style ones.
         shape: const StadiumBorder(),

@@ -6,6 +6,7 @@ import '../design/components/gradient_fab.dart';
 import '../design/tokens/app_breakpoints.dart';
 import '../design/tokens/app_palette.dart';
 import '../design/tokens/app_radius.dart';
+import '../design/tokens/app_shadows.dart';
 import '../design/tokens/app_spacing.dart';
 import '../features/home_screen_widget/presentation/home_widget_bridge.dart';
 import '../features/payment_capture/presentation/payment_popup_opener.dart';
@@ -21,11 +22,12 @@ import 'quick_add_entry.dart';
 
 /// The adaptive app shell (M1 audit §11, §14, §15).
 ///
-/// - compact / medium → a floating dark capsule of round buttons (the main
-///   tabs + "More", which opens a sheet; the active tab widens into a white
-///   pill with its name) with the gradient "+" for Quick Add in the middle
-///   slot. It is part of the dock, not a separate floating button, so
-///   a screen's own "+ Tracker"-style button never lands on it.
+/// - compact / medium → FinRoot Soft's floating toolbar: a white pill of round
+///   buttons on the left (the main tabs + "More", which opens a sheet; the
+///   active tab widens into a green-tint pill with its name) and the lime "+"
+///   for Quick Add beside it on the right. Both sit in the bottom bar, not
+///   over the content, so a screen's own "+ Tracker"-style button never
+///   lands on them.
 /// - expanded (tablet) → `NavigationRail` + Quick Add as the rail's leading
 ///   action; content gets the rest of the width for future split views.
 ///
@@ -102,12 +104,13 @@ class AppShell extends StatelessWidget {
   }
 }
 
-/// Finds the phone dock in tests.
+/// Finds the phone dock (the toolbar pill) in tests.
 const kBottomDockKey = ValueKey('bottom-dock');
 
-/// Phones: a floating dark capsule, no shadow. Inactive tabs are graphite circles with
-/// an outline icon; the active tab grows into a white pill with its icon and
-/// name. The gradient "+" sits in the middle slot.
+/// Phones: FinRoot Soft's floating toolbar. A white pill with a soft shadow
+/// holds the tabs; inactive tabs are muted icons, the active one widens into a
+/// green-tint pill with its icon and name. The lime "+" sits on its own to the
+/// right.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.onAdd,
@@ -121,54 +124,59 @@ class _BottomBar extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final List<AppDestination> destinations;
 
-  static const double _item = 48;
-  static const double _ring = 6;
-  static const double _gap = 6;
-  static const Color _dock = Color(0xFF0C0C0E);
+  static const double _item = 44;
+  static const double _pad = 6;
+  static const double _gap = 4;
+  static const double _add = 56;
 
   @override
   Widget build(BuildContext context) {
-    final half = (destinations.length / 2).ceil();
-    final slots = <Widget>[
-      for (var i = 0; i < half; i++) _tab(i),
-      _AddSlot(onAdd: onAdd),
-      for (var i = half; i < destinations.length; i++) _tab(i),
-    ];
+    final palette = context.palette;
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
+          AppSpacing.lg,
           AppSpacing.xs,
-          AppSpacing.md,
+          AppSpacing.lg,
           14,
         ),
-        child: Center(
-          heightFactor: 1,
-          // On the narrowest phones (or with large text) the whole dock
-          // scales down a touch instead of overflowing.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: DecoratedBox(
-              key: kBottomDockKey,
-              decoration: const ShapeDecoration(
-                color: _dock,
-                shape: StadiumBorder(),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(_ring),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < slots.length; i++) ...[
-                      if (i > 0) const SizedBox(width: _gap),
-                      slots[i],
-                    ],
-                  ],
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                // On the narrowest phones (or with large text) the toolbar
+                // scales down a touch instead of overflowing.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: DecoratedBox(
+                    key: kBottomDockKey,
+                    decoration: ShapeDecoration(
+                      color: palette.card,
+                      shape: const StadiumBorder(),
+                      shadows: AppShadows.lift(palette.shadow),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(_pad),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var i = 0; i < destinations.length; i++) ...[
+                            if (i > 0) const SizedBox(width: _gap),
+                            _tab(i),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+            const SizedBox(width: AppSpacing.md),
+            _AddSlot(onAdd: onAdd),
+          ],
         ),
       ),
     );
@@ -187,32 +195,32 @@ class _AddSlot extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: 'Add a transaction',
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [context.palette.brandA, context.palette.brandB],
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Tooltip(
+      message: 'Add a transaction',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: palette.lime,
+          boxShadow: AppShadows.fab,
         ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onAdd,
-          customBorder: const CircleBorder(),
-          child: const SizedBox.square(
-            dimension: _BottomBar._item,
-            child: Icon(Icons.add_rounded, size: 26, color: Colors.white),
+        child: Material(
+          type: MaterialType.transparency,
+          shape: const CircleBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onAdd,
+            customBorder: const CircleBorder(),
+            child: SizedBox.square(
+              dimension: _BottomBar._add,
+              child: Icon(Icons.add_rounded, size: 28, color: palette.onLime),
+            ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _DockItem extends StatelessWidget {
@@ -226,26 +234,26 @@ class _DockItem extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  static const _curve = Cubic(0.2, 0.7, 0.2, 1);
+  static const _curve = Cubic(0.22, 1, 0.36, 1);
   static const _duration = Duration(milliseconds: 220);
 
   @override
   Widget build(BuildContext context) {
-    // Active: white pill with the icon and name. Inactive: graphite circle,
-    // outline icon only.
-    final fg = selected ? _BottomBar._dock : Colors.white70;
+    // Active: green-tint pill with the icon and name. Inactive: muted icon.
+    final palette = context.palette;
+    final fg = selected ? palette.accentText : palette.muted;
     final pill = AnimatedContainer(
       duration: _duration,
       curve: _curve,
       height: _BottomBar._item,
       constraints: const BoxConstraints(minWidth: _BottomBar._item),
       padding: EdgeInsets.only(
-        left: selected ? 14 : 0,
-        right: selected ? 18 : 0,
+        left: selected ? 12 : 0,
+        right: selected ? 16 : 0,
       ),
       decoration: ShapeDecoration(
         shape: const StadiumBorder(),
-        color: selected ? Colors.white : const Color(0xFF232327),
+        color: selected ? palette.tint : Colors.transparent,
       ),
       child: Material(
         type: MaterialType.transparency,
@@ -276,8 +284,7 @@ class _DockItem extends StatelessWidget {
                           style: TextStyle(
                             color: fg,
                             fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.1,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       )

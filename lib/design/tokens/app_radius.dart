@@ -1,18 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-/// Corner radii — restyle spec "Shape": 12 for inputs and menu items, 16 for
-/// inner/icon tiles, 20 for every card and dialog, 24 for the top of bottom
-/// sheets, and fully round for buttons, pills, tabs and segmented controls.
+/// Corner radii — FinRoot Soft "Shape": 6 for tag chips, 12 for inputs and
+/// square icon buttons, 16 for tiles and bars, 24 for cards, 32 for sheets and
+/// dialogs, and fully round for anything you tap (buttons, pills, tabs,
+/// segmented controls, the toolbar).
 abstract final class AppRadius {
-  static const double xs = 8;
-  static const double sm = 12; // radius-md: inputs, selects, menu items
-  static const double md = 16; // radius-lg: inner tiles, icon tiles
-  static const double lg = 20; // radius-card: cards, dialogs, menus
-  static const double xl = 24; // radius-sheet: bottom-sheet top corners
+  static const double xs = 6; // radius-xs: tag chips, weekday badge
+  static const double sm = 12; // radius-sm: inputs, square icon buttons
+  static const double md = 16; // radius-md: emoji/icon tiles, budget bars
+  static const double lg = 24; // radius-lg: cards
+  static const double xl = 32; // radius-xl: sheets, dialogs
   static const double pill = 999; // radius-full
 
   static const BorderRadius card = BorderRadius.all(Radius.circular(lg));
-  static const BorderRadius dialog = BorderRadius.all(Radius.circular(lg));
+  static const BorderRadius dialog = BorderRadius.all(Radius.circular(xl));
   static const BorderRadius tile = BorderRadius.all(Radius.circular(md));
   static const BorderRadius field = BorderRadius.all(Radius.circular(sm));
   static const BorderRadius sheet = BorderRadius.vertical(
