@@ -125,13 +125,17 @@ void main() {
     await _pump(
       tester,
       stored: HomeLayout.defaults
-          .move(HomeBlock.bills.index, 0)
+          .move(HomeBlock.health.index, 0)
           .withShown(HomeBlock.cashFlow, false),
     );
 
-    expect(find.text('Upcoming bills'), findsOneWidget);
+    // (An empty card hides itself, so this moves one that always draws.)
+    expect(find.text('Financial health'), findsOneWidget);
     expect(find.text('NET WORTH'), findsOneWidget);
-    expect(_top(tester, 'Upcoming bills'), lessThan(_top(tester, 'NET WORTH')));
+    expect(
+      _top(tester, 'Financial health'),
+      lessThan(_top(tester, 'NET WORTH')),
+    );
     expect(find.text('Cash flow'), findsNothing);
     expect(find.text('Customize home'), findsOneWidget);
   });
@@ -221,7 +225,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final order = _layoutOf(tester).order;
-    expect(order.indexOf(HomeBlock.nudge), greaterThan(0));
+    // The first card (the month hero) was dragged down past others.
+    expect(order.indexOf(HomeBlock.monthStats), greaterThan(0));
     expect(order.toSet(), HomeBlock.values.toSet());
     expect(HomeLayout.decode(prefs.getString(_key)).order, order);
   });

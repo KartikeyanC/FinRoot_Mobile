@@ -6,15 +6,19 @@ import '../../../../core/providers/providers.dart';
 import '../../../../design/design.dart';
 import '../../../privacy/income_privacy.dart';
 import '../../../profile/profile_providers.dart';
+import '../../../sync/application/sync_status.dart';
 import '../../../sync/presentation/sync_status_widgets.dart';
 import '../../../workspace/application/workspace_providers.dart';
 import '../../../workspace/domain/membership.dart';
 import '../../../workspace/presentation/workspace_switcher_sheet.dart';
 import '../../domain/greeting.dart';
 
-/// The top of Home, NineFlow style: a round workspace pill (avatar, name,
-/// chevron) with the sync state beside it, then a big bold greeting with
-/// today's date in muted text under it.
+/// The top of Home (redesign, 1 Dec 2026): the workspace as a round avatar,
+/// the greeting and date in one quiet line, the person's name as the heading,
+/// and the income-privacy eye. The workspace used to be a pill that showed
+/// "The K…" on most phones; its name is the avatar's label now, and tapping it
+/// switches workspace when there is more than one. Sync only speaks up when
+/// something has not synced: "Up to date" on every visit was noise.
 class HomeGreeting extends ConsumerWidget {
   const HomeGreeting({super.key});
 
@@ -29,56 +33,57 @@ class HomeGreeting extends ConsumerWidget {
     final count = (ref.watch(membershipsProvider).value ?? const <Membership>[])
         .where((m) => m.isUsable)
         .length;
+    final synced = ref.watch(syncStatusProvider).tone == SyncTone.synced;
+    final now = DateTime.now();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // The pill takes the room it needs; the sync chip keeps its natural
-        // width (capped, so a long sync message ellipsizes instead) and the
-        // pill only ellipsizes when the two truly don't fit.
-        LayoutBuilder(
-          builder: (context, c) => HitSlop(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                if (workspace != null) ...[
-                  Flexible(
-                    child: _WorkspacePill(
-                      name: workspace,
-                      onTap: count > 1
-                          ? () => showWorkspaceSwitcher(context)
-                          : null,
+        Row(
+          children: [
+            if (workspace != null) ...[
+              _WorkspaceAvatar(
+                name: workspace,
+                onTap: count > 1 ? () => showWorkspaceSwitcher(context) : null,
+              ),
+              const SizedBox(width: AppSpacing.md),
+            ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${timeGreeting(now)} · '
+                    '${DateFormat('EEE d MMM').format(now)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTypography.body.copyWith(color: palette.muted),
+                  ),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      name ?? 'Welcome back',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.title.copyWith(
+                        color: palette.ink,
+                        fontSize: 24,
+                        height: 1.2,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.md),
                 ],
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: c.maxWidth * 0.45),
-                  child: const SyncStatusChip(),
-                ),
-                const Spacer(),
-                const IncomePrivacyButton(),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(width: AppSpacing.sm),
+            const IncomePrivacyButton(),
+          ],
         ),
-        const SizedBox(height: AppSpacing.xl),
-        Semantics(
-          header: true,
-          child: Text(
-            name == null
-                ? 'Welcome back'
-                : '${timeGreeting(DateTime.now())}, $name',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.display.copyWith(color: palette.ink),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          DateFormat('EEEE, d MMMM').format(DateTime.now()),
-          style: AppTypography.body.copyWith(color: palette.muted),
-        ),
+        if (!synced) ...[
+          const SizedBox(height: AppSpacing.md),
+          const SyncStatusChip(),
+        ],
       ],
     );
   }
@@ -95,8 +100,8 @@ class HomeGreeting extends ConsumerWidget {
   }
 }
 
-class _WorkspacePill extends StatelessWidget {
-  const _WorkspacePill({required this.name, required this.onTap});
+class _WorkspaceAvatar extends StatelessWidget {
+  const _WorkspaceAvatar({required this.name, required this.onTap});
 
   final String name;
   final VoidCallback? onTap;
@@ -105,55 +110,55 @@ class _WorkspacePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
-    // Drawn 40dp tall; answers taps at 48dp.
-    return HitSlop(
-      expandSemantics: true,
-      child: Semantics(
-        button: onTap != null,
-        label: 'Workspace $name',
+    return Semantics(
+      button: onTap != null,
+      label: onTap == null ? 'Workspace $name' : 'Workspace $name, switch',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: name,
         child: Material(
-          color: palette.card,
-          shape: StadiumBorder(side: BorderSide(color: palette.line)),
+          shape: const CircleBorder(),
           clipBehavior: Clip.antiAlias,
+          color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            child: Ink(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: palette.gradient,
+              ),
+              child: Stack(
                 children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: palette.gradient,
-                    ),
+                  Center(
                     child: Text(
                       initial,
-                      style: AppTypography.label.copyWith(color: Colors.white),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Flexible(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodyStrong.copyWith(
-                        color: palette.ink,
+                      style: AppTypography.title.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                   ),
-                  if (onTap != null) ...[
-                    const SizedBox(width: 2),
-                    Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      size: 18,
-                      color: palette.muted,
+                  if (onTap != null)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        width: 18,
+                        height: 18,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: palette.card,
+                          border: Border.all(color: palette.page, width: 2),
+                        ),
+                        child: Icon(
+                          Icons.unfold_more_rounded,
+                          size: 12,
+                          color: palette.ink,
+                        ),
+                      ),
                     ),
-                  ],
                 ],
               ),
             ),

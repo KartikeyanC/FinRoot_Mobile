@@ -146,6 +146,10 @@ class _BottomBar extends StatelessWidget {
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
+                // Without heightFactor an Align fills the height it is offered,
+                // and the bottom-bar slot offers the whole screen: the dock
+                // sat mid-screen and every page was 0px tall (0.1.27–0.1.32).
+                heightFactor: 1,
                 // On the narrowest phones (or with large text) the toolbar
                 // scales down a touch instead of overflowing.
                 child: FittedBox(

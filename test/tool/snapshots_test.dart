@@ -247,6 +247,14 @@ Future<void> _loadFonts() async {
 
 void main() {
   final dir = Platform.environment['SNAPSHOT_DIR'];
+  // SNAPSHOT_HEIGHT renders a taller phone to see a whole scrolling screen;
+  // SNAPSHOT_ONLY=home,more renders just those.
+  final height =
+      double.tryParse(Platform.environment['SNAPSHOT_HEIGHT'] ?? '') ?? 844;
+  final only = (Platform.environment['SNAPSHOT_ONLY'] ?? '')
+      .split(',')
+      .where((s) => s.isNotEmpty)
+      .toSet();
   final screens = <String, Widget Function()>{
     'home': () => const HomeScreen(),
     'transactions': () => const TransactionsScreen(),
@@ -265,7 +273,7 @@ void main() {
         tester,
       ) async {
         await tester.runAsync(_loadFonts);
-        tester.view.physicalSize = const Size(390, 844);
+        tester.view.physicalSize = Size(390, height);
         tester.view.devicePixelRatio = 1.0;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
@@ -294,7 +302,7 @@ void main() {
           await out.create(recursive: true);
           await out.writeAsBytes(bytes!.buffer.asUint8List());
         });
-      }, skip: dir == null);
+      }, skip: dir == null || (only.isNotEmpty && !only.contains(screen.key)));
     }
   }
 }

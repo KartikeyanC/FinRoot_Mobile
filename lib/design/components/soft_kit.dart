@@ -66,6 +66,8 @@ class BalanceHero extends StatelessWidget {
     this.verdictColor,
     this.spent,
     this.income,
+    this.caption,
+    this.footer,
     this.semanticLabel,
   });
 
@@ -84,6 +86,12 @@ class BalanceHero extends StatelessWidget {
   final String? spent;
   final String? income;
 
+  /// A muted line under the figure ("About ₹103 a day for 31 days").
+  final String? caption;
+
+  /// Drawn under the caption, above the pill — Home's [MonthPaceBar].
+  final Widget? footer;
+
   /// Read instead of the visible text; defaults to the visible text.
   final String? semanticLabel;
 
@@ -100,6 +108,7 @@ class BalanceHero extends StatelessWidget {
         [
           '$label: $figure',
           ?verdict,
+          ?caption,
           if (spent != null) 'Spent $spent',
           if (income != null) 'Income $income',
         ].join('. ');
@@ -167,8 +176,23 @@ class BalanceHero extends StatelessWidget {
                 ],
               ),
             ),
+            if (caption != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                caption!,
+                textAlign: TextAlign.center,
+                style: AppTypography.body.copyWith(
+                  color: palette.muted,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+            if (footer != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              footer!,
+            ],
             if (spent != null || income != null) ...[
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.lg),
               _SplitPill(spent: spent, income: income),
             ],
           ],
@@ -487,6 +511,224 @@ class _DashedRRect extends CustomPainter {
   @override
   bool shouldRepaint(_DashedRRect old) =>
       old.color != color || old.radius != radius;
+}
+
+/// FinRoot Soft "PaceBar": how much of a budget is spent, with a tick where an
+/// even pace would be today. Spending past the tick is going fast (amber);
+/// past the end is over (red). Decorative: the hero or row it sits in says the
+/// same in words.
+class MonthPaceBar extends StatelessWidget {
+  const MonthPaceBar({
+    super.key,
+    required this.spent,
+    required this.today,
+    this.over = false,
+    this.start,
+    this.end,
+    this.height = 10,
+  });
+
+  /// Share of the budget spent, 0–1.
+  final double spent;
+
+  /// Share of the month gone, 0–1: where the tick sits.
+  final double today;
+  final bool over;
+
+  /// Optional captions under the bar, left and right.
+  final String? start;
+  final String? end;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final finance = context.finance;
+    final fill = over
+        ? finance.expense
+        : spent > today + 0.03
+        ? finance.warning
+        : palette.accent;
+    final caption = AppTypography.caption.copyWith(
+      color: palette.muted,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth;
+                final tick = (today.clamp(0.0, 1.0) * w).clamp(1.0, w - 1);
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: palette.subtle,
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: (spent.clamp(0.0, 1.0) * w).clamp(height, w),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: fill,
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: tick - 1,
+                      top: -4,
+                      bottom: -4,
+                      width: 2,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: palette.ink.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(1),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (start != null || end != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                if (start != null)
+                  Expanded(
+                    child: Text(
+                      start!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: caption,
+                    ),
+                  ),
+                if (end != null) Text(end!, style: caption),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One budget as a row (FinRoot Soft, after Vossa's budget rows): the
+/// category's emoji tile, its name and limit, what is left (or over) on the
+/// right, and a [MonthPaceBar] under it. The words carry the meaning; the
+/// colours only repeat it.
+class SoftBudgetRow extends StatelessWidget {
+  const SoftBudgetRow({
+    super.key,
+    required this.look,
+    required this.name,
+    required this.limitText,
+    required this.leftText,
+    required this.over,
+    required this.spent,
+    required this.today,
+    this.onTap,
+  });
+
+  final CategoryLook look;
+  final String name;
+
+  /// "₹24,600 of ₹22,000".
+  final String limitText;
+
+  /// "₹3,400 left" or "₹2,600 over".
+  final String leftText;
+  final bool over;
+
+  /// Share spent, 0–1, and share of the month gone, 0–1.
+  final double spent;
+  final double today;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: onTap != null,
+      label: '$name: $leftText. Spent $limitText',
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: AppRadius.chip,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Row(
+            children: [
+              EmojiTile(look),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.bodyStrong.copyWith(
+                              color: palette.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Text(
+                          leftText,
+                          style: AppTypography.bodyStrong.copyWith(
+                            color: over ? context.finance.expense : palette.ink,
+                            fontWeight: FontWeight.w900,
+                            fontFeatures: const [
+                              FontFeature.tabularFigures(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      limitText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.caption.copyWith(
+                        color: palette.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    MonthPaceBar(
+                      spent: spent,
+                      today: today,
+                      over: over,
+                      height: 6,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A pastel rounded square holding a category's emoji (FinRoot Soft

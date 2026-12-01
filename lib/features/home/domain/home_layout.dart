@@ -5,27 +5,33 @@ import 'package:flutter/material.dart' show IconData, Icons;
 
 /// One card on Home that the person can move or hide.
 ///
-/// The declaration order is the default Home order: FinRoot Soft leads with
-/// the month's balance hero and the budget bars. The [name]s are the
-/// stored ids, the same as the web dashboard's (`src/lib/dashboardCards.ts`)
-/// wherever the card exists on both. Never rename one: a stored layout would
+/// The declaration order is the default Home order (redesign, 1 Dec 2026):
+/// the month's hero, then what needs attention, the budgets, and recent
+/// activity — the answers people open the app for — before the charts.
+/// The [name]s are the stored ids, the same as the web dashboard's
+/// (`src/lib/dashboardCards.ts`) wherever the card exists on both. Never rename one: a stored layout would
 /// forget it. A card added later is slotted in at its default place
 /// ([HomeLayout.decode]).
 enum HomeBlock {
   monthStats(
     'This month',
-    'What you saved, with what went out and came in',
+    "What's left to spend, or what you saved, with what went out and came in",
     Icons.calendar_view_month_outlined,
-  ),
-  budgets(
-    'Budgets',
-    "This month's spending against each budget, as bars",
-    Icons.bar_chart_rounded,
   ),
   nudge(
     'Heads-up',
     'A bill due this week, or your top insight',
     Icons.campaign_outlined,
+  ),
+  budgets(
+    'Budgets',
+    "What's left in each budget, the ones that need a look first",
+    Icons.bar_chart_rounded,
+  ),
+  recent(
+    'Recent activity',
+    'Your latest transactions',
+    Icons.receipt_long_outlined,
   ),
   netWorth(
     'Net worth',
@@ -37,26 +43,21 @@ enum HomeBlock {
     'Income and spending, month by month',
     Icons.swap_vert_rounded,
   ),
-  health(
-    'Financial health',
-    'A score from savings, goals and debt',
-    Icons.favorite_outline_rounded,
-  ),
   spending(
     'Net spending',
     'Spending chart by category',
     Icons.donut_large_rounded,
+  ),
+  health(
+    'Financial health',
+    'A score from savings, goals and debt',
+    Icons.favorite_outline_rounded,
   ),
   bills('Upcoming bills', 'Your next bill reminders', Icons.event_outlined),
   investments(
     'Investments',
     'Value by type and how each is doing',
     Icons.bar_chart_rounded,
-  ),
-  recent(
-    'Recent activity',
-    'Your latest transactions',
-    Icons.receipt_long_outlined,
   ),
   trackers(
     'Trackers',

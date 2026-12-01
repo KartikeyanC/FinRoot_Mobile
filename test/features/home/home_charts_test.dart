@@ -101,6 +101,59 @@ void main() {
     });
   });
 
+  group('month allowance', () {
+    test('what is left, spread over the days left counting today', () {
+      final a = monthAllowance(
+        limit: 40000,
+        spent: 36800,
+        now: DateTime(2026, 12),
+      );
+      expect(a.left, 3200);
+      expect(a.over, isFalse);
+      expect(a.daysLeft, 31);
+      expect(a.perDay, closeTo(103.2, 0.1));
+      expect(a.spentFraction, closeTo(0.92, 0.001));
+      expect(a.dayFraction, closeTo(1 / 31, 0.0001));
+      expect(a.pace(DateTime(2026, 12)), BudgetPace.fast);
+    });
+
+    test('the last day gets everything that is left', () {
+      final a = monthAllowance(
+        limit: 30000,
+        spent: 27000,
+        now: DateTime(2026, 2, 28),
+      );
+      expect(a.daysLeft, 1);
+      expect(a.perDay, 3000);
+      expect(a.dayFraction, 1);
+    });
+
+    test('overspent: left goes negative, nothing per day, bar full', () {
+      final a = monthAllowance(
+        limit: 20000,
+        spent: 24600,
+        now: DateTime(2026, 12, 10),
+      );
+      expect(a.left, -4600);
+      expect(a.over, isTrue);
+      expect(a.perDay, 0);
+      expect(a.spentFraction, 1);
+      expect(a.pace(DateTime(2026, 12, 10)), BudgetPace.over);
+    });
+
+    test('no limit: nothing spent is not over, anything spent is', () {
+      expect(
+        monthAllowance(limit: 0, spent: 0, now: DateTime(2026, 12, 5))
+            .spentFraction,
+        0,
+      );
+      expect(
+        monthAllowance(limit: 0, spent: 10, now: DateTime(2026, 12, 5)).over,
+        isTrue,
+      );
+    });
+  });
+
   group('net worth by month', () {
     test('the last snapshot of each month, oldest first', () {
       final m = monthlyNetWorth([

@@ -107,8 +107,11 @@ void main() {
     await tester.pumpWidget(_host());
     await tester.pump();
 
-    expect(find.textContaining(', Priya'), findsOneWidget);
-    expect(find.text('Kumar Household'), findsOneWidget);
+    // Redesign: the name is the heading; the greeting and date sit above it,
+    // and the workspace is the avatar (its name in the label and tooltip).
+    expect(find.text('Priya'), findsOneWidget);
+    expect(find.textContaining('Good '), findsOneWidget);
+    expect(find.byTooltip('Kumar Household'), findsOneWidget);
     // The shell's + owns adding; Home has no floating Add of its own.
     expect(find.text('Add'), findsNothing);
   });

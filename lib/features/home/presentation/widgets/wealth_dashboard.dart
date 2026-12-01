@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import '../../../../core/money/money_format.dart';
 import '../../../../design/design.dart';
 import '../../../../domain/constants.dart';
-import '../../../../navigation/quick_add_entry.dart';
 import '../../../budget/domain/budget_spend.dart';
 import '../../../insights/domain/insight.dart';
 import '../../../menus/application/menu_providers.dart';
@@ -16,8 +15,10 @@ import '../../../privacy/income_privacy.dart';
 import '../../../recurring/domain/recurring_item.dart';
 import '../../../summary/domain/workspace_summary.dart';
 import '../../application/home_wealth.dart';
+import '../../domain/home_charts.dart';
 import '../../domain/home_layout.dart';
 import '../../domain/wealth_figures.dart';
+import 'home_budgets_card.dart';
 import 'home_parts.dart';
 import 'wealth_charts.dart';
 
@@ -76,7 +77,7 @@ class WealthBlock extends ConsumerWidget {
         );
       case HomeBlock.budgets:
         if (!can(FeatureMenu.budget)) return const SizedBox.shrink();
-        return const BudgetBarsCard();
+        return const HomeBudgetsCard();
       case HomeBlock.health:
         return _HealthPanel(w.health);
       case HomeBlock.spending:
@@ -118,8 +119,14 @@ bool wealthBlockShows(WidgetRef ref, HomeBlock block) {
     HomeBlock.spending => can(FeatureMenu.expenses),
     HomeBlock.budgets =>
       can(FeatureMenu.budget) && ref.watch(homeBudgetsProvider).isNotEmpty,
-    HomeBlock.bills => can(FeatureMenu.reminders),
-    HomeBlock.investments => can(FeatureMenu.investments),
+    // An empty card is noise on Home: bills and investments show once there
+    // is something in them (Customize home still lists both).
+    HomeBlock.bills =>
+      can(FeatureMenu.reminders) &&
+          ref.watch(homeWealthProvider).upcoming.isNotEmpty,
+    HomeBlock.investments =>
+      can(FeatureMenu.investments) &&
+          ref.watch(homeWealthProvider).investmentGroups.isNotEmpty,
     HomeBlock.recent || HomeBlock.trackers || HomeBlock.insights => false,
   };
 }
@@ -139,31 +146,61 @@ class _MonthHero extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final masked = ref.watch(incomePrivacyProvider).masked;
-    final month = DateFormat('MMMM').format(DateTime.now());
+    final today = DateTime.now();
+    final month = DateFormat('MMMM').format(today);
     final saved = w.savings;
 
-    String? verdict;
-    Color? verdictColor;
     final budgets = canBudget
         ? ref.watch(homeBudgetsProvider)
         : const <BudgetWithSpend>[];
     if (budgets.isNotEmpty) {
-      final limit = budgets.fold<double>(
-        0,
-        (s, b) => s + b.budget.allocated.amount.toDouble(),
+      // With budgets, the first number answers "how much can we still
+      // spend?": what is left across them, per day for the rest of the month,
+      // and a bar of how far through the budget and the month we are. It
+      // never reveals income, so it shows even with income hidden.
+      final a = monthAllowance(
+        limit: budgets.fold<double>(
+          0,
+          (s, b) => s + b.budget.allocated.amount.toDouble(),
+        ),
+        spent: budgets.fold<double>(0, (s, b) => s + b.spent.amount.toDouble()),
+        now: today,
       );
-      final spent = budgets.fold<double>(
-        0,
-        (s, b) => s + b.spent.amount.toDouble(),
+      final finance = context.finance;
+      final (verdict, verdictColor) = switch (a.pace(today)) {
+        BudgetPace.over => ('over budget', finance.expense),
+        BudgetPace.fast => ('spending fast', finance.warning),
+        BudgetPace.onTrack => ('on track', context.palette.accentText),
+      };
+      final days = a.daysLeft == 1 ? 'today' : 'for ${a.daysLeft} days';
+      return BalanceHero(
+        key: const Key('home-balance-hero'),
+        label: a.over ? 'Over budget in $month' : 'Left to spend in $month',
+        figure: MoneyFormat.money(a.left.abs()),
+        negative: a.over ? true : null,
+        verdict: verdict,
+        verdictColor: verdictColor,
+        caption: a.over
+            ? 'Spent ${MoneyFormat.money(a.spent)} of '
+                  '${MoneyFormat.money(a.limit)}'
+            : 'About ${MoneyFormat.money(a.perDay.floorToDouble())} a day $days',
+        footer: MonthPaceBar(
+          key: const Key('home-month-pace'),
+          spent: a.spentFraction,
+          today: a.dayFraction,
+          over: a.over,
+          start: '${MoneyFormat.compact(a.spent)} of '
+              '${MoneyFormat.compact(a.limit)} spent',
+          end: 'Day ${a.day} of ${a.daysInMonth}',
+        ),
+        spent: MoneyFormat.money(w.expense),
+        income: incomeText(ref, MoneyFormat.money(w.income)),
       );
-      if (spent > limit) {
-        verdict = '${MoneyFormat.compact(spent - limit)} over budget';
-        verdictColor = context.finance.expense;
-      } else {
-        verdict = '${MoneyFormat.compact(limit - spent)} left in budgets';
-        verdictColor = context.palette.accentText;
-      }
     }
+
+    // No budgets (or no Budget on the plan): what was saved this month.
+    String? verdict;
+    Color? verdictColor;
 
     return BalanceHero(
       key: const Key('home-balance-hero'),
@@ -277,17 +314,16 @@ class _NetWorthCard extends StatelessWidget {
       statusColor = finance.expense;
     }
 
-    final VoidCallback onAction;
-    final String actionLabel;
+    // An action only when there is a real next step. "Add a transaction" used
+    // to fill the gap; the + beside the dock already does that.
+    VoidCallback? onAction;
+    String? actionLabel;
     if (!hasAccounts) {
       actionLabel = 'Add your accounts';
       onAction = () => context.push('/accounts');
     } else if (hasActivity && savings < 0 && canBudget) {
       actionLabel = 'Review your budget';
       onAction = () => context.push('/budget');
-    } else {
-      actionLabel = 'Add a transaction';
-      onAction = () => openQuickAdd(context);
     }
 
     return MetricCard(
@@ -295,11 +331,14 @@ class _NetWorthCard extends StatelessWidget {
       figure: MoneyFormat.money(netWorth),
       status: status,
       statusColor: statusColor,
-      action: PillButton(
-        label: actionLabel,
-        trailingArrow: true,
-        onPressed: onAction,
-      ),
+      onTap: () => context.push('/net-worth'),
+      action: actionLabel == null
+          ? null
+          : PillButton(
+              label: actionLabel,
+              trailingArrow: true,
+              onPressed: onAction,
+            ),
       child: assets > 0 || liabilities > 0
           ? SegmentedBar([
               BarSegment(

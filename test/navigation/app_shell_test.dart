@@ -122,6 +122,31 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
+  testWidgets('phone: the dock hugs the bottom and the page gets the screen', (
+    tester,
+  ) async {
+    // 0.1.27–0.1.32 shipped a dock whose Align grew to the bar slot's full
+    // height: the dock sat mid-screen and every tab's page was 0px tall. The
+    // tests above only found widgets, which a 0px page still holds.
+    tester.view.physicalSize = const Size(420, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_host());
+    await tester.pumpAndSettle();
+
+    final dock = tester.getRect(find.byKey(kBottomDockKey));
+    expect(dock.bottom, greaterThan(900 - 40));
+    expect(dock.height, lessThan(80));
+    final scaffold = tester.getRect(find.byType(Scaffold).first);
+    final bar = scaffold.bottom - dock.top;
+    expect(bar, lessThan(120), reason: 'the bottom bar should be dock-sized');
+    final page = tester.getRect(find.text('HOME'));
+    expect(page.height, greaterThan(0));
+    expect(page.bottom, lessThan(dock.top));
+  });
+
   testWidgets('compact width uses the bottom bar, no rail', (tester) async {
     tester.view.physicalSize = const Size(420, 900);
     tester.view.devicePixelRatio = 1.0;

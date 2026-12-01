@@ -112,18 +112,19 @@ void main() {
 
     test('stored ids are the enum names, never renamed', () {
       // The web dashboard uses the same ids for the cards both have
-      // (src/lib/dashboardCards.ts).
+      // (src/lib/dashboardCards.ts). The order is the default Home order
+      // (redesign, 1 Dec 2026); the names themselves never change.
       expect(HomeBlock.values.map((b) => b.name), [
         'monthStats',
-        'budgets',
         'nudge',
+        'budgets',
+        'recent',
         'netWorth',
         'cashFlow',
-        'health',
         'spending',
+        'health',
         'bills',
         'investments',
-        'recent',
         'trackers',
         'insights',
       ]);

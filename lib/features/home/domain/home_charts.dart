@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:intl/intl.dart';
 
 /// The figures behind the graphs (design v2,
@@ -142,6 +143,58 @@ BudgetPace budgetPace({
 /// Days left in [now]'s month, counting today.
 int daysLeftInMonth(DateTime now) =>
     DateTime(now.year, now.month + 1, 0).day - now.day + 1;
+
+/// The month's budgets as one allowance: what is left across every budget,
+/// what that comes to per day for the rest of the month, and how far through
+/// the budget and the month the household is. Home's hero leads with it, so
+/// the first number on screen answers "how much can we still spend?".
+@immutable
+class MonthAllowance {
+  const MonthAllowance({
+    required this.limit,
+    required this.spent,
+    required this.day,
+    required this.daysInMonth,
+  });
+
+  final double limit;
+  final double spent;
+
+  /// Today's day of the month, 1-based.
+  final int day;
+  final int daysInMonth;
+
+  /// What is left; negative once the budgets are overspent.
+  double get left => limit - spent;
+  bool get over => spent > limit;
+
+  /// Days left, counting today.
+  int get daysLeft => daysInMonth - day + 1;
+
+  /// Spread evenly over the days left; nothing once overspent.
+  double get perDay => over || daysLeft <= 0 ? 0 : left / daysLeft;
+
+  /// How much of the budget is spent, 0–1.
+  double get spentFraction =>
+      limit <= 0 ? (spent > 0 ? 1 : 0) : (spent / limit).clamp(0.0, 1.0);
+
+  /// How far through the month today is, 0–1 (the end of today).
+  double get dayFraction => daysInMonth <= 0 ? 0 : day / daysInMonth;
+
+  BudgetPace pace(DateTime now) =>
+      budgetPace(spent: spent, limit: limit, now: now);
+}
+
+MonthAllowance monthAllowance({
+  required double limit,
+  required double spent,
+  required DateTime now,
+}) => MonthAllowance(
+  limit: limit,
+  spent: spent,
+  day: now.day,
+  daysInMonth: DateTime(now.year, now.month + 1, 0).day,
+);
 
 /// One value per month: the last snapshot taken in it. Oldest first.
 List<({DateTime month, double value})> monthlyNetWorth(
