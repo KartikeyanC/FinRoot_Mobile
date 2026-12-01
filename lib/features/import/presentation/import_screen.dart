@@ -3,7 +3,9 @@ import 'dart:io';
 import 'package:decimal/decimal.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -13,6 +15,7 @@ import '../../../core/money/money_format.dart';
 import '../../../core/providers/providers.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
+import '../../investments/application/investments_providers.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
 import '../../payment_capture/domain/bank_sms.dart';
@@ -22,10 +25,15 @@ import '../../payment_capture/domain/sms_fields.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../transactions/presentation/widgets/category_style.dart';
 import '../../workspace/application/workspace_providers.dart';
+import '../data/holdings_import_gateway.dart';
 import '../data/import_gateway.dart';
 import '../data/pdf_text_reader.dart';
+import '../domain/cas_statement.dart';
+import '../domain/depository_statement.dart';
+import '../domain/holdings_import.dart';
 import '../domain/import_rows.dart';
 import '../domain/pdf_statement.dart';
+import 'holdings_preview.dart';
 
 /// A picked file: its name and bytes. Overridden in tests.
 typedef ImportFile = ({String name, List<int> bytes});
@@ -66,6 +74,11 @@ final importRefreshProvider = Provider<Future<void> Function()>(
 /// bank statement with Debit / Credit columns) or from pasted bank SMS. Rows
 /// are previewed, can be unticked or recategorised, and are saved with the
 /// web's duplicate key, so importing the same thing twice adds nothing.
+///
+/// Holdings too: a file with a holdings table (any broker's download, a
+/// sheet typed by hand, a CDSL / NSDL / CAMS statement) is recognised by
+/// its columns, previewed as holdings and saved to Investments the way the
+/// web saves them, so importing it again updates them.
 class ImportScreen extends ConsumerStatefulWidget {
   const ImportScreen({super.key});
 
@@ -83,6 +96,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
   ImportOutcome? _done;
   String? _error;
 
+  // A holdings file: its holdings, the unticked ones, the broker they are
+  // filed under, how its columns were read, and how many were saved.
+  List<ImportedHolding> _holdings = const [];
+  Set<int> _holdingsOff = {};
+  String _broker = 'Other / Direct Holding';
+  List<(String, HoldingColumn)> _columns = const [];
+  int? _holdingsAdded;
+
   @override
   void dispose() {
     _sms.dispose();
@@ -98,18 +119,66 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     setState(() {
       _rows = rows;
       _off = {};
+      _holdings = const [];
+      _holdingsAdded = null;
       _source = source;
       _note = note;
       _done = null;
       _error = rows.isEmpty
-          ? 'No transactions found. Check the file has a date and an amount '
-                'column, or try the template.'
+          ? 'No transactions or holdings found. A statement needs a date and '
+                'an amount column; a holdings file a name or symbol and a '
+                'quantity. Try the template or the example holdings sheet.'
+          : null;
+    });
+  }
+
+  List<ImportedHolding> get _chosenHoldings => [
+    for (var i = 0; i < _holdings.length; i++)
+      if (!_holdingsOff.contains(i)) _holdings[i],
+  ];
+
+  /// Holdings read from [source]: shares the file only names get their
+  /// trading symbol looked up first (so live prices find them), then the
+  /// rows are added up into one holding per stock or fund.
+  Future<void> _showHoldings(
+    List<HoldingImportRow> rows, {
+    required String source,
+    required String broker,
+    List<(String, HoldingColumn)> columns = const [],
+    String? note,
+  }) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final gateway = ref.read(holdingsImportGatewayProvider);
+    final found = rows.any((r) => r.needsTicker)
+        ? await resolveTickers(rows, gateway.findShare)
+        : rows;
+    if (!mounted) return;
+    final holdings = rowsToHoldings(found);
+    setState(() {
+      _busy = false;
+      _rows = const [];
+      _holdings = holdings;
+      _holdingsOff = {};
+      _holdingsAdded = null;
+      _done = null;
+      _broker = broker;
+      _columns = columns;
+      _source = source;
+      _note = note;
+      _error = holdings.isEmpty
+          ? 'Nothing to add from $source: every position in it is sold out.'
           : null;
     });
   }
 
   Future<void> _pickFile() async {
-    setState(() => _error = null);
+    setState(() {
+      _error = null;
+      _holdingsAdded = null;
+    });
     final f = await ref.read(importFilePickerProvider)();
     if (f == null || !mounted) return;
     final lower = f.name.toLowerCase();
@@ -124,19 +193,78 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
       return;
     }
     try {
-      final List<List<Object?>> table;
+      // Every table the file holds: a workbook's sheets; for a PDF, its
+      // holdings table and its transactions table.
+      final List<List<List<Object?>>> tables;
+      List<HoldingImportRow>? statement;
+      String? statementNote;
       switch (kind) {
         case '.pdf':
-          final t = await _pdfTable(f);
-          if (t == null || !mounted) return;
-          table = t;
+          final lines = await _pdfLines(f);
+          if (lines == null || !mounted) return;
+          final text = [for (final l in lines) '$l'];
+          final joined = text.join('\n');
+          // An NSDL / CDSL statement, or a mutual-fund CAS: holdings.
+          if (isDepositoryText(joined)) {
+            statement = parseDepositoryLines(text);
+            statementNote = 'Read as a CDSL / NSDL statement';
+          } else if (isCasText(joined)) {
+            statement = parseCasLines(text);
+            statementNote = 'Read as a mutual fund CAS';
+          }
+          tables = [pdfHoldingsTable(lines), pdfStatementTable(lines)];
         case '.xlsx':
         case '.xls':
-          final t = await _sheetTable(f, xls: kind == '.xls');
+          final t = await _sheets(f, xls: kind == '.xls');
           if (t == null || !mounted) return;
-          table = t;
+          tables = t;
         default:
-          table = csvTable(f.bytes);
+          tables = [csvTable(f.bytes)];
+      }
+
+      // Holdings first: a holdings table has a quantity column, which no
+      // bank statement has.
+      final holdingsTable = tables
+          .where((t) => holdingRowsFromTable(t).isNotEmpty)
+          .firstOrNull;
+      final holdingRows =
+          statement ?? [for (final t in tables) ...holdingRowsFromTable(t)];
+      if (holdingRows.isNotEmpty) {
+        await _showHoldings(
+          holdingRows,
+          source: f.name,
+          broker:
+              brokerFromFileName(f.name) ??
+              (holdingsTable == null
+                  ? null
+                  : brokerFromHeader(holdingsTable)) ??
+              'Other / Direct Holding',
+          columns: statement != null || holdingsTable == null
+              ? const []
+              : holdingColumnsRead(holdingsTable),
+          note: statementNote,
+        );
+        return;
+      }
+      if (statement != null) {
+        setState(
+          () =>
+              _error = 'Found a statement in ${f.name}, but no holdings in it.',
+        );
+        return;
+      }
+
+      // Else transactions: a PDF's statement table, or the first sheet.
+      final table = kind == '.pdf'
+          ? tables.last
+          : (tables.isEmpty ? const <List<Object?>>[] : tables.first);
+      if (kind == '.pdf' && table.isEmpty) {
+        setState(
+          () => _error =
+              'Couldn\'t find a transactions or holdings table in ${f.name}. '
+              'Download it as Excel or CSV instead.',
+        );
+        return;
       }
       final parsed = parseImportTable(table);
       final d = dedupeInFile(parsed.rows);
@@ -163,24 +291,15 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  /// A PDF statement's table, asking for its password when it has one.
-  /// Null when the PDF can't be read (the reason is shown).
-  Future<List<List<Object?>>?> _pdfTable(ImportFile f) async {
+  /// A PDF's lines of text, asking for its password when it has one. Null
+  /// when the PDF can't be read (the reason is shown).
+  Future<List<PdfLine>?> _pdfLines(ImportFile f) async {
     final read = ref.read(importPdfReaderProvider);
     String? password;
     while (true) {
       try {
         final words = await read(f.bytes, password: password);
-        final table = pdfStatementTable(pdfLines(words));
-        if (table.isEmpty && mounted) {
-          setState(
-            () => _error =
-                'Couldn\'t find a transactions table in ${f.name}. Download '
-                'the statement as Excel or CSV from your bank instead.',
-          );
-          return null;
-        }
-        return table;
+        return pdfLines(words);
       } on PdfReadException catch (e) {
         if (!mounted) return null;
         switch (e.problem) {
@@ -220,9 +339,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     }
   }
 
-  /// An Excel file's first sheet, asking for its password when it has one.
+  /// An Excel file's sheets, asking for its password when it has one.
   /// Null when the user cancels the password (the reason is shown).
-  Future<List<List<Object?>>?> _sheetTable(
+  Future<List<List<List<Object?>>>?> _sheets(
     ImportFile f, {
     required bool xls,
   }) async {
@@ -230,8 +349,8 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     while (true) {
       try {
         return xls
-            ? xlsTable(f.bytes, password: password)
-            : xlsxTable(f.bytes, password: password);
+            ? xlsSheets(f.bytes, password: password)
+            : xlsxSheets(f.bytes, password: password);
       } on ProtectedSpreadsheetException catch (e) {
         if (!mounted) return null;
         password = await _askPdfPassword(
@@ -352,6 +471,77 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     );
   }
 
+  /// Shares FinRoot's example holdings sheet (the web serves the same file).
+  Future<void> _shareHoldingsExample() async {
+    const name = 'finroot-holdings-example.xlsx';
+    final data = await rootBundle.load('assets/samples/$name');
+    final dir = await getTemporaryDirectory();
+    final file = File('${dir.path}${Platform.pathSeparator}$name');
+    await file.writeAsBytes(
+      data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      flush: true,
+    );
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile(
+            file.path,
+            mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          ),
+        ],
+        subject: 'FinRoot holdings example',
+      ),
+    );
+  }
+
+  Future<void> _pickBroker() async {
+    final picked = await pickHoldingsBroker(context, _broker);
+    if (picked != null && mounted) setState(() => _broker = picked);
+  }
+
+  /// Adds the ticked holdings to Investments (an import again updates them).
+  Future<void> _saveHoldings() async {
+    final tenantId = ref.read(currentTenantIdProvider);
+    if (tenantId == null) {
+      setState(() => _error = 'Sign in and pick a workspace first.');
+      return;
+    }
+    if (!ref.read(isOnlineProvider)) {
+      setState(() => _error = 'You\'re offline. Import needs a connection.');
+      return;
+    }
+    final chosen = _chosenHoldings;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final now = DateTime.now().toUtc().toIso8601String();
+      await ref.read(holdingsImportGatewayProvider).save([
+        for (final h in chosen)
+          holdingToInvestmentRow(
+            h,
+            tenantId: tenantId,
+            broker: _broker,
+            now: now,
+          ),
+      ]);
+      ref.invalidate(investmentsProvider);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _holdings = const [];
+        _holdingsAdded = chosen.length;
+      });
+    } on Failure catch (f) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = f.message;
+      });
+    }
+  }
+
   Future<void> _pickCategory(int i) async {
     final r = _rows[i];
     final options = r.isIncome ? kIncomeCategories : kExpenseCategories;
@@ -443,10 +633,13 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
     final inn = chosen
         .where((r) => r.isIncome)
         .fold(Decimal.zero, (s, r) => s + r.amount);
+    final chosenHoldings = _chosenHoldings;
+    final invested = chosenHoldings.fold(0.0, (s, h) => s + h.invested);
+    final worth = chosenHoldings.fold(0.0, (s, h) => s + h.current);
 
     return AppPage(
       title: 'Import',
-      subtitle: 'From a spreadsheet, a bank statement or bank SMS',
+      subtitle: 'Transactions and holdings, from a file or bank SMS',
       padBody: false,
       body: Column(
         children: [
@@ -466,13 +659,23 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                     color: palette.muted,
                   ),
                 if (_done != null) _Result(_done!),
+                if (_holdingsAdded case final n?)
+                  _HoldingsResult(
+                    count: n,
+                    onOpen: () => context.push('/investments'),
+                  ),
                 if (_error != null)
                   _Banner(
                     icon: Icons.error_outline_rounded,
                     text: _error!,
                     color: Theme.of(context).colorScheme.error,
                   ),
-                if (_rows.isEmpty) ...[
+                if (_busy && _rows.isEmpty && _holdings.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.lg),
+                    child: LinearProgressIndicator(),
+                  ),
+                if (_rows.isEmpty && _holdings.isEmpty) ...[
                   _SourceCard(
                     icon: Icons.table_chart_outlined,
                     title: 'From a file',
@@ -487,13 +690,40 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                         label: 'Choose a file',
                         icon: Icons.upload_file_rounded,
                         expand: true,
-                        onPressed: canWrite ? _pickFile : null,
+                        onPressed: canWrite && !_busy ? _pickFile : null,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       TextButton.icon(
                         onPressed: _shareTemplate,
                         icon: const Icon(Icons.download_rounded),
                         label: const Text('Get the template'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  _SourceCard(
+                    icon: Icons.pie_chart_outline,
+                    title: 'Holdings from your broker',
+                    body:
+                        'Your broker\'s holdings download as it is (Zerodha, '
+                        'Groww, Upstox, Angel One, ICICI Direct…), a CDSL / '
+                        'NSDL / CAMS statement PDF, or a sheet of your own. '
+                        'FinRoot reads each column by what it means, so names '
+                        'and order don\'t matter.',
+                    actions: [
+                      PillButton(
+                        key: const ValueKey('import-pick-holdings'),
+                        label: 'Choose a holdings file',
+                        icon: Icons.upload_file_rounded,
+                        expand: true,
+                        onPressed: canWrite && !_busy ? _pickFile : null,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextButton.icon(
+                        key: const ValueKey('import-holdings-example'),
+                        onPressed: _shareHoldingsExample,
+                        icon: const Icon(Icons.download_rounded),
+                        label: const Text('Get the example Excel sheet'),
                       ),
                     ],
                   ),
@@ -528,6 +758,70 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                             : null,
                       ),
                     ],
+                  ),
+                ] else if (_holdings.isNotEmpty) ...[
+                  Text(
+                    _source ?? '',
+                    style: AppTypography.title.copyWith(color: palette.ink),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${chosenHoldings.length} of ${_holdings.length} holdings · '
+                    '${MoneyFormat.money(invested)} invested · '
+                    '${MoneyFormat.money(worth)} now',
+                    style: AppTypography.body.copyWith(color: palette.muted),
+                  ),
+                  if (_note != null && _note!.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _note!,
+                      style: AppTypography.label.copyWith(color: palette.muted),
+                    ),
+                  ],
+                  if (_columns.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Read as: ${columnsReadText(_columns)}',
+                      key: const ValueKey('import-holdings-columns'),
+                      style: AppTypography.label.copyWith(color: palette.muted),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.sm),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ActionChip(
+                      key: const ValueKey('import-holdings-broker'),
+                      avatar: const Icon(
+                        Icons.account_balance_outlined,
+                        size: 16,
+                      ),
+                      label: Text('Broker: $_broker'),
+                      onPressed: _busy ? null : _pickBroker,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Untick anything you don\'t want. Prices update live once '
+                    'they\'re in Investments.',
+                    style: AppTypography.label.copyWith(color: palette.muted),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  AppCard(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < _holdings.length; i++) ...[
+                          if (i > 0) const Divider(height: 1),
+                          HoldingPreviewRow(
+                            holding: _holdings[i],
+                            on: !_holdingsOff.contains(i),
+                            onToggle: () => setState(() {
+                              if (!_holdingsOff.remove(i)) _holdingsOff.add(i);
+                            }),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ] else ...[
                   Text(
@@ -578,6 +872,43 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
               ],
             ),
           ),
+          if (_holdings.isNotEmpty)
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screenGutter,
+                  AppSpacing.sm,
+                  AppSpacing.screenGutter,
+                  AppSpacing.md,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PillButton(
+                      key: const ValueKey('import-save-holdings'),
+                      label: _busy
+                          ? 'Adding…'
+                          : 'Add ${chosenHoldings.length} holding'
+                                '${chosenHoldings.length == 1 ? '' : 's'} to '
+                                'Investments',
+                      icon: Icons.check_rounded,
+                      expand: true,
+                      onPressed: _busy || chosenHoldings.isEmpty || !canWrite
+                          ? null
+                          : _saveHoldings,
+                    ),
+                    TextButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _holdings = const []),
+                      child: const Text('Start over'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           if (_rows.isNotEmpty)
             SafeArea(
               top: false,
@@ -764,6 +1095,35 @@ class _Result extends StatelessWidget {
           '${skipped > 0 ? ' $skipped ${skipped == 1 ? 'was' : 'were'} already in FinRoot and skipped.' : ''}',
     );
   }
+}
+
+class _HoldingsResult extends StatelessWidget {
+  const _HoldingsResult({required this.count, required this.onOpen});
+  final int count;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Banner(
+        icon: Icons.check_circle_rounded,
+        color: context.finance.income,
+        text:
+            'Added $count holding${count == 1 ? '' : 's'} to Investments. '
+            'Importing this file again updates them, never doubles them.',
+      ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: onOpen,
+          icon: const Icon(Icons.arrow_forward_rounded),
+          label: const Text('Open Investments'),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.sm),
+    ],
+  );
 }
 
 class _Banner extends StatelessWidget {
