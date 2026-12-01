@@ -147,8 +147,6 @@ flutter:
 
   assets:
     - assets/brand/logo.png
-    # The example holdings sheet Import shares (also served by the web app).
-    - assets/samples/finroot-holdings-example.xlsx
 
   # To add assets to your application, add an assets section, like this:
   # assets:
@@ -181,21 +179,19 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
-  # FinRoot Soft's face: Nunito (the web uses @fontsource-variable/nunito).
-  # Google Fonts' static instances, full character set, so ₹ (U+20B9) and the
-  # minus sign (U+2212) are included. Licence: assets/fonts/LICENSE-nunito.txt
-  # (SIL OFL 1.1). The Inter files stay in assets/fonts unbundled.
+  # NineFlow's face: Inter (variable on the web, @fontsource-variable/inter).
+  # Static weights instanced from its latin + latin-ext wght woff2 files and
+  # merged, so ₹ and the minus sign are included; tnum is kept for figures.
+  # Licence: assets/fonts/LICENSE-inter.txt (SIL OFL 1.1).
   fonts:
-    - family: Nunito
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Nunito-Regular.ttf
-        - asset: assets/fonts/Nunito-Medium.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Nunito-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Nunito-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Nunito-ExtraBold.ttf
+        - asset: assets/fonts/Inter-ExtraBold.ttf
           weight: 800
-        - asset: assets/fonts/Nunito-Black.ttf
-          weight: 900

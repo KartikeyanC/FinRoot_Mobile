@@ -9,7 +9,6 @@ import '../../price_alerts/domain/price_alert.dart';
 import '../../price_alerts/presentation/price_alerts_screen.dart'
     show openHoldingAlerts, openPriceAlertSheet;
 import '../application/investments_providers.dart';
-import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
@@ -27,7 +26,6 @@ Future<void> showHoldingSheet(
   required void Function(InvestmentRecord record) onEdit,
   required void Function(InvestmentRecord record, String what) onDelete,
   required VoidCallback onNeedTicker,
-  VoidCallback? onDividends,
 }) => showModalBottomSheet<void>(
   context: context,
   isScrollControlled: true,
@@ -38,7 +36,6 @@ Future<void> showHoldingSheet(
     onEdit: onEdit,
     onDelete: onDelete,
     onNeedTicker: onNeedTicker,
-    onDividends: onDividends,
   ),
 );
 
@@ -49,7 +46,6 @@ class _HoldingSheet extends ConsumerWidget {
     required this.onEdit,
     required this.onDelete,
     required this.onNeedTicker,
-    this.onDividends,
   });
 
   final PortfolioItem item;
@@ -57,9 +53,6 @@ class _HoldingSheet extends ConsumerWidget {
   final void Function(InvestmentRecord record) onEdit;
   final void Function(InvestmentRecord record, String what) onDelete;
   final VoidCallback onNeedTicker;
-
-  /// Opens the dividend history (shares only); runs in the list's context.
-  final VoidCallback? onDividends;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -103,7 +96,7 @@ class _HoldingSheet extends ConsumerWidget {
                     right: ('Avg. price', h.avgPrice > 0 ? amt(h.avgPrice) : '—'),
                   ),
                   _StatRow(
-                    left: ('LTP', h.ltp == null ? '—' : amt(h.ltp!)),
+                    left: ('LTP', h.livePrice == null ? '—' : amt(h.livePrice!)),
                     right: ('Return', signedPct(h.returnPct)),
                     rightColor: gainColor,
                   ),
@@ -134,17 +127,6 @@ class _HoldingSheet extends ConsumerWidget {
                 ],
               ),
             ),
-            if (onDividends case final open?) ...[
-              const SectionTitle('Dividends'),
-              _DividendsLink(
-                total: stockKeyOf(h.record) == null
-                    ? null
-                    : ref
-                          .watch(holdingDividendsProvider)
-                          .value?[stockKeyOf(h.record)],
-                onTap: () => closeThen(open),
-              ),
-            ],
             if (h.canAlert) ...[
               const SectionTitle('Price alert'),
               _AlertPanel(
@@ -205,44 +187,6 @@ class _HoldingSheet extends ConsumerWidget {
             ],
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// The Dividends line of the detail sheet: what came in and how many
-/// payments, or that none are linked yet; tap for the history (and Add).
-class _DividendsLink extends StatelessWidget {
-  const _DividendsLink({required this.total, required this.onTap});
-
-  final DividendTotal? total;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final t = total;
-    return AppCard(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        key: const Key('holding-dividends'),
-        onTap: onTap,
-        title: Text(
-          t == null
-              ? 'None linked yet'
-              : '${plainAmount(t.total, 'INR')} received',
-          style: AppTypography.bodyStrong.copyWith(
-            color: t == null ? palette.muted : context.finance.income,
-          ),
-        ),
-        subtitle: Text(
-          t == null
-              ? 'Add one the bank SMS didn\'t bring in'
-              : '${t.count} payment${t.count == 1 ? '' : 's'}, last on '
-                    '${_date.format(t.last)}',
-          style: AppTypography.label.copyWith(color: palette.muted),
-        ),
-        trailing: const Icon(Icons.chevron_right_rounded),
       ),
     );
   }

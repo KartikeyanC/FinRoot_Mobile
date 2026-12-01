@@ -1,7 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/money/money_format.dart';
 import '../../../core/time/relative_time.dart';
@@ -27,9 +26,8 @@ import 'widgets/txn_words.dart';
 /// The transactions ledger (M8) — grouped by day, filterable by type, text
 /// search, date range, category and (from an account) by account. Reads the local cache; pull to
 /// refresh forces a sync. Tap a row for detail / edit / delete; long-press to
-/// tick several and delete them together. FinRoot Soft: the net of what is
-/// listed as the balance hero, then days under [SoftDayHeader]s and rows as
-/// [SoftTransactionRow]s (emoji tile, caption, title, amount pill).
+/// tick several and delete them together. Flat rows from ledger_kit, the
+/// same layout as Investments.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -334,48 +332,41 @@ class _LedgerList extends ConsumerWidget {
           )
         else ...[
           Padding(
-            padding: gutter.copyWith(bottom: AppSpacing.md),
-            child: BalanceHero(
-              key: const Key('ledger-net-hero'),
-              label: 'Net of these entries',
+            padding: gutter.copyWith(bottom: AppSpacing.lg),
+            child: SummaryPanel(
+              left: (
+                'Money in',
+                masked ? kIncomeMask : MoneyFormat.money(income.toDouble()),
+              ),
+              right: ('Money out', MoneyFormat.money(expense.toDouble())),
+              footLabel: 'Net',
               // Net = income − spending, so it would give income away.
-              figure: masked ? kIncomeMask : MoneyFormat.money(net.abs()),
-              negative: masked ? null : net < 0,
-              spent: MoneyFormat.money(expense.toDouble()),
-              income: masked
-                  ? kIncomeMask
-                  : MoneyFormat.money(income.toDouble()),
+              footValue: masked ? kIncomeMask : _signed(net),
+              footColor: masked ? null : signColor(context, net),
             ),
           ),
           for (final group in groups) ...[
-            Padding(
-              padding: gutter.copyWith(
-                top: AppSpacing.lg,
-                bottom: AppSpacing.xs,
-              ),
-              child: SoftDayHeader(
-                weekday: DateFormat('EEE').format(group.day).toUpperCase(),
-                label: _dayLabel(group.day),
-                total:
-                    masked && group.items.any((t) => t.type == TxnType.income)
-                    ? kIncomeMask
-                    : _dayNet(group.items),
-              ),
+            LedgerBand(
+              title: RelativeTime.dayLabel(group.day),
+              count: group.items.length,
+              value: masked && group.items.any((t) => t.type == TxnType.income)
+                  ? kIncomeMask
+                  : _dayNet(group.items),
             ),
-            for (final txn in group.items)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                child: _TxnRow(
-                  txn: txn,
-                  open: txn.id == selectedId,
-                  selecting: selection.active,
-                  ticked: selection.contains(txn.id),
-                  onTap: () => onTapRow(txn.id),
-                  onLongPress: onLongPressRow == null
-                      ? null
-                      : () => onLongPressRow!(txn.id),
-                ),
+            const LedgerDivider(),
+            for (final txn in group.items) ...[
+              _TxnRow(
+                txn: txn,
+                open: txn.id == selectedId,
+                selecting: selection.active,
+                ticked: selection.contains(txn.id),
+                onTap: () => onTapRow(txn.id),
+                onLongPress: onLongPressRow == null
+                    ? null
+                    : () => onLongPressRow!(txn.id),
               ),
+              const LedgerDivider(),
+            ],
           ],
         ],
       ],
@@ -394,27 +385,14 @@ class _LedgerList extends ConsumerWidget {
   }
 }
 
-/// "+₹85,000" / "−₹1,250", with a real minus sign.
-String _signed(double v) => v > 0
-    ? '+${MoneyFormat.money(v)}'
-    : '\u2212${MoneyFormat.money(v.abs())}';
+String _signed(double v) =>
+    v > 0 ? '+${MoneyFormat.money(v)}' : MoneyFormat.money(v);
 
-/// "Today", "Yesterday", else the date ("29 Nov"): the weekday is already on
-/// the header's badge.
-String _dayLabel(DateTime day) {
-  final relative = RelativeTime.dayLabel(day);
-  if (relative == 'Today' || relative == 'Yesterday') return relative;
-  final local = day.toLocal();
-  return DateFormat(
-    local.year == DateTime.now().year ? 'd MMM' : 'd MMM yyyy',
-  ).format(local);
-}
-
-/// One transaction as a FinRoot Soft row:
+/// One transaction as a flat ledger row:
 ///
-///   [🍔]  Food & Dining · Paid by UPI · 7:30 pm
-///         Groceries                          ( −₹200 )
-///         [Pending]
+///   Food & Dining · 7:30 pm · UPI
+///   Groceries                               -₹200.00
+///   [Pending]
 class _TxnRow extends ConsumerWidget {
   const _TxnRow({
     required this.txn,
@@ -441,10 +419,9 @@ class _TxnRow extends ConsumerWidget {
       txn.amount.amount.toDouble().abs(),
       currency: txn.amount.currency,
     );
-    // Spending stays in ink so a long list stays calm; income is green.
     final (value, color, said) = switch (txn.type) {
       TxnType.income => (incomeText(ref, '+$money'), finance.income, 'Income'),
-      TxnType.expense => ('\u2212$money', null, 'Expense'),
+      TxnType.expense => ('-$money', finance.expense, 'Expense'),
       TxnType.transfer => (money, finance.transfer, 'Transfer'),
     };
     final meta = [
@@ -452,17 +429,15 @@ class _TxnRow extends ConsumerWidget {
       DateTimeField.formatTime(txn.occurredAt).toLowerCase(),
     ].join(' · ');
 
-    return SoftTransactionRow(
+    return LedgerRow(
       key: ValueKey(txn.id),
-      look: txn.type == TxnType.transfer
-          ? CategoryLook.of('Transfer')
-          : CategoryLook.of(txn.category),
+      leading: TxnLeading(txn),
       title: txn.title,
-      caption: meta,
-      amount: value,
-      amountColor: color,
-      amountLabel: '$said $money',
-      tag: txn.isPending || txn.hasFailedSync
+      detail: meta,
+      value: value,
+      valueColor: color,
+      valueLabel: '$said $money',
+      detailTag: txn.isPending || txn.hasFailedSync
           ? TxnSyncPill(failed: txn.hasFailedSync)
           : null,
       selecting: selecting,

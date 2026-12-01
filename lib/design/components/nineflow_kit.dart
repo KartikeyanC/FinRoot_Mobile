@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../tokens/app_palette.dart';
 import '../tokens/app_radius.dart';
-import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import 'app_card.dart';
@@ -194,23 +193,16 @@ class RoundIconButton extends StatelessWidget {
       expandSemantics: true,
       child: Tooltip(
         message: tooltip,
-        child: DecoratedBox(
-          // FinRoot Soft round icon button: a white disc lifted by shadow.
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: AppShadows.lift(palette.shadow),
-          ),
-          child: Material(
-            color: palette.card,
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onPressed,
-              customBorder: const CircleBorder(),
-              child: SizedBox.square(
-                dimension: size,
-                child: Icon(icon, size: 20, color: palette.ink),
-              ),
+        child: Material(
+          color: palette.card,
+          shape: CircleBorder(side: BorderSide(color: palette.line)),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            customBorder: const CircleBorder(),
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(icon, size: 20, color: palette.ink),
             ),
           ),
         ),
@@ -310,7 +302,6 @@ class MetricCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.display.copyWith(
                   color: palette.ink,
-                  fontWeight: FontWeight.w900,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               );
@@ -564,10 +555,7 @@ class InfoPill extends StatelessWidget {
     final palette = context.palette;
     return Material(
       color: palette.card,
-      shape: const StadiumBorder(),
-      // FinRoot Soft pill: white, lifted by a faint shadow instead of a border.
-      elevation: 1,
-      shadowColor: palette.shadow.withValues(alpha: 0.35),
+      shape: StadiumBorder(side: BorderSide(color: palette.line)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -756,9 +744,9 @@ class FilterPill<T> {
   final IconData? icon;
 }
 
-/// A scrolling row of round chips (FinRoot Soft filter pills): white with a
-/// faint shadow; the selected one turns forest with a lime check. Fades out at
-/// the right edge so a clipped chip reads as "scrolls" rather than "cut off".
+/// A scrolling row of round chips; the selected one carries the brand
+/// gradient with white text. Fades out at the right edge so a clipped chip
+/// reads as "scrolls" rather than "cut off".
 class FilterPills<T> extends StatelessWidget {
   const FilterPills({
     super.key,
@@ -795,10 +783,20 @@ class FilterPills<T> extends StatelessWidget {
                     label: o.label,
                     excludeSemantics: true,
                     child: Material(
-                      color: on ? palette.forest : palette.card,
-                      shape: const StadiumBorder(),
+                      color: on ? Colors.transparent : palette.card,
+                      shape: StadiumBorder(
+                        side: BorderSide(
+                          color: on ? Colors.transparent : palette.line,
+                        ),
+                      ),
                       clipBehavior: Clip.antiAlias,
                       child: Ink(
+                        decoration: on
+                            ? ShapeDecoration(
+                                shape: const StadiumBorder(),
+                                gradient: palette.gradient,
+                              )
+                            : null,
                         child: InkWell(
                           onTap: () => onSelected(o.value),
                           child: Padding(
@@ -809,21 +807,18 @@ class FilterPills<T> extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (on) ...[
+                                if (o.icon != null) ...[
                                   Icon(
-                                    Icons.check_rounded,
+                                    o.icon,
                                     size: 16,
-                                    color: palette.lime,
+                                    color: on ? Colors.white : palette.muted,
                                   ),
-                                  const SizedBox(width: 6),
-                                ] else if (o.icon != null) ...[
-                                  Icon(o.icon, size: 16, color: palette.muted),
                                   const SizedBox(width: 6),
                                 ],
                                 Text(
                                   o.label,
                                   style: AppTypography.bodyStrong.copyWith(
-                                    color: on ? palette.onForest : palette.ink,
+                                    color: on ? Colors.white : palette.ink,
                                   ),
                                 ),
                               ],
@@ -1045,7 +1040,7 @@ class CardEmpty extends StatelessWidget {
   }
 }
 
-/// The page's own "+ Thing" action. Uses the shared lime pill so every
+/// The page's own "+ Thing" action. Uses the shared gradient pill so every
 /// screen's add button matches.
 class AddFab extends StatelessWidget {
   const AddFab({

@@ -5,9 +5,9 @@ import '../tokens/app_radius.dart';
 import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 
-/// Rounded surface card (FinRoot Soft "Card"): card fill, no border, 24dp
-/// radius, raised only by the near-invisible [AppShadows.soft] shadow in the
-/// palette's shadow tint (black on dark).
+/// Rounded surface card (restyle spec "Card"): card fill, 1px line border,
+/// 20dp radius and the warm, low [AppShadows.soft] shadow in the palette's
+/// shadow tint (black on dark).
 /// Optional [onTap] gives it an ink response with a 48dp min height.
 class AppCard extends StatelessWidget {
   const AppCard({
@@ -34,7 +34,10 @@ class AppCard extends StatelessWidget {
       ),
       child: Material(
         color: color ?? palette.card,
-        shape: const RoundedRectangleBorder(borderRadius: AppRadius.card),
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.card,
+          side: BorderSide(color: palette.line),
+        ),
         clipBehavior: Clip.antiAlias,
         child: onTap == null
             ? content

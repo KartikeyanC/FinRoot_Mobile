@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// The five colour themes. Mode (light / dark / system) is chosen separately;
-/// every theme has a light and a dark [AppPalette].
+/// The five colour themes (NineFlow's model). Mode (light / dark / system) is
+/// chosen separately; every theme has a light and a dark [AppPalette].
 enum AppColorTheme {
   finroot('FinRoot'),
   ocean('Ocean'),
@@ -32,9 +32,8 @@ enum AppColorTheme {
       .firstWhere((t) => t.name == name, orElse: () => AppColorTheme.finroot);
 }
 
-/// One theme × mode's colours, from `design-system/finroot-soft-tokens.css`
-/// (FinRoot Soft). Every theme shares the same surfaces; only the green family
-/// (accent, accentText, tint, brandA/B) moves. Installed on [ThemeData] as an
+/// One theme × mode's surfaces and accent, straight from
+/// `design-system/finroot-nineflow-tokens.css`. Installed on [ThemeData] as an
 /// extension; read with `context.palette`.
 @immutable
 class AppPalette extends ThemeExtension<AppPalette> {
@@ -54,13 +53,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.accentText,
     required this.brandA,
     required this.brandB,
-    required this.controlLine,
-    required this.inkSoft,
-    required this.forest,
-    required this.onForest,
-    required this.forestMuted,
-    required this.lime,
-    required this.onLime,
   });
 
   final Brightness brightness;
@@ -68,326 +60,229 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// App background behind every card (`--page`).
   final Color page;
 
-  /// Pills, cards, sheets, dialogs, menus, the toolbar (`--surface`).
+  /// Cards, sheets, dialogs, menus, the bottom bar (`--card`).
   final Color card;
 
-  /// Decorative 1px dividers only (`--line`).
+  /// Every 1px border (`--line`).
   final Color line;
 
-  /// Figures, headings and body text (`--ink`).
+  /// Headings and body text (`--ink`).
   final Color ink;
 
-  /// Descriptions, captions, field labels (`--muted`).
+  /// Descriptions, field labels (`--muted`).
   final Color muted;
 
-  /// Placeholders, hints, timestamps; on page and card only (`--faint`).
+  /// Placeholders, hints, captions, inactive nav (`--faint`).
   final Color faint;
 
-  /// Quiet fills: tracks, tag chips, the close disc, segmented track (`--fill`).
+  /// Quiet fills inside a card, progress tracks (`--subtle`).
   final Color subtle;
 
-  /// The frame around content on wide layouts.
+  /// The frame around content (`--shell`).
   final Color shell;
 
-  /// Shadow tint: green-black on light, black on dark.
+  /// Shadow tint: warm brown on light, black on dark (`--shadow`).
   final Color shadow;
 
-  /// Green tint: active toolbar item, selection, brand pills (`--brand-soft`).
+  /// Accent tint: active nav pill, selection, icon tiles (`--lav`).
   final Color tint;
 
-  /// Brand as a mark: indicators, focus, checked controls, charts (`--brand`).
+  /// Accent for fills, dots, borders, focus, charts (`--lav-fg`).
   final Color accent;
 
-  /// Brand as text, 4.5:1+ on tint, card and page (`--brand-text`).
+  /// Accent as text, 4.5:1+ on tint, card and page (`--lav-text`).
   final Color accentText;
 
-  /// Fill behind white labels: primary buttons, selected days and chips.
-  /// FinRoot Soft has no gradient, so [brandA] == [brandB]. It stays
-  /// white-legible in dark mode too; the lighter [accent] is for marks and text.
+  /// The one gradient, left to right (`--brand-a` → `--brand-b`).
   final Color brandA;
-
-  /// See [brandA].
   final Color brandB;
-
-  /// Edges that identify a control: inputs, outline buttons, 3:1 (`--control-line`).
-  final Color controlLine;
-
-  /// Secondary text on a pastel fill (`--ink-soft`).
-  final Color inkSoft;
-
-  /// Deep green ground: the summary card, a selected filter pill (`--forest`).
-  final Color forest;
-
-  /// Text on [forest].
-  final Color onForest;
-
-  /// Eyebrows and secondary text on [forest].
-  final Color forestMuted;
-
-  /// The add button, the active segment, the confirm disc (`--lime`).
-  final Color lime;
-
-  /// Text and icons on [lime], both modes.
-  final Color onLime;
 
   bool get isDark => brightness == Brightness.dark;
 
-  /// The primary fill as a gradient, for widgets that take one. FinRoot Soft is
-  /// flat, so both ends are the same colour.
   LinearGradient get gradient => LinearGradient(colors: [brandA, brandB]);
 
   /// Text/icon colour on a solid [accent] fill.
   Color get onAccent =>
-      accent.computeLuminance() > 0.25 ? const Color(0xFF0F1412) : Colors.white;
+      accent.computeLuminance() > 0.25 ? const Color(0xFF111111) : Colors.white;
 
-  // ---- FinRoot (default): FinRoot green ----------------------------------------
+  // ---- FinRoot (default): NineFlow surfaces, FinRoot green ------------------
   static const finrootLight = AppPalette(
     brightness: Brightness.light,
-    page: Color(0xFFF2F6F3),
+    page: Color(0xFFFAF7F0),
     card: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE5E0),
-    ink: Color(0xFF16241E),
-    muted: Color(0xFF56635C),
-    faint: Color(0xFF65726B),
-    subtle: Color(0xFFE8EEEA),
-    shell: Color(0xFFEAF0EC),
-    shadow: Color(0xFF0F1A15),
-    tint: Color(0xFFDFF2E8),
+    line: Color(0xFFECE7DD),
+    ink: Color(0xFF111111),
+    muted: Color(0xFF656058),
+    faint: Color(0xFF776F64),
+    subtle: Color(0xFFF6F2EA),
+    shell: Color(0xFFF0EBE2),
+    shadow: Color(0xFF3C321E),
+    tint: Color(0xFFE3F3EC),
     accent: Color(0xFF0D7A5F),
     accentText: Color(0xFF0C735A),
-    brandA: Color(0xFF0D7A5F),
-    brandB: Color(0xFF0D7A5F),
-    controlLine: Color(0xFF7D8882),
-    inkSoft: Color(0xFF43514A),
-    forest: Color(0xFF0F3326),
-    onForest: Color(0xFFFFFFFF),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    brandA: Color(0xFF0E8466),
+    brandB: Color(0xFF0A5E48),
   );
   static const finrootDark = AppPalette(
     brightness: Brightness.dark,
-    page: Color(0xFF0F1412),
-    card: Color(0xFF19201C),
-    line: Color(0xFF2C3731),
-    ink: Color(0xFFF1F5F2),
-    muted: Color(0xFFA3AFA8),
-    faint: Color(0xFF93A099),
-    subtle: Color(0xFF253029),
-    shell: Color(0xFF141A17),
+    page: Color(0xFF161513),
+    card: Color(0xFF201F1C),
+    line: Color(0xFF34322D),
+    ink: Color(0xFFF5F2EC),
+    muted: Color(0xFFA0998F),
+    faint: Color(0xFF8E877D),
+    subtle: Color(0xFF262521),
+    shell: Color(0xFF1C1B18),
     shadow: Color(0xFF000000),
     tint: Color(0xFF173A2F),
     accent: Color(0xFF2FBF8F),
-    accentText: Color(0xFF3CC896),
-    brandA: Color(0xFF0D7A5F),
-    brandB: Color(0xFF0D7A5F),
-    controlLine: Color(0xFF6A766F),
-    inkSoft: Color(0xFFCAD4CE),
-    forest: Color(0xFF173B2E),
-    onForest: Color(0xFFF1F5F2),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    accentText: Color(0xFF2FBF8F),
+    brandA: Color(0xFF0E8466),
+    brandB: Color(0xFF0A5E48),
   );
 
-  // ---- Ocean -------------------------------------------------------------------
+  // ---- Ocean ----------------------------------------------------------------
   static const oceanLight = AppPalette(
     brightness: Brightness.light,
-    page: Color(0xFFF2F6F3),
+    page: Color(0xFFF3F7FC),
     card: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE5E0),
-    ink: Color(0xFF16241E),
-    muted: Color(0xFF56635C),
-    faint: Color(0xFF65726B),
-    subtle: Color(0xFFE8EEEA),
-    shell: Color(0xFFEAF0EC),
-    shadow: Color(0xFF0F1A15),
+    line: Color(0xFFDEE6F1),
+    ink: Color(0xFF111111),
+    muted: Color(0xFF556171),
+    faint: Color(0xFF617187),
+    subtle: Color(0xFFECF2FA),
+    shell: Color(0xFFE5ECF6),
+    shadow: Color(0xFF142850),
     tint: Color(0xFFDEEAFF),
     accent: Color(0xFF1A5BEA),
     accentText: Color(0xFF1A5BEA),
-    brandA: Color(0xFF1A5BEA),
-    brandB: Color(0xFF1A5BEA),
-    controlLine: Color(0xFF7D8882),
-    inkSoft: Color(0xFF43514A),
-    forest: Color(0xFF0F3326),
-    onForest: Color(0xFFFFFFFF),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    brandA: Color(0xFF38BDF8),
+    brandB: Color(0xFF2563EB),
   );
   static const oceanDark = AppPalette(
     brightness: Brightness.dark,
-    page: Color(0xFF0F1412),
-    card: Color(0xFF19201C),
-    line: Color(0xFF2C3731),
-    ink: Color(0xFFF1F5F2),
-    muted: Color(0xFFA3AFA8),
-    faint: Color(0xFF93A099),
-    subtle: Color(0xFF253029),
-    shell: Color(0xFF141A17),
+    page: Color(0xFF0F141C),
+    card: Color(0xFF161D28),
+    line: Color(0xFF283446),
+    ink: Color(0xFFF5F2EC),
+    muted: Color(0xFF94A3B8),
+    faint: Color(0xFF79879B),
+    subtle: Color(0xFF1C2431),
+    shell: Color(0xFF131923),
     shadow: Color(0xFF000000),
     tint: Color(0xFF1C305C),
     accent: Color(0xFF60A5FA),
     accentText: Color(0xFF60A5FA),
-    brandA: Color(0xFF1A5BEA),
-    brandB: Color(0xFF1A5BEA),
-    controlLine: Color(0xFF6A766F),
-    inkSoft: Color(0xFFCAD4CE),
-    forest: Color(0xFF173B2E),
-    onForest: Color(0xFFF1F5F2),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    brandA: Color(0xFF38BDF8),
+    brandB: Color(0xFF2563EB),
   );
 
-  // ---- Forest ------------------------------------------------------------------
+  // ---- Forest ---------------------------------------------------------------
   static const forestLight = AppPalette(
     brightness: Brightness.light,
-    page: Color(0xFFF2F6F3),
+    page: Color(0xFFF4F8F3),
     card: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE5E0),
-    ink: Color(0xFF16241E),
-    muted: Color(0xFF56635C),
-    faint: Color(0xFF65726B),
-    subtle: Color(0xFFE8EEEA),
-    shell: Color(0xFFEAF0EC),
-    shadow: Color(0xFF0F1A15),
+    line: Color(0xFFE0E9DE),
+    ink: Color(0xFF111111),
+    muted: Color(0xFF586358),
+    faint: Color(0xFF657463),
+    subtle: Color(0xFFEDF4EB),
+    shell: Color(0xFFE6EFE4),
+    shadow: Color(0xFF1E3C1E),
     tint: Color(0xFFDAF2E4),
     accent: Color(0xFF157754),
     accentText: Color(0xFF157754),
-    brandA: Color(0xFF157754),
-    brandB: Color(0xFF157754),
-    controlLine: Color(0xFF7D8882),
-    inkSoft: Color(0xFF43514A),
-    forest: Color(0xFF0F3326),
-    onForest: Color(0xFFFFFFFF),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    brandA: Color(0xFF34D399),
+    brandB: Color(0xFF16805A),
   );
   static const forestDark = AppPalette(
     brightness: Brightness.dark,
-    page: Color(0xFF0F1412),
-    card: Color(0xFF19201C),
-    line: Color(0xFF2C3731),
-    ink: Color(0xFFF1F5F2),
-    muted: Color(0xFFA3AFA8),
-    faint: Color(0xFF93A099),
-    subtle: Color(0xFF253029),
-    shell: Color(0xFF141A17),
+    page: Color(0xFF111612),
+    card: Color(0xFF181F1A),
+    line: Color(0xFF2C382E),
+    ink: Color(0xFFF5F2EC),
+    muted: Color(0xFF96A596),
+    faint: Color(0xFF7B8A7B),
+    subtle: Color(0xFF1E2720),
+    shell: Color(0xFF151B16),
     shadow: Color(0xFF000000),
     tint: Color(0xFF1A3E2C),
     accent: Color(0xFF56D496),
     accentText: Color(0xFF56D496),
-    brandA: Color(0xFF157754),
-    brandB: Color(0xFF157754),
-    controlLine: Color(0xFF6A766F),
-    inkSoft: Color(0xFFCAD4CE),
-    forest: Color(0xFF173B2E),
-    onForest: Color(0xFFF1F5F2),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
+    brandA: Color(0xFF34D399),
+    brandB: Color(0xFF16805A),
   );
 
-  // ---- Berry -------------------------------------------------------------------
+  // ---- Berry ----------------------------------------------------------------
   static const berryLight = AppPalette(
     brightness: Brightness.light,
-    page: Color(0xFFF2F6F3),
+    page: Color(0xFFFCF5F8),
     card: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE5E0),
-    ink: Color(0xFF16241E),
-    muted: Color(0xFF56635C),
-    faint: Color(0xFF65726B),
-    subtle: Color(0xFFE8EEEA),
-    shell: Color(0xFFEAF0EC),
-    shadow: Color(0xFF0F1A15),
+    line: Color(0xFFF0E0E9),
+    ink: Color(0xFF111111),
+    muted: Color(0xFF6C5C66),
+    faint: Color(0xFF826876),
+    subtle: Color(0xFFF8EEF3),
+    shell: Color(0xFFF3E6EE),
+    shadow: Color(0xFF501E37),
     tint: Color(0xFFFCE0EE),
     accent: Color(0xFFBE2469),
     accentText: Color(0xFFBE2469),
-    brandA: Color(0xFFBE2469),
+    brandA: Color(0xFFF472B6),
     brandB: Color(0xFFBE2469),
-    controlLine: Color(0xFF7D8882),
-    inkSoft: Color(0xFF43514A),
-    forest: Color(0xFF0F3326),
-    onForest: Color(0xFFFFFFFF),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
   );
   static const berryDark = AppPalette(
     brightness: Brightness.dark,
-    page: Color(0xFF0F1412),
-    card: Color(0xFF19201C),
-    line: Color(0xFF2C3731),
-    ink: Color(0xFFF1F5F2),
-    muted: Color(0xFFA3AFA8),
-    faint: Color(0xFF93A099),
-    subtle: Color(0xFF253029),
-    shell: Color(0xFF141A17),
+    page: Color(0xFF191216),
+    card: Color(0xFF231A1F),
+    line: Color(0xFF3A2C34),
+    ink: Color(0xFFF5F2EC),
+    muted: Color(0xFFA896A0),
+    faint: Color(0xFF93818C),
+    subtle: Color(0xFF2A1F25),
+    shell: Color(0xFF1E161B),
     shadow: Color(0xFF000000),
     tint: Color(0xFF541E38),
     accent: Color(0xFFFF80AA),
     accentText: Color(0xFFFF80AA),
-    brandA: Color(0xFFBE2469),
+    brandA: Color(0xFFF472B6),
     brandB: Color(0xFFBE2469),
-    controlLine: Color(0xFF6A766F),
-    inkSoft: Color(0xFFCAD4CE),
-    forest: Color(0xFF173B2E),
-    onForest: Color(0xFFF1F5F2),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
   );
 
-  // ---- Graphite ----------------------------------------------------------------
+  // ---- Graphite -------------------------------------------------------------
   static const graphiteLight = AppPalette(
     brightness: Brightness.light,
-    page: Color(0xFFF2F6F3),
+    page: Color(0xFFF4F4F5),
     card: Color(0xFFFFFFFF),
-    line: Color(0xFFDCE5E0),
-    ink: Color(0xFF16241E),
-    muted: Color(0xFF56635C),
-    faint: Color(0xFF65726B),
-    subtle: Color(0xFFE8EEEA),
-    shell: Color(0xFFEAF0EC),
-    shadow: Color(0xFF0F1A15),
+    line: Color(0xFFE2E2E5),
+    ink: Color(0xFF111111),
+    muted: Color(0xFF5E5E65),
+    faint: Color(0xFF6D6D77),
+    subtle: Color(0xFFEEEEF0),
+    shell: Color(0xFFE7E7EA),
+    shadow: Color(0xFF1E1E28),
     tint: Color(0xFFE8E4FC),
     accent: Color(0xFF6348DC),
     accentText: Color(0xFF6348DC),
-    brandA: Color(0xFF6348DC),
+    brandA: Color(0xFFA78BFA),
     brandB: Color(0xFF6348DC),
-    controlLine: Color(0xFF7D8882),
-    inkSoft: Color(0xFF43514A),
-    forest: Color(0xFF0F3326),
-    onForest: Color(0xFFFFFFFF),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
   );
   static const graphiteDark = AppPalette(
     brightness: Brightness.dark,
-    page: Color(0xFF0F1412),
-    card: Color(0xFF19201C),
-    line: Color(0xFF2C3731),
-    ink: Color(0xFFF1F5F2),
-    muted: Color(0xFFA3AFA8),
-    faint: Color(0xFF93A099),
-    subtle: Color(0xFF253029),
-    shell: Color(0xFF141A17),
+    page: Color(0xFF121214),
+    card: Color(0xFF1B1B1E),
+    line: Color(0xFF2E2E33),
+    ink: Color(0xFFF5F2EC),
+    muted: Color(0xFF9898A0),
+    faint: Color(0xFF84848D),
+    subtle: Color(0xFF212125),
+    shell: Color(0xFF161619),
     shadow: Color(0xFF000000),
     tint: Color(0xFF342C60),
     accent: Color(0xFFB09EFF),
     accentText: Color(0xFFB09EFF),
-    brandA: Color(0xFF6348DC),
+    brandA: Color(0xFFA78BFA),
     brandB: Color(0xFF6348DC),
-    controlLine: Color(0xFF6A766F),
-    inkSoft: Color(0xFFCAD4CE),
-    forest: Color(0xFF173B2E),
-    onForest: Color(0xFFF1F5F2),
-    forestMuted: Color(0xFFA9C7B8),
-    lime: Color(0xFFD2F25C),
-    onLime: Color(0xFF0F3326),
   );
 
   @override
@@ -406,13 +301,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? accentText,
     Color? brandA,
     Color? brandB,
-    Color? controlLine,
-    Color? inkSoft,
-    Color? forest,
-    Color? onForest,
-    Color? forestMuted,
-    Color? lime,
-    Color? onLime,
   }) => AppPalette(
     brightness: brightness,
     page: page ?? this.page,
@@ -429,13 +317,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     accentText: accentText ?? this.accentText,
     brandA: brandA ?? this.brandA,
     brandB: brandB ?? this.brandB,
-    controlLine: controlLine ?? this.controlLine,
-    inkSoft: inkSoft ?? this.inkSoft,
-    forest: forest ?? this.forest,
-    onForest: onForest ?? this.onForest,
-    forestMuted: forestMuted ?? this.forestMuted,
-    lime: lime ?? this.lime,
-    onLime: onLime ?? this.onLime,
   );
 
   @override
@@ -458,13 +339,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
       accentText: l(accentText, other.accentText),
       brandA: l(brandA, other.brandA),
       brandB: l(brandB, other.brandB),
-      controlLine: l(controlLine, other.controlLine),
-      inkSoft: l(inkSoft, other.inkSoft),
-      forest: l(forest, other.forest),
-      onForest: l(onForest, other.onForest),
-      forestMuted: l(forestMuted, other.forestMuted),
-      lime: l(lime, other.lime),
-      onLime: l(onLime, other.onLime),
     );
   }
 }

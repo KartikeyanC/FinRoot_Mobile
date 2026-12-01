@@ -61,36 +61,6 @@ void main() {
     expect(find.text('Expense'), findsOneWidget);
   });
 
-  testWidgets('FinRoot Soft: net hero, a day header and amount pills', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _host([
-        _txn('a', note: 'Groceries'),
-        _txn('b', note: 'Fuel', category: 'Transport'),
-      ]),
-    );
-    await tester.pump();
-
-    // The net of what is listed leads, as the balance hero.
-    final hero = find.byKey(const Key('ledger-net-hero'));
-    expect(hero, findsOneWidget);
-    expect(
-      find.descendant(of: hero, matching: find.text('Net of these entries')),
-      findsOneWidget,
-    );
-    // One header for the day, with its weekday badge and net.
-    expect(find.text('Today'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel(RegExp('^Today, net \u2212₹400')),
-      findsOneWidget,
-    );
-    // Spending is shown with a real minus sign, spoken as "Expense".
-    expect(find.text('\u2212₹200'), findsNWidgets(2));
-    expect(find.bySemanticsLabel(RegExp('Expense ₹200')), findsNWidgets(2));
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('empty ledger shows the first-run prompt', (tester) async {
     await tester.pumpWidget(_host(const []));
     await tester.pump();

@@ -11,7 +11,6 @@ import 'package:finroot_mobile/features/accounts/application/accounts_providers.
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/accounts/presentation/accounts_screen.dart';
 import 'package:finroot_mobile/features/auth/presentation/auth_screen.dart';
-import 'package:finroot_mobile/features/budget/domain/budget_spend.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
@@ -102,11 +101,7 @@ final _common = [
   ).overrideWith((ref) => Stream.value(const <TransactionEntity>[])),
   debtsProvider.overrideWith((ref) async => const <Debt>[]),
   investmentsProvider.overrideWith((ref) async => const []),
-  homeBudgetsProvider.overrideWithValue([
-    _jar('Needs', 22000, 24600),
-    _jar('Play', 12000, 9800),
-    _jar('Education', 6000, 2400),
-  ]),
+  homeBudgetsProvider.overrideWithValue(const []),
   goalsProvider.overrideWith((ref) => Stream.value(const [])),
 ];
 
@@ -215,26 +210,12 @@ final _snapshotOverrides = [
   ),
 ];
 
-BudgetWithSpend _jar(String bucket, double limit, double spent) =>
-    BudgetWithSpend(
-      budget: BudgetEntity(
-        id: bucket,
-        bucket: bucket,
-        allocated: Money.parse(limit.toStringAsFixed(2)),
-        period: 'monthly',
-        periodStart: DateTime.utc(2026, 12),
-      ),
-      spent: Money.parse(spent.toStringAsFixed(2)),
-      utilization: (spent / limit * 100).round(),
-      remaining: Money.parse((limit - spent).toStringAsFixed(2)),
-    );
-
 Future<void> _loadFonts() async {
-  final nunito = FontLoader('Nunito');
-  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold', 'Black']) {
-    nunito.addFont(rootBundle.load('assets/fonts/Nunito-$w.ttf'));
+  final inter = FontLoader('Inter');
+  for (final w in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    inter.addFont(rootBundle.load('assets/fonts/Inter-$w.ttf'));
   }
-  await nunito.load();
+  await inter.load();
   final icons = FontLoader('MaterialIcons')
     ..addFont(() async {
       final bytes = await File(

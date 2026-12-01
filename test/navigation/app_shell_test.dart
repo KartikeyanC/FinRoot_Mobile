@@ -92,7 +92,7 @@ void main() {
     expect(find.text('MORE'), findsNothing);
   });
 
-  testWidgets('phone: the lime + sits beside the toolbar, in the bottom bar', (
+  testWidgets('phone: the + is docked in the middle of the bottom bar', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(420, 900);
@@ -105,19 +105,31 @@ void main() {
 
     final add = find.byTooltip('Add a transaction');
     expect(add, findsOneWidget);
-    // FinRoot Soft: every tab lives in the toolbar pill; the + is to the
-    // right of it (not inside it), on the same row.
+    // Between the two left tabs and the two right ones (the active tab's
+    // pill is wider, so the + is not always dead centre), and inside the bar
+    // rather than floating above it.
     final dock = find.byKey(kBottomDockKey);
-    expect(find.descendant(of: dock, matching: add), findsNothing);
+    final transactions = find.descendant(
+      of: dock,
+      matching: find.byTooltip('Transactions'),
+    );
     final trackers = find.descendant(
       of: dock,
       matching: find.byTooltip('Trackers'),
     );
-    expect(trackers, findsOneWidget);
-    expect(tester.getTopLeft(add).dx, greaterThan(tester.getTopRight(dock).dx));
-    final dockMid = tester.getCenter(dock).dy;
-    expect(tester.getTopLeft(add).dy, lessThan(dockMid));
-    expect(tester.getBottomLeft(add).dy, greaterThan(dockMid));
+    expect(
+      tester.getCenter(add).dx,
+      greaterThan(tester.getCenter(transactions).dx),
+    );
+    expect(tester.getCenter(add).dx, lessThan(tester.getCenter(trackers).dx));
+    expect(
+      tester.getBottomLeft(add).dy,
+      lessThanOrEqualTo(tester.getBottomLeft(find.byKey(kBottomDockKey)).dy),
+    );
+    expect(
+      tester.getTopLeft(add).dy,
+      greaterThanOrEqualTo(tester.getTopLeft(find.byKey(kBottomDockKey)).dy),
+    );
     // No separate floating action button left to collide with a screen's own.
     expect(find.byType(FloatingActionButton), findsNothing);
   });

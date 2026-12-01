@@ -106,21 +106,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
 
     expect(find.text('ITC'), findsOneWidget);
-    expect(
-      find.text('Qty. 4  •  Avg. 210.00  •  2 buys'),
-      findsOneWidget,
-    );
-    expect(find.text('LTP 265.00', findRichText: true), findsOneWidget);
+    expect(find.text('Qty. 4  •  Avg. 210.00  •  2 buys'), findsOneWidget);
     // The alarm tag after Invested: just the alarm and the amount.
     expect(find.text('250.00'), findsOneWidget);
     // 4 shares at 265 live = 1,060 on 840 invested.
-    expect(
-      find.descendant(
-        of: find.byKey(const Key('holding-total')),
-        matching: find.text('1,060.00'),
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('Total 1,060.00', findRichText: true), findsOneWidget);
     expect(find.text('28 Oct 2026'), findsNothing);
 
     // The row opens its sheet: LTP, the alert and each purchase.

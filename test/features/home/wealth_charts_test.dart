@@ -131,66 +131,38 @@ void main() {
     expect(find.text('No cash flow yet'), findsOneWidget);
   });
 
-  testWidgets('budgets: a bar per jar, biggest spend first, status in words', (
+  testWidgets('budgets: total gauge, a ring per jar, status in words', (
     tester,
   ) async {
     await tester.pumpWidget(
       _app(
-        BudgetBarsCard(now: DateTime(2026, 11, 26)),
+        BudgetRingsCard(now: DateTime(2026, 11, 26)),
         theme: AppTheme.dark,
         overrides: [
           homeBudgetsProvider.overrideWithValue([
-            _jar('Education', 3000, 1000),
             _jar('Needs', 7000, 6420),
             _jar('Play', 4000, 4650),
+            _jar('Education', 3000, 1000),
           ]),
         ],
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.text('Budgets · November'), findsOneWidget);
-    expect(find.byKey(const Key('home-budget-bars')), findsOneWidget);
-    // Each bar: its jar's emoji, the amount spent and the percent.
-    expect(find.text(MoneyFormat.compact(6420)), findsOneWidget);
-    expect(find.text('92%'), findsOneWidget); // Needs
-    expect(find.text('116%'), findsOneWidget); // Play, over its limit
-    expect(find.text('33%'), findsOneWidget); // Education
-    expect(find.text(CategoryLook.of('Play').emoji), findsOneWidget);
-    // Biggest spend first: Needs, then Play, then Education.
-    final needs = tester.getTopLeft(find.text('92%')).dx;
-    final play = tester.getTopLeft(find.text('116%')).dx;
-    final education = tester.getTopLeft(find.text('33%')).dx;
-    expect(needs, lessThan(play));
-    expect(play, lessThan(education));
-    // 12,070 of 14,000 by the 26th is on track as a whole.
-    expect(find.text('✓ On track'), findsOneWidget);
+    expect(find.byKey(const Key('home-budget-gauge')), findsOneWidget);
+    expect(find.text('Spending fast'), findsWidgets); // Needs
     expect(
-      find.bySemanticsLabel(RegExp(r'^Play: .*116 percent, over budget$')),
+      find.text('${MoneyFormat.compact(650)} over'),
       findsOneWidget,
-    );
+    ); // Play
+    expect(find.text('${MoneyFormat.compact(2000)} left'), findsOneWidget);
+    expect(find.text('116%'), findsOneWidget);
     expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('budgets: over in total says by how much', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        BudgetBarsCard(now: DateTime(2026, 11, 10)),
-        overrides: [
-          homeBudgetsProvider.overrideWithValue([
-            _jar('Needs', 5000, 5400),
-            _jar('Play', 2000, 1800),
-          ]),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('${MoneyFormat.compact(200)} over'), findsOneWidget);
   });
 
   testWidgets('budgets: no jar with an amount draws nothing', (tester) async {
     await tester.pumpWidget(
       _app(
-        const BudgetBarsCard(),
+        const BudgetRingsCard(),
         overrides: [homeBudgetsProvider.overrideWithValue(const [])],
       ),
     );

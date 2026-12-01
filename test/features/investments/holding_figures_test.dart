@@ -79,41 +79,6 @@ void main() {
     });
   });
 
-  group('ltp', () {
-    test('the live price when there is one', () {
-      final r = _buy('a', '10', '410', '2026-10-28');
-      expect(
-        figuresFor(SingleHolding(r), const {'yahoo:ITC.NS': 438.0}).ltp,
-        438,
-      );
-    });
-
-    test("else the saved value's price — a Kite import's last price", () {
-      const pfc = InvestmentRecord(
-        id: 'pfc',
-        asset: 'stocks',
-        currency: 'INR',
-        fields: {
-          'name': 'PFC',
-          'qty': '18',
-          'buy': '85.61',
-          'current': '6031.8',
-        },
-        derived: {'total': 1540.95},
-      );
-      expect(
-        figuresFor(const SingleHolding(pfc), const {}).ltp,
-        closeTo(335.1, 1e-9),
-      );
-    });
-
-    test('never the average price passed off as a market price', () {
-      // Saved current is just what was paid: no price is known.
-      final r = _buy('a', '10', '410', '2026-10-28');
-      expect(figuresFor(SingleHolding(r), const {}).ltp, isNull);
-    });
-  });
-
   group('splitting by type', () {
     InvestmentRecord rec(String id, String asset) => InvestmentRecord(
       id: id,

@@ -123,7 +123,6 @@ final holdingDividendsProvider = StreamProvider<Map<String, DividendTotal>>((
               description: t.description ?? '',
               amount: t.amount.amount.toDouble(),
               date: t.occurredAt,
-              accountId: t.accountId,
             ),
         ], records),
       );

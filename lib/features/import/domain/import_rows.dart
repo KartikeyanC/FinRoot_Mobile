@@ -564,13 +564,6 @@ Object? _plainCell(CellValue? v) => switch (v) {
 /// [password] (only for this call; it isn't kept); without one, or with the
 /// wrong one, it throws [ProtectedSpreadsheetException].
 List<List<Object?>> xlsxTable(List<int> bytes, {String? password}) {
-  final sheets = xlsxSheets(bytes, password: password);
-  return sheets.isEmpty ? const [] : sheets.first;
-}
-
-/// Every non-empty sheet of an Excel file, in order — a holdings workbook
-/// may keep its table on a later sheet. Opened as [xlsxTable] opens it.
-List<List<List<Object?>>> xlsxSheets(List<int> bytes, {String? password}) {
   final Excel book;
   try {
     book = Excel.decodeBytes(_unlocked(bytes, password));
@@ -580,25 +573,18 @@ List<List<List<Object?>>> xlsxSheets(List<int> bytes, {String? password}) {
     }
     rethrow;
   }
-  final sheets = <List<List<Object?>>>[];
   for (final sheet in book.tables.values) {
     final rows = [
       for (final r in sheet.rows) [for (final c in r) _plainCell(c?.value)],
     ];
-    if (rows.any((r) => r.any((c) => c != null))) sheets.add(rows);
+    if (rows.any((r) => r.any((c) => c != null))) return rows;
   }
-  return sheets;
+  return const [];
 }
 
 /// An `.xls` file: a real Excel 97–2003 workbook, or what banks often send
 /// under that name instead — an .xlsx, an HTML table or tab-separated text.
 List<List<Object?>> xlsTable(List<int> bytes, {String? password}) {
-  final sheets = xlsSheets(bytes, password: password);
-  return sheets.isEmpty ? const [] : sheets.first;
-}
-
-/// Every sheet of an `.xls` file (one, when it is really text or HTML).
-List<List<List<Object?>>> xlsSheets(List<int> bytes, {String? password}) {
   const ole2 = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
   bool startsWith(List<int> sig) =>
       bytes.length >= sig.length &&
@@ -606,9 +592,9 @@ List<List<List<Object?>>> xlsSheets(List<int> bytes, {String? password}) {
   // A compound file (real .xls, or a protected .xlsx) or a zip ("PK",
   // really .xlsx).
   if (startsWith(ole2) || startsWith(const [0x50, 0x4B])) {
-    return xlsxSheets(bytes, password: password);
+    return xlsxTable(bytes, password: password);
   }
-  return [textTableFromXlsName(bytes) ?? csvTable(bytes)];
+  return textTableFromXlsName(bytes) ?? csvTable(bytes);
 }
 
 /// Drops rows that repeat inside one import (the web's `withImportHashes`).

@@ -20,58 +20,15 @@ class DividendTotal {
     required this.total,
     required this.count,
     required this.last,
-    this.entries = const [],
   });
 
   final double total;
   final int count;
   final DateTime last;
-
-  /// Each dividend, newest first — the history the Div tag opens.
-  final List<DividendTxn> entries;
 }
 
-/// The bank account a dividend reached, as its SMS named it — the part of
-/// the description after the company ("Tamilnad Mercantile Bank …6789") —
-/// or null for one written by hand ("PFC dividend").
-String? dividendBank(String description) {
-  final i = description.indexOf(' · ');
-  if (i == -1) return null;
-  final bank = description.substring(i + 3).trim();
-  return bank.isEmpty ? null : bank;
-}
-
-/// One Dividend-category income: what its description says, the amount, and
-/// the FinRoot account it was saved to (null for an imported SMS).
-typedef DividendTxn = ({
-  String description,
-  double amount,
-  DateTime date,
-  String? accountId,
-});
-
-/// One purchase of a stock: how many shares, and the day it says it was
-/// bought (`buy_date`), or null when it doesn't say (an import).
-typedef Purchase = ({double qty, DateTime? bought});
-
-/// The purchase date a holding states (`buy_date`), or null. Unlike a lot's
-/// date this never falls back to when the record was saved: a Kite import
-/// saved today held its shares long before.
-DateTime? statedPurchaseDate(InvestmentRecord r) {
-  final raw = '${r.fields['buy_date'] ?? ''}';
-  return RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(raw)
-      ? DateTime.tryParse(raw)
-      : null;
-}
-
-/// Shares held on [day]: every purchase dated on or before it, and every
-/// one with no date. 0 when none qualifies.
-double sharesHeldOn(DateTime day, Iterable<Purchase> purchases) {
-  final end = DateTime(day.year, day.month, day.day + 1);
-  return purchases
-      .where((p) => p.bought == null || p.bought!.isBefore(end))
-      .fold(0, (s, p) => s + p.qty);
-}
+/// One Dividend-category income: what its description says, and the amount.
+typedef DividendTxn = ({String description, double amount, DateTime date});
 
 /// A held stock as [matchDividend] sees it: its key, bare ticker and name.
 typedef DividendStock = ({String key, String symbol, String name});
@@ -182,23 +139,18 @@ Map<String, DividendTotal> dividendsByStock(
       name: _words('${r.fields['name'] ?? ''}').join(' '),
     );
   }
-  if (stocks.isEmpty) return {};
+  final out = <String, DividendTotal>{};
+  if (stocks.isEmpty) return out;
   final list = stocks.values.toList();
-  final byKey = <String, List<DividendTxn>>{};
   for (final t in txns) {
     final key = matchDividend(t.description, list);
-    if (key != null) (byKey[key] ??= []).add(t);
+    if (key == null) continue;
+    final prev = out[key];
+    out[key] = DividendTotal(
+      total: (((prev?.total ?? 0) + t.amount) * 100).roundToDouble() / 100,
+      count: (prev?.count ?? 0) + 1,
+      last: prev != null && prev.last.isAfter(t.date) ? prev.last : t.date,
+    );
   }
-  return {
-    for (final MapEntry(:key, :value) in byKey.entries)
-      key: DividendTotal(
-        total:
-            (value.fold<double>(0, (s, t) => s + t.amount) * 100)
-                .roundToDouble() /
-            100,
-        count: value.length,
-        last: value.map((t) => t.date).reduce((a, b) => a.isAfter(b) ? a : b),
-        entries: [...value]..sort((a, b) => b.date.compareTo(a.date)),
-      ),
-  };
+  return out;
 }
