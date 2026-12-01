@@ -9,6 +9,7 @@ import '../tokens/app_shadows.dart';
 import '../tokens/app_spacing.dart';
 import '../tokens/app_typography.dart';
 import '../tokens/category_look.dart';
+import 'ledger_kit.dart' show SelectCheck;
 
 /// FinRoot Soft's signature pieces (design system "BalanceHero", "BudgetBars"):
 ///
@@ -486,4 +487,277 @@ class _DashedRRect extends CustomPainter {
   @override
   bool shouldRepaint(_DashedRRect old) =>
       old.color != color || old.radius != radius;
+}
+
+/// A pastel rounded square holding a category's emoji (FinRoot Soft
+/// "EmojiTile"). Decorative: the row it sits in names the category.
+class EmojiTile extends StatelessWidget {
+  const EmojiTile(this.look, {super.key, this.size = 44});
+
+  final CategoryLook look;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: look.pastel.of(context),
+        borderRadius: BorderRadius.circular(
+          size >= 40 ? AppRadius.md : AppRadius.sm,
+        ),
+      ),
+      child: Text(
+        look.emoji,
+        style: TextStyle(fontSize: size * 0.5, height: 1),
+      ),
+    ),
+  );
+}
+
+/// The label over a day's transactions (FinRoot Soft "DayHeader"): a forest
+/// weekday badge and the date in a white pill on the left, the day's net in a
+/// pill on the right.
+class SoftDayHeader extends StatelessWidget {
+  const SoftDayHeader({
+    super.key,
+    required this.weekday,
+    required this.label,
+    this.total,
+  });
+
+  /// "SAT".
+  final String weekday;
+
+  /// "Today", "Yesterday", "29 Nov".
+  final String label;
+
+  /// The day's net, already formatted ("−₹1,846", "+₹85,000", "₹ ••••").
+  final String? total;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final pill = ShapeDecoration(
+      shape: const StadiumBorder(),
+      color: palette.card,
+      shadows: AppShadows.pill(palette.shadow),
+    );
+    return Semantics(
+      header: true,
+      label: total == null ? label : '$label, net $total',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Container(
+              height: 28,
+              padding: const EdgeInsets.fromLTRB(4, 0, AppSpacing.md, 0),
+              decoration: pill,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    height: 20,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    alignment: Alignment.center,
+                    decoration: ShapeDecoration(
+                      shape: const StadiumBorder(),
+                      color: palette.forest,
+                    ),
+                    child: Text(
+                      weekday,
+                      style: AppTypography.micro.copyWith(
+                        fontSize: 10,
+                        letterSpacing: 0.6,
+                        color: palette.onForest,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label.copyWith(color: palette.ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (total != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Flexible(
+              child: Container(
+                height: 28,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                decoration: pill,
+                // Sized to the total; a long one scales down rather than being cut.
+                child: Center(
+                  widthFactor: 1,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      total!,
+                      style: AppTypography.label.copyWith(
+                        color: palette.muted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One transaction on the page (FinRoot Soft "TransactionRow"): the
+/// category's emoji tile, a muted caption above the bold title, an optional
+/// tag under it, and the amount in a white pill. No card around it; rows sit
+/// straight on the page under a [SoftDayHeader].
+class SoftTransactionRow extends StatelessWidget {
+  const SoftTransactionRow({
+    super.key,
+    required this.look,
+    required this.title,
+    required this.amount,
+    this.caption,
+    this.tag,
+    this.amountColor,
+    this.amountLabel,
+    this.selecting = false,
+    this.selected = false,
+    this.onTap,
+    this.onLongPress,
+  });
+
+  final CategoryLook look;
+  final String title;
+
+  /// "Food & Dining · 7:30 pm".
+  final String? caption;
+
+  /// A status pill under the title (pending, not synced).
+  final Widget? tag;
+
+  /// Already signed and formatted ("−₹1,250", "+₹85,000").
+  final String amount;
+  final Color? amountColor;
+
+  /// What a screen reader says for the amount ("Expense ₹1,250").
+  final String? amountLabel;
+
+  /// The list is ticking rows: a check leads each row.
+  final bool selecting;
+
+  /// Ticked while [selecting]; otherwise open in a detail pane.
+  final bool selected;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      selected: selecting ? selected : null,
+      child: Material(
+        color: selected ? palette.tint : Colors.transparent,
+        borderRadius: AppRadius.tile,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          borderRadius: AppRadius.tile,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                if (selecting) ...[
+                  SelectCheck(on: selected),
+                  const SizedBox(width: AppSpacing.md),
+                ],
+                EmojiTile(look),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (caption != null && caption!.isNotEmpty)
+                        Text(
+                          caption!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.caption.copyWith(
+                            color: palette.muted,
+                          ),
+                        ),
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodyStrong.copyWith(
+                          fontSize: 16,
+                          height: 22 / 16,
+                          color: palette.ink,
+                        ),
+                      ),
+                      if (tag != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        // Shrinks in a narrow column rather than overflowing it.
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: tag,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Container(
+                  constraints: BoxConstraints(
+                    minHeight: 32,
+                    maxWidth: math.max(
+                      96,
+                      MediaQuery.sizeOf(context).width * 0.4,
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: 6,
+                  ),
+                  decoration: ShapeDecoration(
+                    shape: const StadiumBorder(),
+                    color: palette.card,
+                    shadows: AppShadows.pill(palette.shadow),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      amount,
+                      semanticsLabel: amountLabel,
+                      style: AppTypography.bodyStrong.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: amountColor ?? palette.ink,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -61,6 +61,7 @@ class CategoryLook {
     'subscriptions': CategoryLook('📺', CategoryPastel.lavender),
     'entertainment': CategoryLook('🎮', CategoryPastel.lavender),
     'other': CategoryLook('🧾', CategoryPastel.stone),
+    'transfer': CategoryLook('🔁', CategoryPastel.sky),
     // Income categories
     'salary': CategoryLook('💼', CategoryPastel.lime),
     'freelance': CategoryLook('💼', CategoryPastel.lime),
