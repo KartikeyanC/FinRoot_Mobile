@@ -43,6 +43,16 @@ class HoldingFigures {
 
   double get gain => current - invested;
   bool get up => gain >= 0;
+
+  /// The price shown as LTP: the live price, else the one the saved value
+  /// implies (current ÷ qty — an imported holding's last price). Null when
+  /// neither is known: a holding whose current value is just what was paid
+  /// would otherwise show its average price as a market price.
+  double? get ltp {
+    if (livePrice != null) return livePrice;
+    if (qty <= 0 || current <= 0 || current == invested) return null;
+    return current / qty;
+  }
   bool get isGroup => lots.length > 1;
 
   /// Price alerts watch Yahoo tickers, so only stocks and crypto can have

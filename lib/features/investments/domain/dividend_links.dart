@@ -20,11 +20,22 @@ class DividendTotal {
     required this.total,
     required this.count,
     required this.last,
+    this.entries = const [],
   });
 
   final double total;
   final int count;
   final DateTime last;
+
+  /// Each dividend, newest first — the history the Div tag opens.
+  final List<DividendTxn> entries;
+}
+
+/// Where a dividend went or what it says: the part of its description after
+/// the company ("Tamilnad Mercantile Bank …6789"), else the whole of it.
+String dividendDetail(String description) {
+  final i = description.indexOf(' · ');
+  return i == -1 ? description : description.substring(i + 3);
 }
 
 /// One Dividend-category income: what its description says, and the amount.
@@ -139,18 +150,23 @@ Map<String, DividendTotal> dividendsByStock(
       name: _words('${r.fields['name'] ?? ''}').join(' '),
     );
   }
-  final out = <String, DividendTotal>{};
-  if (stocks.isEmpty) return out;
+  if (stocks.isEmpty) return {};
   final list = stocks.values.toList();
+  final byKey = <String, List<DividendTxn>>{};
   for (final t in txns) {
     final key = matchDividend(t.description, list);
-    if (key == null) continue;
-    final prev = out[key];
-    out[key] = DividendTotal(
-      total: (((prev?.total ?? 0) + t.amount) * 100).roundToDouble() / 100,
-      count: (prev?.count ?? 0) + 1,
-      last: prev != null && prev.last.isAfter(t.date) ? prev.last : t.date,
-    );
+    if (key != null) (byKey[key] ??= []).add(t);
   }
-  return out;
+  return {
+    for (final MapEntry(:key, :value) in byKey.entries)
+      key: DividendTotal(
+        total:
+            (value.fold<double>(0, (s, t) => s + t.amount) * 100)
+                .roundToDouble() /
+            100,
+        count: value.length,
+        last: value.map((t) => t.date).reduce((a, b) => a.isAfter(b) ? a : b),
+        entries: [...value]..sort((a, b) => b.date.compareTo(a.date)),
+      ),
+  };
 }
