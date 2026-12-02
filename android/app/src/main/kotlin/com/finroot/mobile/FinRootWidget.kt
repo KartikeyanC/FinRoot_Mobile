@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import java.text.SimpleDateFormat
@@ -16,9 +17,10 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 /**
- * The FinRoot home-screen widget: today's and this month's spend, the budget
- * left this month, the next bill due, and three buttons — Scan & pay (a
- * shop's UPI QR), Scan bill, and the floating Quick Add.
+ * The FinRoot home-screen widget, as separate tiles on the wallpaper: today's
+ * and this month's spend, the budget left this month, the next bill due, and
+ * three buttons — Scan & pay (a shop's UPI QR), Scan bill, and the floating
+ * Quick Add.
  *
  * It computes nothing. The app writes every figure, already formatted,
  * whenever the ledger changes (HomeWidgetStore, over the "finroot/home_widget"
@@ -27,9 +29,10 @@ import java.util.concurrent.TimeUnit
  * last month's budget is hidden, so the widget is right on a new morning
  * before the app is opened; the hourly update (finroot_widget_info.xml) is
  * what re-draws it then. Made short (2 rows), it keeps the spend and the
- * buttons and leaves the budget and bill lines out. Made narrow (2 columns,
- * down to 2×2), it switches to finroot_widget_compact: the two figures
- * stacked and the buttons as icons without labels.
+ * buttons and leaves the budget and bill out. Made narrow (2 columns, down to
+ * 2×2), it switches to finroot_widget_compact: today's spend and the buttons
+ * as four square tiles, with this month's spend, the budget and the bill
+ * added once it is made taller.
  */
 class FinRootWidget : AppWidgetProvider() {
 
@@ -59,15 +62,18 @@ class FinRootWidget : AppWidgetProvider() {
             FinRootPayWidget.refresh(context)
         }
 
-        private fun views(context: Context, manager: AppWidgetManager, id: Int): RemoteViews {
-            val f = HomeWidgetStore.read(context)
-            val options = manager.getAppWidgetOptions(id)
+        private fun views(context: Context, manager: AppWidgetManager, id: Int): RemoteViews =
+            views(context, manager.getAppWidgetOptions(id))
 
-            // Two columns wide: the spend stacked and the buttons as icons.
-            // MIN_WIDTH is the portrait (narrowest) width; 0 means not known yet.
-            val narrow = options
-                ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-                .let { it != null && it in 1 until WIDE_DP }
+        internal fun views(context: Context, options: Bundle?): RemoteViews {
+            val f = HomeWidgetStore.read(context)
+
+            // Portrait is the narrowest and tallest the widget gets: MIN_WIDTH
+            // by MAX_HEIGHT. 0 means the launcher has not said yet.
+            fun size(key: String) = options?.getInt(key, 0) ?: 0
+            val width = size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val height = size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+            val narrow = width in 1 until WIDE_DP
             val v = RemoteViews(
                 context.packageName,
                 if (narrow) R.layout.finroot_widget_compact else R.layout.finroot_widget,
@@ -84,28 +90,74 @@ class FinRootWidget : AppWidgetProvider() {
                     (if (thisMonth) f.month else f.zero)
             }
             v.setTextViewText(R.id.widget_today, today)
-            v.setTextViewText(R.id.widget_month, spent)
 
             // Two rows tall leaves room for the spend and the buttons only.
-            val tall = options
-                ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-                .let { it == null || it == 0 || it >= TALL_DP }
+            val tall = height == 0 || height >= TALL_DP
+            // budgetFigure is empty until the app has run once since it was
+            // updated to send it; the tile shows this month's spend till then.
+            val showBudget = tall && thisMonth && f.budgetFigure.isNotEmpty() && f.budgetPct >= 0
 
-            val showBudget = tall && thisMonth && f.budget.isNotEmpty() && f.budgetPct >= 0
-            v.setViewVisibility(R.id.widget_budget_box, if (showBudget) View.VISIBLE else View.GONE)
+            // Wide, the second tile is the budget and the month's spend sits
+            // under today's; with no budget the tile is the month's spend.
+            // Narrow, it is always the month's spend, with the budget under it.
+            val budgetTile = showBudget && !narrow
+            v.setTextViewText(
+                R.id.widget_month_label,
+                if (budgetTile) f.budgetLabel else context.getString(R.string.widget_month),
+            )
+            v.setTextViewText(R.id.widget_month, if (budgetTile) f.budgetFigure else spent)
+            val note = when {
+                !showBudget -> ""
+                narrow -> f.budget
+                else -> f.budgetNote
+            }
+            v.setTextViewText(R.id.widget_month_note, note)
+            v.setViewVisibility(R.id.widget_month_note, shown(note.isNotEmpty()))
+            v.setViewVisibility(R.id.widget_bar_box, shown(showBudget))
             if (showBudget) {
-                v.setTextViewText(R.id.widget_budget, f.budget)
                 v.setProgressBar(R.id.widget_budget_bar, 100, f.budgetPct, false)
-                v.setViewVisibility(R.id.widget_budget_bar, if (f.budgetOver) View.GONE else View.VISIBLE)
-                v.setViewVisibility(R.id.widget_budget_bar_over, if (f.budgetOver) View.VISIBLE else View.GONE)
+                v.setViewVisibility(R.id.widget_budget_bar, shown(!f.budgetOver))
+                v.setViewVisibility(R.id.widget_budget_bar_over, shown(f.budgetOver))
             }
 
-            val due = if (tall && f.signedIn) dueLine(f, now) else null
-            v.setViewVisibility(R.id.widget_due, if (due != null) View.VISIBLE else View.GONE)
-            if (due != null) v.setTextViewText(R.id.widget_due, due)
+            if (narrow) {
+                v.setViewVisibility(R.id.widget_month_tile, shown(tall))
+            } else {
+                v.setTextViewText(
+                    R.id.widget_today_note,
+                    context.getString(R.string.widget_month_note, spent),
+                )
+                v.setViewVisibility(R.id.widget_today_note, shown(budgetTile))
+                // Too small for words: the icon alone, in the middle of its tile.
+                val labels = (width == 0 || width >= LABEL_WIDTH_DP) &&
+                    (height == 0 || height >= LABEL_HEIGHT_DP)
+                for ((tile, gap, label) in ACTION_TILES) {
+                    v.setViewVisibility(gap, shown(labels))
+                    v.setViewVisibility(label, shown(labels))
+                    v.setInt(tile, "setGravity", if (labels) Gravity.START else Gravity.CENTER)
+                }
+            }
 
-            v.setOnClickPendingIntent(R.id.widget_figures, open(context, null, 0))
-            v.setOnClickPendingIntent(R.id.widget_budget_box, open(context, null, 0))
+            // Narrow, the month tile already takes the first extra height.
+            val dueFits = tall && (!narrow || height >= NARROW_DUE_DP)
+            val dueWhen = if (dueFits && f.signedIn) dueWhen(f, now) else null
+            v.setViewVisibility(R.id.widget_due, shown(dueWhen != null))
+            if (dueWhen != null) {
+                v.setTextViewText(R.id.widget_due_title, f.dueTitle)
+                v.setTextViewText(R.id.widget_due_amount, f.dueAmount)
+                v.setViewVisibility(R.id.widget_due_amount, shown(f.dueAmount.isNotEmpty()))
+                v.setTextViewText(R.id.widget_due_when, dueWhen)
+                v.setContentDescription(
+                    R.id.widget_due,
+                    "${context.getString(R.string.widget_due)}: " +
+                        listOf(f.dueTitle, f.dueAmount, dueWhen)
+                            .filter { it.isNotEmpty() }
+                            .joinToString(", "),
+                )
+            }
+
+            v.setOnClickPendingIntent(R.id.widget_today_tile, open(context, null, 0))
+            v.setOnClickPendingIntent(R.id.widget_month_tile, open(context, null, 0))
             v.setOnClickPendingIntent(R.id.widget_due, open(context, null, 0))
             v.setOnClickPendingIntent(R.id.widget_pay, open(context, ACTION_SCAN_PAY, 1))
             v.setOnClickPendingIntent(R.id.widget_bill, open(context, ACTION_SCAN_BILL, 2))
@@ -122,11 +174,14 @@ class FinRootWidget : AppWidgetProvider() {
             return v
         }
 
+        private fun shown(yes: Boolean) = if (yes) View.VISIBLE else View.GONE
+
         /**
-         * "Next due: Netflix ₹649 · tomorrow", worded against today so it
-         * stays right overnight. Null once the day has passed.
+         * When the next bill falls due: "tomorrow", "in 3 days", "5 Dec".
+         * Worded against today so it stays right overnight. Null with no bill,
+         * and once its day has passed.
          */
-        private fun dueLine(f: HomeWidgetStore.Figures, now: Date): String? {
+        private fun dueWhen(f: HomeWidgetStore.Figures, now: Date): String? {
             if (f.dueTitle.isEmpty() || f.dueDay.isEmpty()) return null
             val due = try {
                 SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(f.dueDay)
@@ -142,14 +197,12 @@ class FinRootWidget : AppWidgetProvider() {
             }.time
             val days = Math.round((due.time - today.time) / TimeUnit.DAYS.toMillis(1).toDouble())
             if (days < 0) return null
-            val whenText = when (days) {
+            return when (days) {
                 0L -> "today"
                 1L -> "tomorrow"
                 in 2L..6L -> "in $days days"
                 else -> SimpleDateFormat("d MMM", Locale.ENGLISH).format(due)
             }
-            val amount = if (f.dueAmount.isEmpty()) "" else " ${f.dueAmount}"
-            return "Next due: ${f.dueTitle}$amount · $whenText"
         }
 
         /** FinRoot itself, told which button was tapped ([action], or none). */
@@ -170,7 +223,21 @@ class FinRootWidget : AppWidgetProvider() {
         }
 
         /** Below this height (dp) the widget is two rows: spend and buttons only. */
-        private const val TALL_DP = 170
+        private const val TALL_DP = 220
+
+        /** Two columns wide, the bill needs this height (dp) on top of the month tile. */
+        private const val NARROW_DUE_DP = 290
+
+        /** The button tiles need this much (dp) to fit a label under the icon. */
+        private const val LABEL_WIDTH_DP = 230
+        private const val LABEL_HEIGHT_DP = 150
+
+        /** Each button tile with its spacer and its label (wide layout only). */
+        private val ACTION_TILES = listOf(
+            Triple(R.id.widget_pay, R.id.widget_pay_gap, R.id.widget_pay_label),
+            Triple(R.id.widget_bill, R.id.widget_bill_gap, R.id.widget_bill_label),
+            Triple(R.id.widget_add, R.id.widget_add_gap, R.id.widget_add_label),
+        )
 
         /**
          * Below this width (dp) the widget is two columns and uses
@@ -184,7 +251,7 @@ class FinRootWidget : AppWidgetProvider() {
 }
 
 /**
- * The small 2×2 widget: one green Scan & pay button, like a payment app's.
+ * The small 2×2 widget: one mint Scan & pay tile, like a payment app's button.
  * The whole tile opens Scan & pay; it shows no money at all.
  */
 class FinRootPayWidget : AppWidgetProvider() {
@@ -232,6 +299,10 @@ object HomeWidgetStore {
         val monthKey: String,
         /** "₹6,400 left of ₹25,000"; empty when no budget is set. */
         val budget: String,
+        /** The same for a tile: "Budget left", "₹6,400", "of ₹25,000". */
+        val budgetLabel: String,
+        val budgetFigure: String,
+        val budgetNote: String,
         /** 0–100, or -1 for none. */
         val budgetPct: Int,
         val budgetOver: Boolean,
@@ -251,6 +322,9 @@ object HomeWidgetStore {
             .putString("day", m["day"] as? String ?: "")
             .putString("monthKey", m["monthKey"] as? String ?: "")
             .putString("budget", m["budget"] as? String ?: "")
+            .putString("budgetLabel", m["budgetLabel"] as? String ?: "")
+            .putString("budgetFigure", m["budgetFigure"] as? String ?: "")
+            .putString("budgetNote", m["budgetNote"] as? String ?: "")
             .putInt("budgetPct", (m["budgetPct"] as? Number)?.toInt() ?: -1)
             .putBoolean("budgetOver", m["budgetOver"] == true)
             .putString("dueTitle", m["dueTitle"] as? String ?: "")
@@ -276,6 +350,9 @@ object HomeWidgetStore {
             day = s("day"),
             monthKey = s("monthKey"),
             budget = s("budget"),
+            budgetLabel = s("budgetLabel"),
+            budgetFigure = s("budgetFigure"),
+            budgetNote = s("budgetNote"),
             budgetPct = p.getInt("budgetPct", -1),
             budgetOver = p.getBoolean("budgetOver", false),
             dueTitle = s("dueTitle"),

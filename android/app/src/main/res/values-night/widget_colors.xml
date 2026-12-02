@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home-screen widget colours, dark (the phone's dark theme): near-black
-     that warms to FinRoot green at the foot. Light set: values/. -->
+<!-- Home-screen widget colours, dark (the phone's dark theme). Light set:
+     values/. -->
 <resources>
-    <color name="widget_bg_start">#FF161A19</color>
-    <color name="widget_bg_center">#FF121816</color>
-    <color name="widget_bg_end">#FF0C3A2D</color>
-    <color name="widget_text">#FFFFFFFF</color>
-    <color name="widget_text_soft">#D9FFFFFF</color>
-    <color name="widget_text_muted">#A6FFFFFF</color>
-    <color name="widget_button_fill">#FF26302D</color>
-    <color name="widget_button_stroke">#33FFFFFF</color>
-    <color name="widget_button_icon">#FFFFFFFF</color>
-    <color name="widget_track">#33FFFFFF</color>
+    <color name="widget_tile">#FF201F1C</color>
+    <color name="widget_text">#FFF5F2EC</color>
+    <color name="widget_text_muted">#FFB0A99F</color>
+    <color name="widget_track">#FF3A3833</color>
+    <color name="widget_accent">#FF2FBF8F</color>
+    <color name="widget_mint">#FF1E4430</color>
+    <color name="widget_on_mint">#FF56D496</color>
+    <color name="widget_sky">#FF243754</color>
+    <color name="widget_on_sky">#FF7DACFF</color>
+    <color name="widget_butter">#FF4E421A</color>
+    <color name="widget_on_butter">#FFF0C44A</color>
 </resources>

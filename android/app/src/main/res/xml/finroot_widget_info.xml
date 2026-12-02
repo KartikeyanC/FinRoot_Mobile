@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- FinRoot home-screen widget (FinRootWidget.kt). 4×3 cells by default
      (minWidth / minHeight = 70n − 30 dp), resizable to any size down to 2×2.
-     At 2 rows the budget and next-bill lines drop out; at 2 columns it
-     switches to finroot_widget_compact (icon-only buttons). updatePeriodMillis is
+     At 2 rows the budget and next bill drop out; at 2 columns it switches
+     to finroot_widget_compact (four square tiles). updatePeriodMillis is
      hourly, so a new day or month shows ₹0 even when FinRoot isn't opened.
      previewLayout is Android 12+; older launchers show the app icon. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"

@@ -48,6 +48,10 @@ void main() {
         _jar('Long-Term Savings', '10000', '0'), // set aside, not spend
       ], masked: false)!;
       expect(b.text, '₹6,400 left of ₹25,000');
+      expect(
+        (b.label, b.figure, b.note),
+        ('Budget left', '₹6,400', 'of ₹25,000'),
+      );
       expect(b.pct, 74);
       expect(b.over, isFalse);
     });
@@ -55,6 +59,10 @@ void main() {
     test('over budget', () {
       final b = widgetBudget([_jar('Needs', '10000', '11200')], masked: false)!;
       expect(b.text, '₹1,200 over a ₹10,000 budget');
+      expect(
+        (b.label, b.figure, b.note),
+        ('Over budget', '₹1,200', 'over ₹10,000'),
+      );
       expect(b.pct, 100);
       expect(b.over, isTrue);
     });
@@ -63,6 +71,9 @@ void main() {
       final b = widgetBudget([_jar('Needs', '20000', '5000')], masked: true)!;
       expect(b.text, '25% of budget used');
       expect(b.text, isNot(contains('₹')));
+      expect((b.label, b.figure, b.note), ('Budget', '25% used', null));
+      final over = widgetBudget([_jar('Needs', '10', '50')], masked: true)!;
+      expect((over.label, over.figure, over.note), ('Budget', 'Over', null));
     });
 
     test('no spending budget set: no line', () {
@@ -104,6 +115,9 @@ void main() {
       events: events,
     ).toMap();
     expect(open['budget'], '₹6,400 left of ₹25,000');
+    expect(open['budgetLabel'], 'Budget left');
+    expect(open['budgetFigure'], '₹6,400');
+    expect(open['budgetNote'], 'of ₹25,000');
     expect(open['budgetPct'], 74);
     expect(open['dueTitle'], 'Netflix');
     expect(open['dueAmount'], '₹649');
@@ -118,9 +132,12 @@ void main() {
     ).toMap();
     expect(hidden['dueAmount'], '');
     expect(hidden['budget'], '74% of budget used');
+    expect(hidden['budgetFigure'], '74% used');
+    expect(hidden['budgetNote'], '');
 
     final none = widgetFigures(const [], now: now, masked: false).toMap();
     expect(none['budget'], '');
+    expect(none['budgetFigure'], '');
     expect(none['budgetPct'], -1);
     expect(none['dueTitle'], '');
   });

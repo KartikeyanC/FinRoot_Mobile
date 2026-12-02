@@ -21,6 +21,9 @@ class WidgetFigures {
     required this.day,
     required this.monthKey,
     this.budget,
+    this.budgetLabel,
+    this.budgetFigure,
+    this.budgetNote,
     this.budgetPct,
     this.budgetOver = false,
     this.dueTitle,
@@ -45,6 +48,12 @@ class WidgetFigures {
   /// Null when no spending budget is set this month.
   final String? budget;
 
+  /// The same three ways for the wide widget's tile: "Budget left" over
+  /// "₹6,400" over "of ₹25,000". [budgetNote] is null when masked.
+  final String? budgetLabel;
+  final String? budgetFigure;
+  final String? budgetNote;
+
   /// Share of the budget spent, 0 to 100 (capped for the bar).
   final int? budgetPct;
   final bool budgetOver;
@@ -67,6 +76,9 @@ class WidgetFigures {
     'day': day,
     'monthKey': monthKey,
     'budget': budget ?? '',
+    'budgetLabel': budgetLabel ?? '',
+    'budgetFigure': budgetFigure ?? '',
+    'budgetNote': budgetNote ?? '',
     'budgetPct': budgetPct ?? -1,
     'budgetOver': budgetOver,
     'dueTitle': dueTitle ?? '',
@@ -83,6 +95,9 @@ class WidgetFigures {
       other.day == day &&
       other.monthKey == monthKey &&
       other.budget == budget &&
+      other.budgetLabel == budgetLabel &&
+      other.budgetFigure == budgetFigure &&
+      other.budgetNote == budgetNote &&
       other.budgetPct == budgetPct &&
       other.budgetOver == budgetOver &&
       other.dueTitle == dueTitle &&
@@ -97,6 +112,9 @@ class WidgetFigures {
     day,
     monthKey,
     budget,
+    budgetLabel,
+    budgetFigure,
+    budgetNote,
     budgetPct,
     budgetOver,
     dueTitle,
@@ -145,6 +163,9 @@ WidgetFigures widgetFigures(
     day: '$monthKey-${_two(now.day)}',
     monthKey: monthKey,
     budget: b?.text,
+    budgetLabel: b?.label,
+    budgetFigure: b?.figure,
+    budgetNote: b?.note,
     budgetPct: b?.pct,
     budgetOver: b?.over ?? false,
     dueTitle: due?.title,
@@ -165,11 +186,10 @@ String _ymd(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 
 /// The month's spending budget as the Budget screen counts it: the spending
 /// jars only (savings jars are money set aside), allocated minus spent. Null
-/// when nothing is allocated. Masked: the share used, never an amount.
-({String text, int pct, bool over})? widgetBudget(
-  List<BudgetWithSpend> list, {
-  required bool masked,
-}) {
+/// when nothing is allocated. Masked: the share used, never an amount. `text`
+/// is one line; `label`, `figure` and `note` are the same for a tile.
+({String text, String label, String figure, String? note, int pct, bool over})?
+widgetBudget(List<BudgetWithSpend> list, {required bool masked}) {
   final spendable = [
     for (final b in list)
       if (!b.isNonExpense) b,
@@ -183,19 +203,27 @@ String _ymd(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
   final left = allocated - spent;
   final used = (spent.toDouble() / allocated.toDouble() * 100).round();
   final over = left < Decimal.zero;
-  final String text;
+  final pct = used.clamp(0, 100);
   if (masked) {
-    text = over ? 'Over budget' : '$used% of budget used';
-  } else if (over) {
-    text =
-        '${formatWidgetAmount(-left)} over a '
-        '${formatWidgetAmount(allocated)} budget';
-  } else {
-    text =
-        '${formatWidgetAmount(left)} left of '
-        '${formatWidgetAmount(allocated)}';
+    return (
+      text: over ? 'Over budget' : '$used% of budget used',
+      label: 'Budget',
+      figure: over ? 'Over' : '$used% used',
+      note: null,
+      pct: pct,
+      over: over,
+    );
   }
-  return (text: text, pct: used.clamp(0, 100), over: over);
+  final amount = formatWidgetAmount(over ? -left : left);
+  final of = formatWidgetAmount(allocated);
+  return (
+    text: over ? '$amount over a $of budget' : '$amount left of $of',
+    label: over ? 'Over budget' : 'Budget left',
+    figure: amount,
+    note: over ? 'over $of' : 'of $of',
+    pct: pct,
+    over: over,
+  );
 }
 
 /// The first unpaid outgoing event on or after today: a bill, EMI,
