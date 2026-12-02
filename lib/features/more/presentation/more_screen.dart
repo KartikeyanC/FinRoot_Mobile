@@ -12,6 +12,7 @@ import '../../billing/presentation/billing_screen.dart';
 import '../../budget/presentation/budget_screen.dart';
 import '../../calculator/presentation/calculator_screen.dart';
 import '../../export/presentation/export_screen.dart';
+import '../../freedom/presentation/freedom_screen.dart';
 import '../../goals/presentation/goals_screen.dart';
 import '../../import/presentation/import_screen.dart';
 import '../../income/income_screen.dart';
@@ -103,6 +104,7 @@ const _kMoreGroups = <(String, List<String>)>[
       '/investments',
       '/live-prices',
       '/net-worth',
+      FreedomScreen.route,
       '/debts',
       '/trips',
       '/who-owes-what',
@@ -256,6 +258,8 @@ class _MorePaneDetail extends StatelessWidget {
         return const LivePricesScreen();
       case '/net-worth':
         return const NetWorthScreen();
+      case FreedomScreen.route:
+        return const FreedomScreen();
       case '/recurring':
         return const RecurringScreen();
       case '/reminders':

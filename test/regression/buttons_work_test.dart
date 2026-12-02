@@ -192,6 +192,9 @@ void main() {
         matching: find.text(e.label),
       );
       await tester.ensureVisible(tile);
+      // The grid scrolls once it has more rows than fit: draw the new
+      // position before tapping, or the tap lands on the old one.
+      await tester.pump();
       await tester.tap(tile);
       await _settle(tester);
       expect(_loc(router), e.route, reason: e.label);

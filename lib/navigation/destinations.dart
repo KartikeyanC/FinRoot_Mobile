@@ -98,6 +98,12 @@ const kMoreEntries = <MoreEntry>[
     '/net-worth',
     menu: FeatureMenu.netWorth,
   ),
+  MoreEntry(
+    'Freedom',
+    Icons.wb_twilight_outlined,
+    '/freedom',
+    menu: FeatureMenu.netWorth,
+  ),
   MoreEntry('Trips', Icons.luggage_outlined, '/trips', menu: FeatureMenu.trips),
   MoreEntry('Who owes what', Icons.handshake_outlined, '/who-owes-what'),
   MoreEntry('Debts', Icons.account_balance_outlined, '/debts'),

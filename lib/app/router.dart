@@ -17,6 +17,7 @@ import '../features/calculator/presentation/calculator_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/debts/debts_screen.dart';
 import '../features/export/presentation/export_screen.dart';
+import '../features/freedom/presentation/freedom_screen.dart';
 import '../features/goals/presentation/goals_screen.dart';
 import '../features/home/presentation/home_layout_screen.dart';
 import '../features/home/presentation/home_screen.dart';
@@ -64,6 +65,7 @@ class _Routes {
   static const goals = '/goals';
   static const investments = '/investments';
   static const netWorth = '/net-worth';
+  static const freedom = FreedomScreen.route;
   static const recurring = '/recurring';
   static const reminders = '/reminders';
   static const billScan = '/bill-scan';
@@ -97,6 +99,7 @@ class _Routes {
     livePricesPath,
     priceAlertsPath,
     netWorth,
+    freedom,
     recurring,
     reminders,
     billScan,
@@ -294,6 +297,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.netWorth,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const NetWorthScreen(),
+      ),
+      GoRoute(
+        path: _Routes.freedom,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const FreedomScreen(),
       ),
       GoRoute(
         path: _Routes.recurring,
