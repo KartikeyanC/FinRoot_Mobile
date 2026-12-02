@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/error/failure.dart';
 import '../../../core/money/money_format.dart';
@@ -9,6 +10,7 @@ import '../../reminders/presentation/status_tones.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/recurring_editor_controller.dart';
 import '../application/recurring_providers.dart';
+import '../domain/pay_window.dart';
 import '../domain/recurring_item.dart';
 import 'recurring_form_sheet.dart';
 import 'reminder_popover.dart';
@@ -279,6 +281,13 @@ class _RecurringCard extends ConsumerWidget {
     final palette = context.palette;
     final setting = ref.watch(reminderSettingForProvider(item.id));
     final days = item.daysUntilDue();
+    // Next month's Mark paid stays shut until the workspace's window opens,
+    // so a bill cannot be paid a month early by mistake.
+    final payWindow =
+        ref.watch(recurringPayWindowProvider).value ??
+        RecurringPayWindow.defaults;
+    final canMark = payWindow.canMark(item.nextDueDate);
+    final opensOn = payWindow.opensOn(item.nextDueDate);
     final tileTone = item.isIncome
         ? StatusTone.mint(context)
         : StatusTone.coral(context);
@@ -369,10 +378,18 @@ class _RecurringCard extends ConsumerWidget {
             if (canWrite) ...[
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
+                key: Key('recurring-mark-${item.id}'),
                 style: _compact,
-                onPressed: () => _mark(context, ref),
-                icon: const Icon(Icons.check_rounded, size: 18),
-                label: Text(item.isIncome ? 'Mark received' : 'Mark paid'),
+                onPressed: canMark ? () => _mark(context, ref) : null,
+                icon: Icon(
+                  canMark ? Icons.check_rounded : Icons.lock_outline_rounded,
+                  size: 18,
+                ),
+                label: Text(
+                  canMark
+                      ? (item.isIncome ? 'Mark received' : 'Mark paid')
+                      : 'Opens ${DateFormat('d MMM').format(opensOn!)}',
+                ),
               ),
             ],
           ],

@@ -11,6 +11,7 @@ import '../../home/presentation/home_layout_screen.dart';
 import '../../more/presentation/workspace_row.dart';
 import '../../notifications/presentation/notification_settings_screen.dart';
 import '../../profile/profile_providers.dart';
+import '../../recurring/presentation/pay_window_settings.dart';
 
 /// Settings — profile, workspace, appearance, sign-out.
 ///
@@ -110,6 +111,9 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
+
+          const SectionTitle('Recurring payments'),
+          const RecurringPayWindowRow(),
 
           const SectionTitle('App lock'),
           const AppLockSettingsCard(),
