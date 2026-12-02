@@ -8,8 +8,10 @@ import '../../price_alerts/application/price_alerts_providers.dart';
 import '../../price_alerts/domain/price_alert.dart';
 import '../../price_alerts/presentation/price_alerts_screen.dart'
     show openHoldingAlerts, openPriceAlertSheet;
+import '../../privacy/investment_privacy.dart';
 import '../application/investments_providers.dart';
 import '../domain/dividend_links.dart';
+import '../domain/holding_accounts.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
@@ -32,13 +34,15 @@ Future<void> showHoldingSheet(
   context: context,
   isScrollControlled: true,
   showDragHandle: true,
-  builder: (_) => _HoldingSheet(
-    item: item,
-    canWrite: canWrite,
-    onEdit: onEdit,
-    onDelete: onDelete,
-    onNeedTicker: onNeedTicker,
-    onDividends: onDividends,
+  builder: (_) => ClosesWhenPrivateLocks(
+    child: _HoldingSheet(
+      item: item,
+      canWrite: canWrite,
+      onEdit: onEdit,
+      onDelete: onDelete,
+      onNeedTicker: onNeedTicker,
+      onDividends: onDividends,
+    ),
   ),
 );
 
@@ -67,7 +71,14 @@ class _HoldingSheet extends ConsumerWidget {
     final h = figuresFor(item, prices);
     final palette = context.palette;
     final gainColor = h.up ? context.finance.income : context.finance.expense;
-    String amt(double v) => plainAmount(v, h.currency);
+    final m = amountMask(ref);
+    String amt(double v) => m(plainAmount(v, h.currency));
+    // Where it is held, only when the person has more than one account.
+    final several =
+        accountsIn(ref.watch(investmentsProvider).value ?? const []).length > 1;
+    final held = several
+        ? accountsIn(h.lots.map((l) => l.record))
+        : const <String>[];
 
     void closeThen(VoidCallback action) {
       Navigator.of(context).pop();
@@ -99,7 +110,7 @@ class _HoldingSheet extends ConsumerWidget {
               child: Column(
                 children: [
                   _StatRow(
-                    left: ('Qty.', h.qty > 0 ? qtyLabel(h.qty) : '—'),
+                    left: ('Qty.', h.qty > 0 ? m(qtyLabel(h.qty)) : '—'),
                     right: ('Avg. price', h.avgPrice > 0 ? amt(h.avgPrice) : '—'),
                   ),
                   _StatRow(
@@ -123,7 +134,7 @@ class _HoldingSheet extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        signedAmount(h.gain, h.currency),
+                        m(signedAmount(h.gain, h.currency)),
                         style: AppTypography.title.copyWith(
                           color: gainColor,
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -134,6 +145,29 @@ class _HoldingSheet extends ConsumerWidget {
                 ],
               ),
             ),
+            if (held.isNotEmpty) ...[
+              const SectionTitle('Held in'),
+              AppCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Column(
+                  children: [
+                    for (final a in held)
+                      _HeldInRow(
+                        account: a,
+                        lots: [
+                          for (final l in h.lots)
+                            if (accountOf(l.record) == a) l,
+                        ],
+                        currency: h.currency,
+                        mask: m,
+                      ),
+                  ],
+                ),
+              ),
+            ],
             if (onDividends case final open?) ...[
               const SectionTitle('Dividends'),
               _DividendsLink(
@@ -143,6 +177,7 @@ class _HoldingSheet extends ConsumerWidget {
                           .watch(holdingDividendsProvider)
                           .value?[stockKeyOf(h.record)],
                 onTap: () => closeThen(open),
+                mask: m,
               ),
             ],
             if (h.canAlert) ...[
@@ -167,6 +202,7 @@ class _HoldingSheet extends ConsumerWidget {
                         lot: l,
                         currency: h.currency,
                         canWrite: canWrite,
+                        mask: m,
                         onEdit: () => closeThen(() => onEdit(l.record)),
                         onDelete: (when) => closeThen(
                           () => onDelete(l.record, 'the purchase on $when'),
@@ -210,11 +246,76 @@ class _HoldingSheet extends ConsumerWidget {
   }
 }
 
+/// One demat account a holding sits in: how much, at what average, and what
+/// was put in.
+class _HeldInRow extends StatelessWidget {
+  const _HeldInRow({
+    required this.account,
+    required this.lots,
+    required this.currency,
+    required this.mask,
+  });
+
+  final String account;
+  final List<Lot> lots;
+  final String currency;
+  final String Function(String) mask;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final qty = lots.fold<double>(0, (s, l) => s + l.qty);
+    final invested = lots.fold<double>(0, (s, l) => s + l.invested);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    accountLabel(account),
+                    style: AppTypography.bodyStrong.copyWith(
+                      color: palette.ink,
+                    ),
+                  ),
+                  if (qty > 0)
+                    Text(
+                      '${mask(qtyLabel(qty))} × '
+                      '${mask(plainAmount(invested / qty, currency))}',
+                      style: AppTypography.label.copyWith(
+                        color: palette.muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Text(
+              mask(plainAmount(invested, currency)),
+              style: AppTypography.body.copyWith(
+                color: palette.ink,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The Dividends line of the detail sheet: what came in and how many
 /// payments, or that none are linked yet; tap for the history (and Add).
 class _DividendsLink extends StatelessWidget {
-  const _DividendsLink({required this.total, required this.onTap});
+  const _DividendsLink({
+    required this.total,
+    required this.onTap,
+    required this.mask,
+  });
 
+  final String Function(String) mask;
   final DividendTotal? total;
   final VoidCallback onTap;
 
@@ -230,7 +331,7 @@ class _DividendsLink extends StatelessWidget {
         title: Text(
           t == null
               ? 'None linked yet'
-              : '${plainAmount(t.total, 'INR')} received',
+              : '${mask(plainAmount(t.total, 'INR'))} received',
           style: AppTypography.bodyStrong.copyWith(
             color: t == null ? palette.muted : context.finance.income,
           ),
@@ -313,7 +414,9 @@ class _AlertPanel extends ConsumerWidget {
     final sym = figures.symbol;
     final alerts = ref.watch(priceAlertsProvider).value ?? const [];
     final t = sym == null ? null : alertTargetFor(sym, alerts);
-    final amount = t == null ? '' : plainAmount(t.price, figures.currency);
+    final amount = t == null
+        ? ''
+        : amountMask(ref)(plainAmount(t.price, figures.currency));
 
     final String text;
     final IconData icon;
@@ -388,10 +491,12 @@ class _LotRow extends StatelessWidget {
     required this.lot,
     required this.currency,
     required this.canWrite,
+    required this.mask,
     required this.onEdit,
     required this.onDelete,
   });
 
+  final String Function(String) mask;
   final Lot lot;
   final String currency;
   final bool canWrite;
@@ -403,7 +508,7 @@ class _LotRow extends StatelessWidget {
     final palette = context.palette;
     final when = lot.date == null ? 'Date not set' : _date.format(lot.date!);
     final detail = lot.qty > 0
-        ? '${qtyLabel(lot.qty)} × ${plainAmount(lot.price, currency)}'
+        ? '${mask(qtyLabel(lot.qty))} × ${mask(plainAmount(lot.price, currency))}'
         : 'Amount only';
 
     return Padding(
@@ -426,7 +531,7 @@ class _LotRow extends StatelessWidget {
             ),
           ),
           Text(
-            plainAmount(lot.invested, currency),
+            mask(plainAmount(lot.invested, currency)),
             style: AppTypography.body.copyWith(
               color: palette.ink,
               fontFeatures: const [FontFeature.tabularFigures()],

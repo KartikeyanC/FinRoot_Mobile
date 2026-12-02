@@ -8,6 +8,7 @@ import '../../../design/design.dart';
 import '../../app_lock/app_lock_settings.dart';
 import '../../auth/application/sign_out.dart';
 import '../../home/presentation/home_layout_screen.dart';
+import '../../investments/presentation/private_accounts.dart';
 import '../../more/presentation/workspace_row.dart';
 import '../../notifications/presentation/notification_settings_screen.dart';
 import '../../profile/profile_providers.dart';
@@ -117,6 +118,14 @@ class SettingsScreen extends ConsumerWidget {
 
           const SectionTitle('App lock'),
           const AppLockSettingsCard(),
+          const SizedBox(height: AppSpacing.sm),
+          ListRow(
+            icon: Icons.visibility_off_outlined,
+            title: 'Private demat accounts',
+            subtitle: 'Hide an account from anyone looking at this phone',
+            chevron: true,
+            onTap: () => openPrivateAccounts(context, ref),
+          ),
 
           const SectionTitle('Account'),
           ListRow(

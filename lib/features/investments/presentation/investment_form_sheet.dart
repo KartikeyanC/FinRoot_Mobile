@@ -8,7 +8,9 @@ import '../../../core/error/failure.dart';
 import '../../../core/money/money.dart';
 import '../../../design/design.dart';
 import '../../accounts/presentation/wealth_kit.dart';
+import '../../import/domain/holdings_import.dart' show kHoldingBrokers;
 import '../../price_alerts/domain/price_alert.dart' show formatPrice;
+import '../../privacy/investment_privacy.dart';
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
 import '../data/live_price_gateway.dart';
@@ -28,7 +30,9 @@ Future<void> openInvestmentForm(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _InvestmentFormSheet(editing: editing),
+    builder: (_) => ClosesWhenPrivateLocks(
+      child: _InvestmentFormSheet(editing: editing),
+    ),
   );
 }
 
@@ -63,6 +67,10 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
   List<SymbolHit> _hits = const [];
   bool _searching = false;
   String? _goal;
+
+  /// The demat account (broker) it is filed under; null until one is known
+  /// or picked.
+  String? _broker;
   bool _busy = false;
   Failure? _error;
 
@@ -135,6 +143,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
       _invested.text = e.invested.amount.toString();
       _current.text = e.current.amount.toString();
       _goal = e.goal;
+      _broker = e.broker;
       _ticker.text = tickerTextOf(e);
       _quantity.text = quantityTextOf(e);
       _currentTouched = true;
@@ -282,6 +291,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
       quantity: isPriceableAsset(_asset) ? _quantity.text : '',
       baseFields: widget.editing?.fields ?? const {},
       bond: _isBond ? _bondTerms() : null,
+      broker: _broker,
     );
 
     setState(() => _busy = true);
@@ -599,6 +609,22 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
             ),
           ),
         if (_isBond) BondSummaryCard(figures: _bondFigures()),
+        LabeledField(
+          label: 'Demat account or broker (optional)',
+          child: DropdownButtonFormField<String>(
+            key: const ValueKey('holding-broker'),
+            initialValue: _broker,
+            isExpanded: true,
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.account_balance_outlined),
+            ),
+            items: [
+              for (final b in {...kHoldingBrokers, ?_broker})
+                DropdownMenuItem(value: b, child: Text(b)),
+            ],
+            onChanged: (v) => setState(() => _broker = v),
+          ),
+        ),
         LabeledField(
           label: 'Goal link (optional)',
           child: DropdownButtonFormField<String>(

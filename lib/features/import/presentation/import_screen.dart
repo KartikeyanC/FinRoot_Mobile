@@ -526,7 +526,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
             now: now,
           ),
       ]);
-      ref.invalidate(investmentsProvider);
+      ref.invalidate(allInvestmentsProvider);
       if (!mounted) return;
       setState(() {
         _busy = false;

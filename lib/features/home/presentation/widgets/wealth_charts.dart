@@ -69,8 +69,11 @@ class InvestmentsByTypeCard extends StatefulWidget {
     required this.groups,
     required this.current,
     required this.invested,
+    this.masked = false,
   });
 
+  /// Investment amounts are hidden (the eye on Investments).
+  final bool masked;
   final List<GroupValue> groups;
   final double current;
   final double invested;
@@ -85,6 +88,7 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
   @override
   Widget build(BuildContext context) {
     final groups = widget.groups;
+    String money(double v) => widget.masked ? kIncomeMask : MoneyFormat.money(v);
     final gain = widget.current - widget.invested;
     final up = gain >= 0;
     final sel = groups.isEmpty
@@ -107,7 +111,7 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HeroMoney(widget.current),
+          HeroMoney(widget.current, masked: widget.masked),
           if (groups.isEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             const HomeEmpty(
@@ -127,9 +131,9 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
               selected: sel,
               onSelect: (i) => setState(() => _picked = i),
               bubble: (i) =>
-                  (MoneyFormat.money(groups[i].now), share(groups[i])),
+                  (money(groups[i].now), share(groups[i])),
               semanticsLabel:
-                  'Investments by type: ${[for (final g in groups) '${g.group.label} ${MoneyFormat.money(g.now)}'].join(', ')}',
+                  'Investments by type: ${[for (final g in groups) '${g.group.label} ${money(g.now)}'].join(', ')}',
               height: 150,
               fraction: 0.62,
             ),
@@ -147,6 +151,7 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
                         child: _GroupRow(
                           groups[i],
                           selected: i == sel,
+                          masked: widget.masked,
                           onTap: () => setState(() => _picked = i),
                         ),
                       ),
@@ -162,8 +167,14 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
 }
 
 class _GroupRow extends StatelessWidget {
-  const _GroupRow(this.g, {required this.selected, required this.onTap});
+  const _GroupRow(
+    this.g, {
+    required this.selected,
+    required this.masked,
+    required this.onTap,
+  });
 
+  final bool masked;
   final GroupValue g;
   final bool selected;
   final VoidCallback onTap;
@@ -220,7 +231,11 @@ class _GroupRow extends StatelessWidget {
                     Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: MoneyFormat.money(g.now)),
+                          TextSpan(
+                            text: masked
+                                ? kIncomeMask
+                                : MoneyFormat.money(g.now),
+                          ),
                           if (g.invested > 0)
                             TextSpan(
                               text: '  ${up ? '▲' : '▼'}${_pct(g.changePct)}',

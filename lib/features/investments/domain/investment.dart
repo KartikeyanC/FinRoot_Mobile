@@ -19,6 +19,7 @@ class InvestmentRecord {
     required this.derived,
     this.goal,
     this.savedAt,
+    this.broker,
   });
 
   final String id;
@@ -28,6 +29,10 @@ class InvestmentRecord {
   final Map<String, dynamic> derived;
   final String? goal;
   final DateTime? savedAt;
+
+  /// The broker it is filed under, null for none: its demat account
+  /// (`accountOf`, `holding_accounts.dart`).
+  final String? broker;
 
   bool get isMobileRecord => fields['_mobile'] == '1';
 
@@ -162,7 +167,11 @@ class InvestmentDraft {
     this.quantity = '',
     this.baseFields = const {},
     this.bond,
+    this.broker,
   });
+
+  /// The broker to file it under; null leaves the saved one as it is.
+  final String? broker;
 
   /// Bond terms (asset `bonds` only), saved under the web's bond keys.
   final BondTerms? bond;

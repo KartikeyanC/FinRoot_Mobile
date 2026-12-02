@@ -12,6 +12,7 @@ import '../../../../navigation/quick_add_entry.dart';
 import '../../../insights/domain/insight.dart';
 import '../../../menus/application/menu_providers.dart';
 import '../../../privacy/income_privacy.dart';
+import '../../../privacy/investment_privacy.dart';
 import '../../../recurring/domain/recurring_item.dart';
 import '../../../summary/domain/workspace_summary.dart';
 import '../../application/home_wealth.dart';
@@ -62,6 +63,7 @@ class WealthBlock extends ConsumerWidget {
           liabilities: w.liabilities,
           savings: w.savings,
           maskSavings: ref.watch(incomePrivacyProvider).masked,
+          maskWorth: ref.watch(amountsHiddenProvider),
           hasActivity: w.hasActivity,
           hasAccounts: w.hasAccounts,
           canBudget: can(FeatureMenu.budget),
@@ -116,6 +118,7 @@ class WealthBlock extends ConsumerWidget {
           groups: w.investmentGroups,
           current: w.investedCurrent,
           invested: w.invested,
+          masked: ref.watch(amountsHiddenProvider),
         );
       case HomeBlock.recent:
       case HomeBlock.trackers:
@@ -333,6 +336,7 @@ class _NetWorthCard extends StatelessWidget {
     required this.liabilities,
     required this.savings,
     this.maskSavings = false,
+    this.maskWorth = false,
     required this.hasActivity,
     required this.hasAccounts,
     required this.canBudget,
@@ -345,6 +349,10 @@ class _NetWorthCard extends StatelessWidget {
 
   /// Income is hidden: savings would give it away.
   final bool maskSavings;
+
+  /// Investment amounts are hidden: net worth less the accounts would give
+  /// them away.
+  final bool maskWorth;
   final bool hasActivity;
   final bool hasAccounts;
   final bool canBudget;
@@ -385,7 +393,7 @@ class _NetWorthCard extends StatelessWidget {
 
     return MetricCard(
       eyebrow: 'Net worth',
-      figure: MoneyFormat.money(netWorth),
+      figure: maskWorth ? kIncomeMask : MoneyFormat.money(netWorth),
       status: status,
       statusColor: statusColor,
       action: PillButton(
@@ -399,13 +407,17 @@ class _NetWorthCard extends StatelessWidget {
                 'Assets',
                 assets,
                 palette.accent,
-                amountLabel: MoneyFormat.short(assets),
+                amountLabel: maskWorth
+                    ? kIncomeMask
+                    : MoneyFormat.short(assets),
               ),
               BarSegment(
                 'Liabilities',
                 liabilities,
                 finance.expense,
-                amountLabel: MoneyFormat.short(liabilities),
+                amountLabel: maskWorth
+                    ? kIncomeMask
+                    : MoneyFormat.short(liabilities),
               ),
             ])
           : null,

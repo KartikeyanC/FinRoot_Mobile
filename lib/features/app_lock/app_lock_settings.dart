@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/design.dart';
 import '../privacy/income_privacy.dart' show UnlockResult;
+import '../privacy/investment_privacy.dart';
 import 'app_lock.dart';
+import 'confirm_its_you.dart';
 
 /// Settings → App lock: Off / phone lock / FinRoot PIN, and the grace period.
 class AppLockSettingsCard extends ConsumerWidget {
@@ -60,7 +62,10 @@ class AppLockSettingsCard extends ConsumerWidget {
           if (s.mode == AppLockMode.pin) ...[
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(
-              onPressed: () => _setPin(context, ref),
+              onPressed: () async {
+                if (!await _mayChange(context, ref) || !context.mounted) return;
+                await _setPin(context, ref);
+              },
               icon: const Icon(Icons.edit_outlined),
               label: const Text('Change PIN'),
             ),
@@ -85,6 +90,7 @@ class AppLockSettingsCard extends ConsumerWidget {
     final c = ref.read(appLockProvider.notifier);
     final current = ref.read(appLockProvider).mode;
     if (mode == current) return;
+    if (!await _mayChange(context, ref) || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     switch (mode) {
       case AppLockMode.off:
@@ -104,6 +110,15 @@ class AppLockSettingsCard extends ConsumerWidget {
       case AppLockMode.pin:
         if (context.mounted) await _setPin(context, ref);
     }
+  }
+
+  /// While an investment account is private the lock is what hides it, so
+  /// changing the lock first asks for the current one: a new PIN would
+  /// otherwise open the account.
+  Future<bool> _mayChange(BuildContext context, WidgetRef ref) async {
+    final p = ref.read(investmentPrivacyProvider);
+    if (p.privateAccounts.isEmpty || p.unlocked) return true;
+    return confirmItsYou(context, ref);
   }
 
   Future<void> _setPin(BuildContext context, WidgetRef ref) async {

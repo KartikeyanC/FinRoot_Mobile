@@ -1,26 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/money/money_format.dart';
 import '../../../design/design.dart';
 import '../../accounts/presentation/wealth_kit.dart';
+import '../../privacy/income_privacy.dart' show kIncomeMask;
+import '../../privacy/investment_privacy.dart';
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
+import '../domain/holding_accounts.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
+import 'account_shares.dart';
 import 'holding_row.dart';
 
 /// The holdings, split by type so stocks and mutual funds never blur
 /// together:
 ///
 ///   All 7 │ Stocks 4 │ Mutual Funds 2 │ Gold 1     ← type tabs (swipe too)
-///   [ Invested | Current · P&L ]                   ← totals for that type
+///   [ Invested | Current · P&L · share by account ] ← totals for that type
 ///   ── Stocks · 4 ───────────────── +2,499.72      ← "All" groups by type
 ///   rows…
 ///
 /// The tabs only appear when there is more than one type. Picking one
 /// filters the rows and the summary card both; "All" keeps every row but
 /// under a header per type, each with its own P&L.
+///
+/// With holdings in more than one demat account, the card also charts each
+/// account's share; picking one there narrows everything to it, and "All"
+/// tags each row with where it is held.
 class HoldingsList extends ConsumerStatefulWidget {
   const HoldingsList({
     super.key,
@@ -42,6 +51,9 @@ class HoldingsList extends ConsumerStatefulWidget {
 class _HoldingsListState extends ConsumerState<HoldingsList> {
   /// The picked type; null is "All".
   String? _asset;
+
+  /// The picked demat account; null is all of them.
+  String? _account;
 
   /// Rows ticked for a bulk delete (long-press one to start).
   final _selection = BulkSelection();
@@ -85,12 +97,29 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
   @override
   Widget build(BuildContext context) {
     final prices = ref.watch(holdingPricesProvider).value ?? const {};
-    final types = assetBreakdown(widget.items);
+    final records = widget.items.expand(recordsOf).toList();
+    final accounts = accountsIn(records);
+    // The picked account may have gone (locked as private): back to all.
+    final account = accounts.length > 1 && accounts.contains(_account)
+        ? _account
+        : null;
+    final items = account == null
+        ? widget.items
+        : groupPortfolio([
+            for (final r in records)
+              if (accountOf(r) == account) r,
+          ]);
+    // Every type stays on its tab, counted within the picked account.
+    final counts = {for (final t in assetBreakdown(items)) t.asset: t.count};
+    final types = [
+      for (final t in assetBreakdown(widget.items))
+        (asset: t.asset, count: counts[t.asset] ?? 0),
+    ];
     // The picked type may have gone (its last holding deleted): back to All.
     final asset = types.any((t) => t.asset == _asset) ? _asset : null;
     final shown = asset == null
-        ? widget.items
-        : widget.items.where((i) => assetOf(i) == asset).toList();
+        ? items
+        : items.where((i) => assetOf(i) == asset).toList();
     final summary = summarisePortfolio(shown.expand(recordsOf), prices);
     final line = Divider(height: 1, thickness: 1, color: context.palette.line);
 
@@ -98,7 +127,65 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
       GroupedHolding(:final group) => 'g:${group.key}',
       SingleHolding(:final record) => record.id,
     };
-    final byKey = {for (final i in widget.items) keyOf(i): i};
+    final byKey = {for (final i in items) keyOf(i): i};
+
+    // Colours follow every account, private ones too, so hiding one never
+    // repaints the rest.
+    final everyAccount = accountsIn(
+      ref.watch(allInvestmentsProvider).value ?? records,
+    );
+    Color colorOf(String a) => accountColor(
+      context,
+      a,
+      everyAccount.contains(a) ? everyAccount : accounts,
+    );
+    List<HeldIn> heldIn(PortfolioItem item) => [
+      if (accounts.length > 1 && account == null)
+        for (final a in accountsIn(recordsOf(item)))
+          (
+            label: accountLabel(a),
+            color: colorOf(a),
+            qty: recordsOf(item)
+                .where((r) => accountOf(r) == a)
+                .fold(0, (s, r) => s + toLot(r).qty),
+          ),
+    ];
+
+    final private = ref.watch(
+      investmentPrivacyProvider.select((p) => p.privateAccounts),
+    );
+    final money = amountMask(ref, mask: kIncomeMask);
+    double worth(String a) => summarisePortfolio(
+      records.where(
+        (r) => accountOf(r) == a && (asset == null || r.asset == asset),
+      ),
+      prices,
+    ).current.amount.toDouble();
+    final values = [for (final a in accounts) worth(a)];
+    final percents = wholeShares(values);
+    final chart = accounts.length < 2
+        ? null
+        : AccountSharesChart(
+            title: asset == null
+                ? 'Share by account'
+                : '${assetLabel(asset)} by account',
+            shares: [
+              for (final (i, a) in accounts.indexed)
+                (
+                  account: a,
+                  color: colorOf(a),
+                  percent: percents[i],
+                  amount: money(MoneyFormat.compact(values[i])),
+                  private: private.contains(a),
+                ),
+            ],
+            selected: account,
+            // Ticked rows belong to the list they were ticked in.
+            onSelected: (a) {
+              _selection.clear();
+              setState(() => _account = a);
+            },
+          );
 
     Widget row(PortfolioItem item) {
       final k = keyOf(item);
@@ -106,6 +193,7 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
         key: ValueKey(k),
         item: item,
         canWrite: widget.canWrite,
+        heldIn: heldIn(item),
         selecting: _selection.active,
         selected: _selection.contains(k),
         onToggle: () => _selection.toggle(k),
@@ -128,22 +216,32 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
             AppSpacing.screenGutter,
             AppSpacing.lg,
           ),
-          child: _SummaryCard(summary: summary),
+          child: _SummaryCard(summary: summary, chart: chart),
         ),
         line,
-        if (asset == null && types.length > 1)
-          for (final t in types) ...[
+        if (shown.isEmpty)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.xxl),
+            child: Text(
+              'Nothing under ${assetLabel(asset ?? '')} in '
+              '${accountLabel(account ?? '')}.',
+              textAlign: TextAlign.center,
+              style: AppTypography.body.copyWith(color: context.palette.muted),
+            ),
+          )
+        else if (asset == null && types.length > 1)
+          for (final t in types.where((t) => t.count > 0)) ...[
             _TypeHeader(
               asset: t.asset,
               count: t.count,
               items: [
-                for (final i in widget.items)
+                for (final i in items)
                   if (assetOf(i) == t.asset) i,
               ],
               prices: prices,
             ),
             line,
-            for (final i in widget.items)
+            for (final i in items)
               if (assetOf(i) == t.asset) ...[row(i), line],
           ]
         else
@@ -176,7 +274,7 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
                 ?widget.header,
               if (types.length > 1) ...[
                 _TypeTabs(
-                  total: widget.items.length,
+                  total: items.length,
                   types: types,
                   selected: asset,
                   onSelected: (a) => setState(() => _asset = a),
@@ -306,7 +404,7 @@ class _TypeTabs extends StatelessWidget {
 
 /// The band above each type in "All": the type and its count on the left,
 /// that type's P&L and return on the right edge, where the rows' figures sit.
-class _TypeHeader extends StatelessWidget {
+class _TypeHeader extends ConsumerWidget {
   const _TypeHeader({
     required this.asset,
     required this.count,
@@ -320,8 +418,9 @@ class _TypeHeader extends StatelessWidget {
   final Map<String, double> prices;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
+    final m = amountMask(ref);
     final s = summarisePortfolio(items.expand(recordsOf), prices);
     final gain = s.gain.amount.toDouble();
     final color = gain >= 0 ? context.finance.income : context.finance.expense;
@@ -343,7 +442,7 @@ class _TypeHeader extends StatelessWidget {
             ),
           ),
           Text(
-            '${signedAmount(gain, s.current.currency)}  ${signedPct(pct)}',
+            '${m(signedAmount(gain, s.current.currency))}  ${signedPct(pct)}',
             style: AppTypography.label.copyWith(
               color: color,
               fontWeight: FontWeight.w700,
@@ -357,13 +456,17 @@ class _TypeHeader extends StatelessWidget {
 }
 
 /// Invested | Current on top, then P&L with its return as a pill.
-class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.summary});
+class _SummaryCard extends ConsumerWidget {
+  const _SummaryCard({required this.summary, this.chart});
   final PortfolioSummary summary;
 
+  /// How the total splits between demat accounts, when there are several.
+  final Widget? chart;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
+    final m = amountMask(ref);
     final up = summary.gain.amount.sign >= 0;
     final cur = summary.current.currency;
     const tabular = [FontFeature.tabularFigures()];
@@ -382,7 +485,7 @@ class _SummaryCard extends StatelessWidget {
       children: [
         Text(name, style: label),
         const SizedBox(height: 4),
-        Text(plainAmount(v, cur), style: figure),
+        Text(m(plainAmount(v, cur)), style: figure),
       ],
     );
 
@@ -423,7 +526,7 @@ class _SummaryCard extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     Text(
-                      signedAmount(summary.gain.amount.toDouble(), cur),
+                      m(signedAmount(summary.gain.amount.toDouble(), cur)),
                       key: const Key('summary-pnl'),
                       style: AppTypography.title.copyWith(
                         color: up
@@ -446,6 +549,10 @@ class _SummaryCard extends StatelessWidget {
               ),
             ],
           ),
+          if (chart case final chart?) ...[
+            Divider(height: AppSpacing.xl, color: palette.line),
+            chart,
+          ],
         ],
       ),
     );

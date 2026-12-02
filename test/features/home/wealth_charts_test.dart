@@ -168,4 +168,24 @@ void main() {
     );
     expect(find.textContaining('Budgets'), findsNothing);
   });
+
+  testWidgets('the investments card hides its amounts, not its shares', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        InvestmentsByTypeCard(
+          groups: groupInvestments([
+            (asset: 'stocks', now: 9140.40, invested: 8000),
+            (asset: 'gold', now: 5000, invested: 4000),
+          ]),
+          current: 14140.40,
+          invested: 12000,
+          masked: true,
+        ),
+      ),
+    );
+    expect(find.textContaining(RegExp(r'₹\d'), findRichText: true), findsNothing);
+    expect(find.textContaining('% of total'), findsOneWidget);
+  });
 }

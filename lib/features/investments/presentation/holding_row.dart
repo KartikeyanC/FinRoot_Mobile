@@ -9,6 +9,7 @@ import '../../price_alerts/application/price_alerts_providers.dart';
 import '../../price_alerts/domain/price_alert.dart' show alertTargetFor;
 import '../../price_alerts/presentation/price_alerts_screen.dart'
     show openHoldingAlerts;
+import '../../privacy/investment_privacy.dart';
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
 import '../domain/bond.dart';
@@ -16,9 +17,13 @@ import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
+import 'account_shares.dart';
 import 'dividend_history_sheet.dart';
 import 'holding_sheet.dart';
 import 'investment_form_sheet.dart';
+
+/// A demat account a holding sits in, and how much of it.
+typedef HeldIn = ({String label, Color color, double qty});
 
 /// One holding in the list — flat, full width, three aligned rows with every
 /// right-hand figure on one right edge:
@@ -47,10 +52,15 @@ class HoldingRow extends ConsumerWidget {
     this.selected = false,
     this.onToggle,
     this.onLongPress,
+    this.heldIn = const [],
   });
 
   final PortfolioItem item;
   final bool canWrite;
+
+  /// The demat accounts it sits in, shown as tags under the figures; empty
+  /// when there is only one account, or one is picked.
+  final List<HeldIn> heldIn;
   final bool selecting;
   final bool selected;
   final VoidCallback? onToggle;
@@ -65,6 +75,7 @@ class HoldingRow extends ConsumerWidget {
         ? null
         : ref.watch(holdingDividendsProvider).value?[stock];
     final palette = context.palette;
+    final m = amountMask(ref);
     final gainColor = h.up ? context.finance.income : context.finance.expense;
     const tabular = [FontFeature.tabularFigures()];
     final muted = AppTypography.label.copyWith(
@@ -81,8 +92,8 @@ class HoldingRow extends ConsumerWidget {
     final bond = h.record.bond;
     final top = [
       if (bond != null) ...bondCardLine(bond, invested: h.invested),
-      if (h.qty > 0) 'Qty. ${qtyLabel(h.qty)}',
-      if (h.avgPrice > 0) 'Avg. ${plainAmount(h.avgPrice, h.currency)}',
+      if (h.qty > 0) 'Qty. ${m(qtyLabel(h.qty))}',
+      if (h.avgPrice > 0) 'Avg. ${m(plainAmount(h.avgPrice, h.currency))}',
       if (h.isGroup) '${h.lots.length} buys',
     ];
     void openDividends() => showDividendHistory(
@@ -150,7 +161,7 @@ class HoldingRow extends ConsumerWidget {
                                 children: [
                                   TextSpan(text: 'LTP ', style: muted),
                                   TextSpan(
-                                    text: plainAmount(ltp, h.currency),
+                                    text: m(plainAmount(ltp, h.currency)),
                                     style: strong,
                                   ),
                                 ],
@@ -199,7 +210,7 @@ class HoldingRow extends ConsumerWidget {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
-                                  signedAmount(h.gain, h.currency),
+                                  m(signedAmount(h.gain, h.currency)),
                                   key: const Key('holding-gain'),
                                   style: AppTypography.bodyStrong.copyWith(
                                     color: gainColor,
@@ -235,7 +246,7 @@ class HoldingRow extends ConsumerWidget {
                             child: _FigureCell(
                               key: const Key('holding-invested'),
                               label: 'Invested',
-                              value: plainAmount(h.invested, h.currency),
+                              value: m(plainAmount(h.invested, h.currency)),
                             ),
                           ),
                           if (stock != null)
@@ -245,7 +256,7 @@ class HoldingRow extends ConsumerWidget {
                                 label: 'Dividend',
                                 value: dividends == null
                                     ? '—'
-                                    : plainAmount(dividends.total, 'INR'),
+                                    : m(plainAmount(dividends.total, 'INR')),
                                 color: dividends == null
                                     ? palette.muted
                                     : context.finance.income,
@@ -258,12 +269,36 @@ class HoldingRow extends ConsumerWidget {
                             child: _FigureCell(
                               key: const Key('holding-total'),
                               label: 'Total',
-                              value: plainAmount(h.current, h.currency),
+                              value: m(plainAmount(h.current, h.currency)),
                               align: CrossAxisAlignment.end,
                             ),
                           ),
                         ],
                       ),
+                      if (heldIn.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                          child: Wrap(
+                            spacing: AppSpacing.md,
+                            runSpacing: AppSpacing.xxs,
+                            children: [
+                              for (final a in heldIn)
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    AccountDot(a.color),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      heldIn.length > 1 && a.qty > 0
+                                          ? '${a.label} ${m(qtyLabel(a.qty))}'
+                                          : a.label,
+                                      style: muted.copyWith(color: palette.ink),
+                                    ),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -408,6 +443,7 @@ class HoldingAlarmTag extends ConsumerWidget {
     if (t == null && !canWrite) return const SizedBox.shrink();
 
     final palette = context.palette;
+    final m = amountMask(ref);
     final tone = t == null
         ? null
         : (t.triggered ? Tones.mint(context) : Tones.accent(context));
@@ -463,7 +499,7 @@ class HoldingAlarmTag extends ConsumerWidget {
                           ),
                           const SizedBox(width: 3),
                           Text(
-                            '${plainAmount(t.price, currency)}'
+                            '${m(plainAmount(t.price, currency))}'
                             '${t.more > 0 ? ' +${t.more}' : ''}',
                             style: AppTypography.label.copyWith(
                               color: tone.fg,

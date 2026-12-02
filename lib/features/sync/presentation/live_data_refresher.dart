@@ -71,7 +71,7 @@ class _LiveDataRefresherState extends ConsumerState<LiveDataRefresher>
       // Server-read (not cached) data another device can change. Price
       // alerts refresh through their own watcher.
       ref
-        ..invalidate(investmentsProvider)
+        ..invalidate(allInvestmentsProvider)
         ..invalidate(holdingPricesProvider)
         ..invalidate(netWorthEntriesProvider)
         ..invalidate(netWorthHistoryProvider)

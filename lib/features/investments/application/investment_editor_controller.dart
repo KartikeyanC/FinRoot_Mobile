@@ -46,7 +46,7 @@ class InvestmentEditorController {
     }
     if (!_ref.read(isOnlineProvider)) throw const NetworkFailure();
     await action(tenantId);
-    _ref.invalidate(investmentsProvider);
+    _ref.invalidate(allInvestmentsProvider);
   }
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../debts/debts.dart';
 import '../../investments/application/investments_providers.dart';
+import '../../privacy/investment_privacy.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../data/net_worth_gateway.dart';
 import '../domain/net_worth.dart';
@@ -47,6 +48,9 @@ final netWorthHistoryProvider = FutureProvider<List<NetWorthPoint>>((
   final tenantId = ref.watch(currentTenantIdProvider);
   if (tenantId == null) return const [];
   final gateway = ref.watch(netWorthGatewayProvider);
+  final hiding = ref.watch(
+    investmentPrivacyProvider.select((p) => p.hiddenAccounts.isNotEmpty),
+  );
 
   // Today's snapshot is shared with the web, which counts accounts,
   // investments and loans: wait for them, so a half-loaded figure is never
@@ -56,14 +60,28 @@ final netWorthHistoryProvider = FutureProvider<List<NetWorthPoint>>((
     settle(ref.read(netWorthEntriesProvider.future)),
     settle(ref.read(workspaceAccountsProvider.future)),
     settle(ref.read(investmentsProvider.future)),
+    if (hiding) settle(ref.read(allInvestmentsProvider.future)),
     settle(ref.read(debtsProvider.future)),
   ]);
-  final totals = ref.read(netWorthTotalsProvider);
+  // A locked private account is only hidden, not gone: the figure saved for
+  // today (which the web shares) always counts it.
+  final totals = hiding
+      ? NetWorthTotals.of([
+          ...ref.read(netWorthEntriesProvider).value ?? const [],
+          ...syncedNetWorth(
+            accounts: ref.read(workspaceAccountsProvider).value ?? const [],
+            balances: ref.read(accountBalancesProvider),
+            investments: ref.read(allInvestmentsProvider).value ?? const [],
+            debts: ref.read(debtsProvider).value ?? const [],
+          ),
+        ])
+      : ref.read(netWorthTotalsProvider);
   await gateway.recordSnapshot(
     tenantId,
     assets: totals.assets.amount.toDouble(),
     liabilities: totals.liabilities.amount.toDouble(),
   );
 
-  return gateway.history(tenantId);
+  // And the saved trend counts it too, so it stays off the screen meanwhile.
+  return hiding ? const [] : gateway.history(tenantId);
 }, name: 'netWorthHistory');

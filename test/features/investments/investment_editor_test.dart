@@ -53,6 +53,7 @@ ProviderContainer _container(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   final draft = InvestmentDraft(
     asset: 'mutual_funds',
     name: 'Nifty 50',

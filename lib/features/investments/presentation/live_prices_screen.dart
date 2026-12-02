@@ -15,6 +15,7 @@ import '../../price_alerts/application/price_alerts_providers.dart';
 import '../../price_alerts/domain/price_alert.dart'
     show alertLabelFor, formatPrice;
 import '../../price_alerts/presentation/price_alerts_screen.dart';
+import '../../privacy/investment_privacy.dart';
 import '../application/investments_providers.dart';
 import '../domain/full_money.dart';
 import '../domain/holding_fields.dart';
@@ -50,7 +51,7 @@ class _LivePricesScreenState extends ConsumerState<LivePricesScreen> {
   }
 
   void _refresh() {
-    ref.invalidate(investmentsProvider);
+    ref.invalidate(allInvestmentsProvider);
     ref.invalidate(holdingPricesProvider);
     ref.invalidate(priceAlertsProvider);
   }
@@ -77,10 +78,11 @@ class _LivePricesScreenState extends ConsumerState<LivePricesScreen> {
       body: RefreshIndicator(
         onRefresh: () async => _refresh(),
         child: records.when(
+          skipLoadingOnReload: true,
           loading: () => const LoadingView(),
           error: (e, _) => ErrorView(
             e,
-            onRetry: () => ref.invalidate(investmentsProvider),
+            onRetry: () => ref.invalidate(allInvestmentsProvider),
           ),
           data: (list) {
             final priced = [
@@ -171,6 +173,7 @@ class _PriceRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final finance = context.finance;
+    final m = amountMask(ref);
     final want = resolveLiveSymbol(record)!;
     final symbol = want.symbol;
     final prices = ref.watch(holdingPricesProvider).value ?? const {};
@@ -188,7 +191,7 @@ class _PriceRow extends ConsumerWidget {
       final diff = value - record.current.amount.toDouble();
       up = diff >= 0;
       delta =
-          '${up ? '+' : '-'}${_total(record, symbol, diff.abs())} vs saved';
+          '${m('${up ? '+' : '-'}${_total(record, symbol, diff.abs())}')} vs saved';
     }
 
     return ListRow(
@@ -196,7 +199,7 @@ class _PriceRow extends ConsumerWidget {
       title: record.name,
       subtitle: live == null
           ? '$symbol · price unavailable'
-          : '$symbol · ${_unit(record, symbol, live.unitPrice)}',
+          : '$symbol · ${m(_unit(record, symbol, live.unitPrice))}',
       chevron: canAlert,
       onTap: canAlert
           ? () => context.push(
@@ -211,9 +214,11 @@ class _PriceRow extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            value != null
-                ? _total(record, symbol, value)
-                : fullMoney(record.current),
+            m(
+              value != null
+                  ? _total(record, symbol, value)
+                  : fullMoney(record.current),
+            ),
             style: AppTypography.bodyStrong.copyWith(
               color: palette.ink,
               fontFeatures: const [FontFeature.tabularFigures()],

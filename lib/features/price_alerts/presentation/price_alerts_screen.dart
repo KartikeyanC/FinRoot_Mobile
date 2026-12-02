@@ -98,7 +98,7 @@ class _PriceAlertsViewState extends ConsumerState<PriceAlertsView> {
 
   @override
   Widget build(BuildContext context) {
-    final alerts = ref.watch(priceAlertsProvider);
+    final alerts = ref.watch(visiblePriceAlertsProvider);
     final prices = ref.watch(alertPricesProvider).value ?? const {};
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
 

@@ -5,6 +5,7 @@ import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
 import 'package:finroot_mobile/features/net_worth/application/net_worth_providers.dart';
 import 'package:finroot_mobile/features/net_worth/domain/net_worth.dart';
 import 'package:finroot_mobile/features/net_worth/presentation/net_worth_screen.dart';
+import 'package:finroot_mobile/features/privacy/investment_privacy.dart';
 import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
 import 'package:finroot_mobile/features/workspace/domain/membership.dart';
 import 'package:flutter/material.dart';
@@ -146,5 +147,34 @@ void main() {
     expect(find.textContaining('3.00L'), findsWidgets);
     // Synced rows have no edit / delete menu.
     expect(find.byTooltip('Entry actions'), findsNothing);
+  });
+
+  testWidgets('the eye on Investments hides every amount here', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        entries: [
+          _e('SBI', 'asset', 'bank', '600000'),
+          _e('Flat EMI', 'liability', 'home_loan', '150000'),
+        ],
+        history: [
+          for (final d in [1, 2, 3])
+            NetWorthPoint(
+              capturedOn: DateTime(2026, 11, d),
+              assets: Money.parse('${d}00000'),
+              liabilities: Money.parse('0'),
+            ),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('₹', findRichText: true), findsWidgets);
+    await ProviderScope.containerOf(tester.element(find.byType(NetWorthScreen)))
+        .read(investmentPrivacyProvider.notifier)
+        .setAmountsHidden(true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining(RegExp(r'₹\s?-?\d'), findRichText: true), findsNothing);
+    expect(find.textContaining('₹ ••••', findRichText: true), findsWidgets);
   });
 }

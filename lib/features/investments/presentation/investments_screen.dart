@@ -14,6 +14,7 @@ import '../application/investments_providers.dart';
 import '../domain/stock_lots.dart';
 import 'holdings_list.dart';
 import 'investment_form_sheet.dart';
+import 'private_accounts.dart';
 
 /// The two tabs of the Investments screen.
 enum InvestmentsTab { holdings, alerts }
@@ -60,7 +61,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     final records = ref.watch(investmentsProvider).value ?? const [];
     final hasHoldings = records.isNotEmpty;
     final holdingCount = groupPortfolio(records).length;
-    final alerts = ref.watch(priceAlertsProvider).value ?? const [];
+    final alerts = ref.watch(visiblePriceAlertsProvider).value ?? const [];
     final watching = alerts.where((a) => a.isActive).length;
 
     final Widget? fab = !canWrite
@@ -77,6 +78,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
 
     return AppPage(
       title: 'Investments',
+      actions: const [InvestmentEyeButton()],
       padBody: false,
       header: FilterPills<InvestmentsTab>(
         selected: _tab,
@@ -113,19 +115,24 @@ class _HoldingsView extends ConsumerWidget {
     final records = ref.watch(investmentsProvider);
     return RefreshIndicator(
       onRefresh: () async {
-        ref.invalidate(investmentsProvider);
+        ref.invalidate(allInvestmentsProvider);
         ref.invalidate(holdingPricesProvider);
       },
       child: records.when(
+        // Refreshed every minute: keep the list up meanwhile.
+        skipLoadingOnReload: true,
         loading: () => const LoadingView(),
         error: (e, _) => ErrorView(
           e,
-          onRetry: () => ref.invalidate(investmentsProvider),
+          onRetry: () => ref.invalidate(allInvestmentsProvider),
         ),
         data: (list) => list.isEmpty
             ? _Empty(canWrite: canWrite)
             : HoldingsList(
-                header: const _LivePriceTicker(),
+                header: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [PrivateAccountsBanner(), _LivePriceTicker()],
+                ),
                 // Several purchases of one stock show as one holding.
                 items: groupPortfolio(list),
                 canWrite: canWrite,
@@ -173,7 +180,7 @@ class _LivePriceTickerState extends ConsumerState<_LivePriceTicker> {
     super.initState();
     // Holdings too, so one added on the laptop appears here within a minute.
     _timer = Timer.periodic(livePriceRefresh, (_) {
-      ref.invalidate(investmentsProvider);
+      ref.invalidate(allInvestmentsProvider);
       ref.invalidate(holdingPricesProvider);
     });
   }

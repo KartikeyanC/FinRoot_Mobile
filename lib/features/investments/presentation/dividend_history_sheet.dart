@@ -8,6 +8,7 @@ import '../../../design/design.dart';
 import '../../../navigation/quick_add_entry.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../privacy/investment_privacy.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
 import '../../quick_add/presentation/quick_add_sheet.dart';
 import '../domain/dividend_links.dart';
@@ -37,10 +38,12 @@ Future<void> showDividendHistory(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => DividendHistorySheet(
-      figures: figures,
-      dividends: dividends,
-      canWrite: canWrite,
+    builder: (_) => ClosesWhenPrivateLocks(
+      child: DividendHistorySheet(
+        figures: figures,
+        dividends: dividends,
+        canWrite: canWrite,
+      ),
     ),
   );
   if (add == true && context.mounted) {
@@ -72,6 +75,7 @@ class DividendHistorySheet extends ConsumerWidget {
     final h = figures;
     final d = dividends;
     final palette = context.palette;
+    final m = amountMask(ref);
     final income = context.finance.income;
     final total = d?.total ?? 0;
     final count = d?.count ?? 0;
@@ -113,7 +117,7 @@ class DividendHistorySheet extends ConsumerWidget {
               TextSpan(
                 children: [
                   TextSpan(
-                    text: '₹${plainAmount(total, 'INR')}',
+                    text: '₹${m(plainAmount(total, 'INR'))}',
                     style: AppTypography.bodyStrong.copyWith(color: income),
                   ),
                   TextSpan(
@@ -134,7 +138,7 @@ class DividendHistorySheet extends ConsumerWidget {
               ),
             ] else ...[
               const SizedBox(height: AppSpacing.lg),
-              _DividendChart(entries: d.entries),
+              _DividendChart(entries: d.entries, mask: m),
               const SectionTitle('Payments'),
               AppCard(
                 padding: const EdgeInsets.symmetric(
@@ -154,6 +158,7 @@ class DividendHistorySheet extends ConsumerWidget {
                             dividendBank(e.description) ??
                             accounts[e.accountId],
                         divider: i > 0,
+                        mask: m,
                       ),
                   ],
                 ),
@@ -185,8 +190,9 @@ class DividendHistorySheet extends ConsumerWidget {
 /// amount above and its month below, so a rising or falling payout shows at
 /// a glance.
 class _DividendChart extends StatelessWidget {
-  const _DividendChart({required this.entries});
+  const _DividendChart({required this.entries, required this.mask});
 
+  final String Function(String) mask;
   final List<DividendTxn> entries;
 
   @override
@@ -204,7 +210,7 @@ class _DividendChart extends StatelessWidget {
     return Semantics(
       label:
           'Dividends over time: '
-          '${shown.map((e) => '${_month.format(e.date)} ${plainAmount(e.amount, 'INR')}').join(', ')}',
+          '${shown.map((e) => '${_month.format(e.date)} ${mask(plainAmount(e.amount, 'INR'))}').join(', ')}',
       excludeSemantics: true,
       child: Column(
         key: const Key('dividend-chart'),
@@ -225,7 +231,7 @@ class _DividendChart extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              plainAmount(e.amount, 'INR'),
+                              mask(plainAmount(e.amount, 'INR')),
                               style: small.copyWith(color: income),
                             ),
                           ),
@@ -283,8 +289,10 @@ class _PaymentRow extends StatelessWidget {
     required this.shares,
     required this.account,
     required this.divider,
+    required this.mask,
   });
 
+  final String Function(String) mask;
   final DividendTxn entry;
   final double shares;
   final String? account;
@@ -297,7 +305,8 @@ class _PaymentRow extends StatelessWidget {
     final perShare = shares > 0 ? e.amount / shares : null;
     final detail = [
       if (perShare != null)
-        '₹${plainAmount(perShare, 'INR')} a share × ${qtyLabel(shares)} '
+        '₹${mask(plainAmount(perShare, 'INR'))} a share × '
+            '${mask(qtyLabel(shares))} '
             'share${shares == 1 ? '' : 's'}',
       ?account,
     ].join('  •  ');
@@ -324,7 +333,7 @@ class _PaymentRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  plainAmount(e.amount, 'INR'),
+                  mask(plainAmount(e.amount, 'INR')),
                   style: AppTypography.bodyStrong.copyWith(
                     color: context.finance.income,
                     fontFeatures: const [FontFeature.tabularFigures()],

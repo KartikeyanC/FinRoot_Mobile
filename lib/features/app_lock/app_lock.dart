@@ -427,6 +427,10 @@ class AppLockController extends Notifier<AppLockState>
     return r;
   }
 
+  /// Asks the phone's own lock for proof of who is holding it, without
+  /// touching the app lock itself.
+  Future<UnlockResult> confirmWithDevice(String reason) => _deviceAuth(reason);
+
   Future<UnlockResult> _deviceAuth(String reason) async {
     _authenticating = true;
     try {

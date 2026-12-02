@@ -231,7 +231,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
                 ),
                 child: child,
               ),
-              child: _PinDots(
+              child: PinDots(
                 key: const ValueKey('app-lock-dots'),
                 length: s.pinLength,
                 filled: _entered.length,
@@ -256,7 +256,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
                     ),
             ),
             const SizedBox(height: AppSpacing.md),
-            _Keypad(
+            PinKeypad(
               enabled: !_busy && wait == null,
               onDigit: _press,
               onBackspace: _backspace,
@@ -366,8 +366,8 @@ class _SignOutPanel extends StatelessWidget {
   }
 }
 
-class _PinDots extends StatelessWidget {
-  const _PinDots({super.key, required this.length, required this.filled});
+class PinDots extends StatelessWidget {
+  const PinDots({super.key, required this.length, required this.filled});
   final int length;
   final int filled;
 
@@ -399,8 +399,9 @@ class _PinDots extends StatelessWidget {
   }
 }
 
-class _Keypad extends StatelessWidget {
-  const _Keypad({
+class PinKeypad extends StatelessWidget {
+  const PinKeypad({
+    super.key,
     required this.enabled,
     required this.onDigit,
     required this.onBackspace,

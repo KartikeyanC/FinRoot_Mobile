@@ -17,6 +17,7 @@ import 'package:finroot_mobile/features/investments/domain/investment.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
 import 'package:finroot_mobile/features/net_worth/application/net_worth_providers.dart';
 import 'package:finroot_mobile/features/privacy/income_privacy.dart';
+import 'package:finroot_mobile/features/privacy/investment_privacy.dart';
 import 'package:finroot_mobile/features/summary/application/summary_providers.dart';
 import 'package:finroot_mobile/features/summary/data/summary_gateway.dart';
 import 'package:finroot_mobile/features/summary/domain/workspace_summary.dart';
@@ -287,5 +288,18 @@ void main() {
       _in('freedom-number', 'ask the workspace owner or an admin'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('the eye on Investments hides every amount here', (
+    tester,
+  ) async {
+    await _open(tester, _host());
+    expect(find.textContaining(RegExp(r'₹\d'), findRichText: true), findsWidgets);
+    await ProviderScope.containerOf(tester.element(find.byType(FreedomScreen)))
+        .read(investmentPrivacyProvider.notifier)
+        .setAmountsHidden(true);
+    await tester.pumpAndSettle();
+    expect(find.textContaining(RegExp(r'₹\s?-?\d'), findRichText: true), findsNothing);
+    expect(find.textContaining('₹ ••••', findRichText: true), findsWidgets);
   });
 }

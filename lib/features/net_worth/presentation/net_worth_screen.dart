@@ -15,6 +15,8 @@ import '../../accounts/presentation/wealth_kit.dart';
 import '../../home/domain/home_charts.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
+import '../../privacy/income_privacy.dart' show kIncomeMask;
+import '../../privacy/investment_privacy.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/net_worth_editor_controller.dart';
 import '../application/net_worth_providers.dart';
@@ -105,19 +107,19 @@ class NetWorthScreen extends ConsumerWidget {
   }
 }
 
-class _HeadlineCard extends StatefulWidget {
+class _HeadlineCard extends ConsumerStatefulWidget {
   const _HeadlineCard({required this.totals, required this.history});
   final NetWorthTotals totals;
   final List<NetWorthPoint> history;
 
   @override
-  State<_HeadlineCard> createState() => _HeadlineCardState();
+  ConsumerState<_HeadlineCard> createState() => _HeadlineCardState();
 }
 
 /// The headline figure over capsule columns from the ₹0 line, one per month
 /// (design v2). While net worth is below zero they hang down, so you watch
 /// them shrink. The range row above picks how many months.
-class _HeadlineCardState extends State<_HeadlineCard> {
+class _HeadlineCardState extends ConsumerState<_HeadlineCard> {
   WorthRange _range = WorthRange.y1;
   int? _picked;
 
@@ -125,6 +127,9 @@ class _HeadlineCardState extends State<_HeadlineCard> {
   Widget build(BuildContext context) {
     final palette = context.palette;
     final finance = context.finance;
+    // The eye on Investments: any figure here less the accounts would give
+    // the investments away, so all of them hide.
+    final m = amountMask(ref, mask: kIncomeMask);
     final totals = widget.totals;
     final history = widget.history;
     final monthly = monthlyNetWorth([
@@ -154,7 +159,7 @@ class _HeadlineCardState extends State<_HeadlineCard> {
     if (points.length >= 2) {
       final delta = points.last.value - points.first.value;
       up = delta >= 0;
-      final amount = MoneyFormat.short(delta.abs());
+      final amount = m(MoneyFormat.short(delta.abs()));
       status = byMonth
           ? '${up ? '▲' : '▼'} $amount in ${_range.span}'
           : '${up ? '+' : '-'}$amount since '
@@ -182,7 +187,7 @@ class _HeadlineCardState extends State<_HeadlineCard> {
         ],
         MetricCard(
           eyebrow: 'Net worth',
-          figure: totals.netWorth.formatShort(),
+          figure: m(totals.netWorth.formatShort()),
           status: status ?? 'Assets minus liabilities',
           statusColor: status == null
               ? palette.muted
@@ -202,15 +207,15 @@ class _HeadlineCardState extends State<_HeadlineCard> {
                   zeroLine: true,
                   bubble: (i) {
                     final p = points[i];
-                    if (i == 0) return (MoneyFormat.money(p.value), p.label);
+                    if (i == 0) return (m(MoneyFormat.money(p.value)), p.label);
                     final ch = p.value - points[i - 1].value;
                     return (
-                      MoneyFormat.money(p.value),
-                      '${p.label} · ${ch >= 0 ? '▲' : '▼'} ${MoneyFormat.short(ch.abs())}',
+                      m(MoneyFormat.money(p.value)),
+                      '${p.label} · ${ch >= 0 ? '▲' : '▼'} ${m(MoneyFormat.short(ch.abs()))}',
                     );
                   },
                   semanticsLabel:
-                      'Net worth by ${byMonth ? 'month' : 'day'}: ${[for (final p in points) '${p.label} ${MoneyFormat.money(p.value)}'].join(', ')}',
+                      'Net worth by ${byMonth ? 'month' : 'day'}: ${[for (final p in points) '${p.label} ${m(MoneyFormat.money(p.value))}'].join(', ')}',
                   height: 188,
                   maxBarWidth: 20,
                   labelStep: points.length > 10
@@ -226,13 +231,13 @@ class _HeadlineCardState extends State<_HeadlineCard> {
                   'Assets',
                   totals.assets.amount.toDouble(),
                   palette.accent,
-                  amountLabel: totals.assets.formatShort(),
+                  amountLabel: m(totals.assets.formatShort()),
                 ),
                 BarSegment(
                   'Liabilities',
                   totals.liabilities.amount.toDouble(),
                   Tones.coral(context).fg,
-                  amountLabel: totals.liabilities.formatShort(),
+                  amountLabel: m(totals.liabilities.formatShort()),
                 ),
               ]),
             ],
@@ -256,7 +261,7 @@ IconData _iconForGroup(String group) => switch (group) {
   _ => Icons.category_outlined,
 };
 
-class _GroupSection extends StatelessWidget {
+class _GroupSection extends ConsumerWidget {
   const _GroupSection({
     required this.title,
     required this.entries,
@@ -270,7 +275,7 @@ class _GroupSection extends StatelessWidget {
   final bool canWrite;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (entries.isEmpty) return const SizedBox.shrink();
     final isAsset = entries.first.isAsset;
     return Column(
@@ -279,7 +284,7 @@ class _GroupSection extends StatelessWidget {
         SectionTitle(
           title,
           trailing: Text(
-            total.formatShort(),
+            amountMask(ref, mask: kIncomeMask)(total.formatShort()),
             style: AppTypography.bodyStrong.copyWith(
               color: isAsset ? context.palette.ink : context.finance.expense,
             ),
@@ -323,12 +328,19 @@ class _EntryRow extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: AmountText(
-                  entry.amount.amount.toDouble(),
-                  currency: entry.amount.currency,
-                  signed: false,
-                  color: entry.isAsset ? null : context.finance.expense,
-                ),
+                child: ref.watch(amountsHiddenProvider)
+                    ? Text(
+                        kIncomeMask,
+                        style: AppTypography.bodyStrong.copyWith(
+                          color: context.palette.ink,
+                        ),
+                      )
+                    : AmountText(
+                        entry.amount.amount.toDouble(),
+                        currency: entry.amount.currency,
+                        signed: false,
+                        color: entry.isAsset ? null : context.finance.expense,
+                      ),
               ),
               if (canWrite && source == null)
                 RowMenu(

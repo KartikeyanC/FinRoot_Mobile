@@ -92,6 +92,7 @@ class SupabaseInvestmentsGateway implements InvestmentsGateway {
       'asset': d.asset,
       'currency': d.currency,
       'goal': d.goal,
+      'broker': ?d.broker,
       'fields': {
         ...buildHoldingFields(
           base: d.baseFields,
@@ -124,6 +125,7 @@ class SupabaseInvestmentsGateway implements InvestmentsGateway {
         ? Map<String, dynamic>.from(r['derived'] as Map)
         : <String, dynamic>{},
     savedAt: DateTime.tryParse((r['saved_at'] as String?) ?? ''),
+    broker: r['broker'] as String?,
   );
 }
 

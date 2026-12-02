@@ -12,6 +12,7 @@ import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
 import '../../net_worth/application/net_worth_providers.dart';
 import '../../privacy/income_privacy.dart';
+import '../../privacy/investment_privacy.dart';
 import '../../summary/application/summary_providers.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/freedom_providers.dart';
@@ -49,7 +50,7 @@ class FreedomScreen extends ConsumerWidget {
         onRefresh: () async {
           ref
             ..invalidate(workspaceSummaryProvider)
-            ..invalidate(investmentsProvider)
+            ..invalidate(allInvestmentsProvider)
             ..invalidate(debtsProvider)
             ..invalidate(netWorthEntriesProvider)
             ..invalidate(incomeStreamsProvider)
@@ -75,6 +76,9 @@ class _Body extends ConsumerWidget {
     final x = v.figures;
     final plan = v.plan;
     final masked = ref.watch(incomePrivacyProvider).masked;
+    // The eye on Investments hides every amount here too.
+    final m = amountMask(ref, mask: kIncomeMask);
+    String money(double v) => m(MoneyFormat.compact(v));
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? false;
     final muted = AppTypography.body.copyWith(color: palette.muted);
     void edit() => openFreedomPlanSheet(
@@ -111,7 +115,7 @@ class _Body extends ConsumerWidget {
           key: const Key('freedom-number'),
           eyebrow: 'Your freedom number',
           figure: x.known
-              ? MoneyFormat.compact(x.target)
+              ? money(x.target)
               : MoneyFormat.blank,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,20 +136,20 @@ class _Body extends ConsumerWidget {
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       '${formatShare(x.progress)} there, with '
-                      '${MoneyFormat.compact(x.counted)}',
+                      '${money(x.counted)}',
                       style: AppTypography.bodyStrong.copyWith(
                         color: palette.ink,
                       ),
                     ),
                     Text(
                       x.gap > 0
-                          ? '${MoneyFormat.compact(x.gap)} to go'
+                          ? '${money(x.gap)} to go'
                           : 'You have reached it',
                       style: muted,
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Text(
-                      '${MoneyFormat.compact(x.monthly)} a month × 12 × '
+                      '${money(x.monthly)} a month × 12 × '
                       '${whole(plan.multiple)} years. '
                       '${x.source == SpendSource.typed ? 'The monthly figure is the one in your plan.' : 'The monthly figure is the average of your last '
                                 '${v.average.months} full '
@@ -167,7 +171,7 @@ class _Body extends ConsumerWidget {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Your loans have EMIs of '
-                        '${MoneyFormat.compact(v.monthlyEmis)} a month. Marking '
+                        '${money(v.monthlyEmis)} a month. Marking '
                         'an EMI paid doesn’t add an expense, so if you don’t '
                         'log them as expenses too, type a monthly figure that '
                         'includes them.',
@@ -211,9 +215,9 @@ class _Body extends ConsumerWidget {
             if (masked)
               'Income is hidden. Tap the eye at the top to see this.'
             else if (v.passive > 0)
-              '${MoneyFormat.compact(v.passive)} a month from rent, interest '
+              '${money(v.passive)} a month from rent, interest '
                   'and other passive streams'
-                  '${x.known ? ', against ${MoneyFormat.compact(x.monthly)} of spending.' : '.'}'
+                  '${x.known ? ', against ${money(x.monthly)} of spending.' : '.'}'
             else
               'No passive income yet. Add rent, interest or dividends as a '
                   'passive stream in Income.',
@@ -228,13 +232,13 @@ class _Body extends ConsumerWidget {
               : formatMonths(x.emergencyMonths!),
           share: x.known ? x.safe / x.emergencyTarget : null,
           lines: [
-            '${MoneyFormat.compact(x.safe)} in accounts and deposits.',
+            '${money(x.safe)} in accounts and deposits.',
             if (x.known)
               x.emergencyGap > 0
-                  ? '${MoneyFormat.compact(x.emergencyGap)} short of your '
+                  ? '${money(x.emergencyGap)} short of your '
                         '$months-month target.'
                   : 'Your $months-month target of '
-                        '${MoneyFormat.compact(x.emergencyTarget)} is covered.',
+                        '${money(x.emergencyTarget)} is covered.',
           ],
         ),
         const SizedBox(height: AppSpacing.md),
@@ -246,7 +250,7 @@ class _Body extends ConsumerWidget {
               : formatMonths(x.runwayMonths!),
           share: null,
           lines: [
-            'How long ${MoneyFormat.compact(x.usable)} would last: accounts, '
+            'How long ${money(x.usable)} would last: accounts, '
                 'deposits and investments you could sell, at today’s value.',
             'Provident fund and property are left out.',
           ],
@@ -260,18 +264,18 @@ class _Body extends ConsumerWidget {
                   k == MoneyKind.property && !plan.countProperty
                       ? '${k.label} (not counted)'
                       : k.label,
-                  MoneyFormat.compact(v.assets[k] ?? 0),
+                  money(v.assets[k] ?? 0),
                   faded: k == MoneyKind.property && !plan.countProperty,
                 ),
               _CountRow(
                 'Less what you owe',
-                MoneyFormat.compact(-x.loansCounted),
+                money(-x.loansCounted),
                 note: !plan.countProperty && v.loans.home > 0
-                    ? 'Home loans of ${MoneyFormat.compact(v.loans.home)} are '
+                    ? 'Home loans of ${money(v.loans.home)} are '
                           'left out, like the home.'
                     : null,
               ),
-              _CountRow('Counted', MoneyFormat.compact(x.counted), bold: true),
+              _CountRow('Counted', money(x.counted), bold: true),
             ],
           ),
         ),

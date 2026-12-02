@@ -3,6 +3,8 @@ import 'package:uuid/uuid.dart';
 
 import '../../../core/logging/app_logger.dart';
 import '../../../core/providers/providers.dart';
+import '../../investments/application/investments_providers.dart'
+    show hiddenSymbolsProvider;
 import '../../investments/data/live_price_gateway.dart';
 import '../../investments/domain/live_price.dart';
 import '../../notifications/data/notification_service.dart';
@@ -19,6 +21,23 @@ final priceAlertsProvider = FutureProvider<List<PriceAlert>>((ref) async {
   if (tenantId == null) return const [];
   return ref.watch(priceAlertsGatewayProvider).load(tenantId);
 }, name: 'priceAlerts');
+
+/// The alerts to show: without those on a stock that only a locked private
+/// account holds. Checks and saves still use the full list.
+final visiblePriceAlertsProvider = Provider<AsyncValue<List<PriceAlert>>>((
+  ref,
+) {
+  final alerts = ref.watch(priceAlertsProvider);
+  final hidden = ref.watch(hiddenSymbolsProvider);
+  return alerts.whenData(
+    (list) => hidden == null
+        ? const []
+        : [
+            for (final a in list)
+              if (!hidden.contains(a.symbol)) a,
+          ],
+  );
+}, name: 'visiblePriceAlerts');
 
 /// Live prices for the alerts still watching, keyed `yahoo:SYMBOL`.
 final alertPricesProvider = FutureProvider<Map<String, double>>((ref) async {
