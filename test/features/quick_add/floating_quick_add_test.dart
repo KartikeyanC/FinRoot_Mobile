@@ -1,6 +1,8 @@
 import 'package:finroot_mobile/core/error/failure.dart';
 import 'package:finroot_mobile/core/money/money.dart';
 import 'package:finroot_mobile/design/design.dart';
+import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
+import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
@@ -13,7 +15,14 @@ import 'package:flutter_test/flutter_test.dart';
 class _FakeQuickAdd extends QuickAddController {
   _FakeQuickAdd(super.ref, {this.fail});
   final Failure? fail;
-  final calls = <({QuickAddKind kind, Money amount, String? category, String? note})>[];
+  final calls = <({
+    QuickAddKind kind,
+    Money amount,
+    String? category,
+    String? note,
+    String? paymentMode,
+    String? accountId,
+  })>[];
 
   @override
   Future<String> submit({
@@ -29,7 +38,14 @@ class _FakeQuickAdd extends QuickAddController {
     String? editingId,
   }) async {
     if (fail != null) throw fail!;
-    calls.add((kind: kind, amount: amount, category: category, note: note));
+    calls.add((
+      kind: kind,
+      amount: amount,
+      category: category,
+      note: note,
+      paymentMode: paymentMode,
+      accountId: accountId,
+    ));
     return 'txn-1';
   }
 }
@@ -67,10 +83,16 @@ class _FakeSubs extends CustomSubcategories {
   }
 }
 
+const _banks = [
+  AccountEntity(id: 'iob', name: 'IOB', type: 'bank'),
+  AccountEntity(id: 'sbi', name: 'SBI', type: 'bank'),
+];
+
 Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
   WidgetTester tester, {
   Failure? fail,
   List<String> custom = const [],
+  List<AccountEntity> accounts = _banks,
 }) async {
   late _FakeQuickAdd fake;
   final closed = <int>[];
@@ -85,6 +107,7 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
         quickAddControllerProvider.overrideWith((ref) => fake = _FakeQuickAdd(ref, fail: fail)),
         customExpenseCategoriesProvider.overrideWith(() => _FakeCustom(custom)),
         customSubcategoriesProvider.overrideWith(_FakeSubs.new),
+        workspaceAccountsProvider.overrideWithValue(AsyncData(accounts)),
         quickLogAfterSaveProvider.overrideWithValue(() async => events.add('pushed')),
       ],
       child: MaterialApp(
@@ -116,12 +139,31 @@ Future<void> _showChip(WidgetTester tester, Finder chip) async {
   await tester.scrollUntilVisible(
     chip,
     120,
-    scrollable: find.byWidgetPredicate(
-      (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+    scrollable: find.descendant(
+      of: find.byKey(const Key('quick-log-subs')),
+      matching: find.byType(Scrollable),
     ),
   );
   await tester.pumpAndSettle();
 }
+
+/// Swipes the row [finder] sits in until it is on screen, then taps it.
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pump();
+}
+
+Finder _account(String name) => find.descendant(
+  of: find.byKey(const Key('quick-log-accounts')),
+  matching: find.text(name),
+);
+
+Finder _way(String label) => find.descendant(
+  of: find.byKey(const Key('quick-log-paid-from')),
+  matching: find.text(label),
+);
 
 void main() {
   test('amounts are checked before anything is saved', () {
@@ -170,8 +212,7 @@ void main() {
     await _type(tester, '249.50');
     expect(find.text('₹ 249.50'), findsOneWidget);
 
-    await tester.tap(find.text('Bills'));
-    await tester.pump();
+    await _tap(tester, find.text('Bills'));
     await tester.tap(find.byKey(const Key('quick-log-save')));
     await tester.pump();
 
@@ -185,8 +226,7 @@ void main() {
   testWidgets('Grocery saves under Food & Dining with a note', (tester) async {
     final h = await _pump(tester);
     await _type(tester, '600');
-    await tester.tap(find.text('Grocery'));
-    await tester.pump();
+    await _tap(tester, find.text('Grocery'));
     await tester.tap(find.byKey(const Key('quick-log-save')));
     await tester.pump();
     expect(h.quickAdd.calls.single.category, 'Food & Dining');
@@ -197,8 +237,7 @@ void main() {
     final h = await _pump(tester);
     expect(find.text('Subcategory · optional'), findsNothing, reason: 'nothing until a pill is picked');
     await _type(tester, '600');
-    await tester.tap(find.text('Grocery'));
-    await tester.pump();
+    await _tap(tester, find.text('Grocery'));
     await _showChip(tester, find.text('Snacks'));
     await tester.tap(find.text('Snacks'));
     await tester.pump();
@@ -211,8 +250,7 @@ void main() {
   testWidgets('the summary says where the save will go before Save is tapped', (tester) async {
     await _pump(tester);
     expect(find.text('No category · saves as Other'), findsOneWidget);
-    await tester.tap(find.text('Grocery'));
-    await tester.pump();
+    await _tap(tester, find.text('Grocery'));
     await _showChip(tester, find.text('Snacks'));
     await tester.tap(find.text('Snacks'));
     await tester.pump();
@@ -223,8 +261,7 @@ void main() {
 
   testWidgets('New under a category adds a subcategory and picks it', (tester) async {
     final h = await _pump(tester);
-    await tester.tap(find.text('Food'));
-    await tester.pump();
+    await _tap(tester, find.text('Food'));
     await _showChip(tester, find.widgetWithText(ActionChip, 'New'));
     await tester.tap(find.widgetWithText(ActionChip, 'New'));
     await tester.pumpAndSettle();
@@ -268,8 +305,7 @@ void main() {
   testWidgets('a workspace category saves under its own name', (tester) async {
     final h = await _pump(tester, custom: ['Petrol']);
     await _type(tester, '500');
-    await tester.tap(find.text('Petrol'));
-    await tester.pump();
+    await _tap(tester, find.text('Petrol'));
     await tester.tap(find.byKey(const Key('quick-log-save')));
     await tester.pump();
     expect(h.quickAdd.calls.single.category, 'Petrol');
@@ -278,7 +314,7 @@ void main() {
 
   testWidgets('Add category names one, picks it and saves with it', (tester) async {
     final h = await _pump(tester);
-    await tester.tap(find.text('New'));
+    await _tap(tester, find.text('New'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Shopping');
     await tester.tap(find.widgetWithText(FilledButton, 'Add'));
@@ -294,6 +330,117 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-log-save')));
     await tester.pump();
     expect(h.quickAdd.calls.single.category, 'Pets');
+  });
+
+  testWidgets('the categories are one row that swipes sideways', (tester) async {
+    await _pump(tester, custom: ['Petrol', 'Pets']);
+    final row = find.byKey(const Key('quick-log-categories'));
+    expect(tester.widget<SingleChildScrollView>(row).scrollDirection, Axis.horizontal);
+    final y = tester.getCenter(find.text('Food')).dy;
+    for (final label in ['Travel', 'Bills', 'Petrol', 'Pets']) {
+      expect(tester.getCenter(find.text(label)).dy, closeTo(y, 2), reason: '$label shares the row');
+    }
+    final before = tester.getCenter(find.text('Food')).dx;
+    await tester.drag(row, const Offset(-200, 0));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(find.text('Food')).dx, lessThan(before - 100));
+  });
+
+  testWidgets('the account picked is said, and saved with the expense', (tester) async {
+    final h = await _pump(tester);
+    expect(find.text('No account chosen'), findsOneWidget);
+    expect(find.byKey(const Key('quick-log-accounts')), findsNothing);
+
+    await _tap(tester, _way('Bank'));
+    expect(_account('IOB'), findsOneWidget);
+    await _tap(tester, _account('SBI'));
+    expect(find.text('From SBI'), findsOneWidget);
+
+    await _type(tester, '60');
+    await tester.tap(find.byKey(const Key('quick-log-save')));
+    await tester.pump();
+    expect(h.quickAdd.calls.single.accountId, 'sbi');
+    expect(h.quickAdd.calls.single.paymentMode, isNull);
+  });
+
+  testWidgets('a debit card draws on the bank account, saved as Card', (tester) async {
+    final h = await _pump(tester);
+    await _tap(tester, _way('Bank'));
+    await _tap(tester, _account('IOB'));
+    await _tap(tester, _way('Debit'));
+    expect(find.text('From IOB · Debit card'), findsOneWidget, reason: 'the account stays picked');
+    await _type(tester, '95');
+    await tester.tap(find.byKey(const Key('quick-log-save')));
+    await tester.pump();
+    expect(h.quickAdd.calls.single.accountId, 'iob');
+    expect(h.quickAdd.calls.single.paymentMode, 'Card');
+  });
+
+  testWidgets('an only wallet picks itself, and drops when the way changes', (tester) async {
+    await _pump(
+      tester,
+      accounts: [
+        ..._banks,
+        const AccountEntity(id: 'paytm', name: 'Paytm', type: 'wallet'),
+      ],
+    );
+    await _tap(tester, _way('Wallet'));
+    expect(find.text('From Paytm'), findsOneWidget);
+    await _tap(tester, _way('Bank'));
+    expect(find.text('No account chosen'), findsOneWidget, reason: 'Paytm is not a bank account');
+  });
+
+  testWidgets('all five ways of paying are on screen at once', (tester) async {
+    await _pump(tester);
+    for (final label in ['Bank', 'Debit', 'Credit', 'Wallet', 'Cash']) {
+      expect(_way(label).hitTestable(), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('with everything picked, Save still shows on a 360×804 phone', (tester) async {
+    await _pump(tester);
+    tester.view.physicalSize = const Size(360, 804);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 36, bottom: 16);
+    await tester.pumpAndSettle();
+    await _tap(tester, find.text('Food'));
+    await _tap(tester, _way('Debit'));
+    await _tap(tester, _account('SBI'));
+    await tester.pumpAndSettle();
+    final card = tester.state<ScrollableState>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('quick-log-save')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(card.position.maxScrollExtent, 0, reason: 'nothing is below the fold');
+  });
+
+  testWidgets('cash works with no cash account, and says so', (tester) async {
+    final h = await _pump(tester);
+    await _tap(tester, _way('Cash'));
+    expect(find.text('No cash account yet. Saves as paid by cash.'), findsOneWidget);
+    expect(find.text('Cash · no account'), findsOneWidget);
+    await _type(tester, '20');
+    await tester.tap(find.byKey(const Key('quick-log-save')));
+    await tester.pump();
+    expect(h.quickAdd.calls.single.paymentMode, 'Cash');
+    expect(h.quickAdd.calls.single.accountId, isNull);
+  });
+
+  testWidgets('tapping the picked way again clears it and its account', (tester) async {
+    final h = await _pump(tester);
+    await _tap(tester, _way('Bank'));
+    await _tap(tester, _account('IOB'));
+    await _tap(tester, _way('Bank'));
+    expect(find.text('No account chosen'), findsOneWidget);
+    await _type(tester, '20');
+    await tester.tap(find.byKey(const Key('quick-log-save')));
+    await tester.pump();
+    expect(h.quickAdd.calls.single.accountId, isNull);
+    expect(h.quickAdd.calls.single.paymentMode, isNull);
   });
 
   testWidgets('long-press backspace clears the amount', (tester) async {

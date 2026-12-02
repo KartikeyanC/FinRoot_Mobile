@@ -7,6 +7,8 @@ import '../../../core/money/money.dart';
 import '../../../data/local/database_providers.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
+import '../../accounts/application/accounts_providers.dart';
+import '../../accounts/domain/account.dart';
 import '../../sync/application/background_sync.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../transactions/presentation/widgets/category_style.dart';
@@ -14,6 +16,7 @@ import '../application/quick_add_controller.dart';
 import '../data/custom_categories.dart';
 import '../data/custom_subcategories.dart';
 import '../domain/expense_subcategories.dart';
+import '../domain/paid_from.dart';
 import '../domain/quick_add_draft.dart';
 
 /// Route of the floating Quick Add. Opened only by Android's
@@ -109,9 +112,11 @@ String pressKey(String amount, String key) {
 /// The amount as the big preview shows it: "₹ 0.00" until something is typed.
 String amountPreview(String amount) => amount.isEmpty ? '₹ 0.00' : '₹ $amount';
 
-/// A compact card over a dimmed background: a large amount preview, six
-/// category pills, its own numpad (so Android's full keyboard never opens)
-/// and one Save. Saves through the normal Quick Add path — an offline-first
+/// A compact card over a dimmed background. Top to bottom: a sideways row of
+/// categories, the picked one's subcategories, how it was paid and from which
+/// account, then a large amount preview over its own numpad (so Android's full
+/// keyboard never opens) and one Save. Account names only, never balances:
+/// this window opens without the app lock (`isQuickAddEngineProvider`). Saves through the normal Quick Add path — an offline-first
 /// local write that syncs in the background — then closes the window at
 /// once, returning the person to the app they paid in.
 class FloatingQuickAddScreen extends ConsumerStatefulWidget {
@@ -133,8 +138,18 @@ class _FloatingQuickAddScreenState
   String? _custom;
   // Optional subcategory under the picked category; saved as `Sub · note`.
   String? _sub;
+  // Optional: how it was paid, and the account the money left.
+  PaidFrom? _paidFrom;
+  String? _accountId;
   String? _error;
   bool _saving = false;
+  final _categoryScroll = ScrollController();
+
+  @override
+  void dispose() {
+    _categoryScroll.dispose();
+    super.dispose();
+  }
 
   void _close() => (widget.close ?? SystemNavigator.pop)();
 
@@ -170,6 +185,8 @@ class _FloatingQuickAddScreenState
             occurredAt: DateTime.now(),
             category: _custom ?? _category?.category ?? uncategorised,
             note: note.isEmpty ? null : note,
+            paymentMode: _paidFrom?.paymentMode,
+            accountId: _accountId,
           );
       // The write is local, so this returns at once; the window hides, then
       // closes once the entry has been pushed.
@@ -195,6 +212,15 @@ class _FloatingQuickAddScreenState
         _category = null;
         _sub = null;
       });
+      // The new tile joins the far end of the row; bring it into view.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_categoryScroll.hasClients) return;
+        _categoryScroll.animateTo(
+          _categoryScroll.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOut,
+        );
+      });
     }
   }
 
@@ -219,6 +245,23 @@ class _FloatingQuickAddScreenState
     _sub = null;
   });
 
+  /// Tapping the picked way again un-picks it, and its account with it. An
+  /// account that also fits the new way stays picked (a bank account, then its
+  /// debit card), and an only choice picks itself.
+  void _pickPaidFrom(PaidFrom how, List<AccountEntity> accounts) =>
+      setState(() {
+        if (how == _paidFrom) {
+          _paidFrom = null;
+          _accountId = null;
+          return;
+        }
+        final fits = how.accountsIn(accounts);
+        _paidFrom = how;
+        if (!fits.any((a) => a.id == _accountId)) {
+          _accountId = fits.length == 1 ? fits.single.id : null;
+        }
+      });
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -237,6 +280,11 @@ class _FloatingQuickAddScreenState
           );
     final customs =
         ref.watch(customExpenseCategoriesProvider).value ?? const <String>[];
+    final accounts =
+        ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[];
+    final how = _paidFrom;
+    final payable = how?.accountsIn(accounts) ?? const <AccountEntity>[];
+    final account = payable.where((a) => a.id == _accountId).firstOrNull;
 
     // What the save will file under, said before the tap rather than after:
     // "no pick" used to save as Other without a word.
@@ -273,13 +321,15 @@ class _FloatingQuickAddScreenState
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.xl,
+                        AppSpacing.md,
                         AppSpacing.lg,
                         AppSpacing.lg,
-                        AppSpacing.xl,
                       ),
                       // Every block shares the card's one left edge; nothing is
                       // centred except the amount, so rows of different length
-                      // no longer zig-zag.
+                      // no longer zig-zag. Spacing is tight on purpose: with a
+                      // category and an account picked, Save must still show on
+                      // a 360×800 phone without scrolling.
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -306,9 +356,8 @@ class _FloatingQuickAddScreenState
                           ),
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          const _SectionLabel('Category'),
-                          const SizedBox(height: AppSpacing.sm),
-                          _CategoryGrid(
+                          _CategoryRow(
+                            controller: _categoryScroll,
                             children: [
                               for (final c in quickCategories)
                                 _CategoryTile(
@@ -343,92 +392,93 @@ class _FloatingQuickAddScreenState
                             ],
                           ),
                           if (group != null) ...[
-                            const SizedBox(height: AppSpacing.lg),
+                            const SizedBox(height: AppSpacing.md),
                             const _SectionLabel('Subcategory · optional'),
-                            const SizedBox(height: AppSpacing.sm),
-                            // One left-aligned row that scrolls and fades at the
-                            // right edge (as FilterPills does), so the last chip
-                            // reads as "there is more" rather than cut off, and
-                            // the row never pushes Save off a small screen.
-                            SizedBox(
-                              height: MediaQuery.textScalerOf(context)
-                                  .scale(40)
-                                  .clamp(40, 56),
-                              child: ShaderMask(
-                                blendMode: BlendMode.dstIn,
-                                shaderCallback: (r) => const LinearGradient(
-                                  colors: [
-                                    Colors.black,
-                                    Colors.black,
-                                    Colors.transparent,
-                                  ],
-                                  stops: [0, 0.88, 1],
-                                ).createShader(r),
-                                child: ListView(
-                                scrollDirection: Axis.horizontal,
-                                padding: const EdgeInsets.only(
-                                  right: AppSpacing.xxl,
-                                ),
-                                children: [
-                                  for (final sub in subs)
-                                    Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: AppSpacing.xs,
-                                      ),
-                                      child: ChoiceChip(
-                                        label: Text(sub),
-                                        selected: sub == _sub,
-                                        showCheckmark: false,
-                                        selectedColor: palette.tint,
-                                        backgroundColor: palette.card,
-                                        side: BorderSide(
-                                          color: sub == _sub
-                                              ? palette.accent
-                                              : palette.line,
-                                        ),
-                                        labelStyle: AppTypography.label
-                                            .copyWith(
-                                              fontSize: 13,
-                                              color: sub == _sub
-                                                  ? palette.accentText
-                                                  : palette.ink,
-                                            ),
-                                        onSelected: (on) => setState(
-                                          () => _sub = on ? sub : null,
-                                        ),
-                                      ),
-                                    ),
-                                  ActionChip(
-                                    avatar: Icon(
-                                      Icons.add_rounded,
-                                      size: 18,
-                                      color: palette.accentText,
-                                    ),
-                                    label: const Text('New'),
-                                    labelStyle: AppTypography.label.copyWith(
-                                      fontSize: 13,
-                                      color: palette.accentText,
-                                    ),
-                                    backgroundColor: palette.card,
-                                    side: BorderSide(color: palette.line),
-                                    tooltip:
-                                        'Add a subcategory to $pickedLabel',
-                                    onPressed: _saving
-                                        ? null
-                                        : () => _addSub(group),
+                            const SizedBox(height: AppSpacing.xs),
+                            _ChipRow(
+                              key: const Key('quick-log-subs'),
+                              children: [
+                                for (final sub in subs)
+                                  _PickChip(
+                                    label: sub,
+                                    selected: sub == _sub,
+                                    onSelected: (on) =>
+                                        setState(() => _sub = on ? sub : null),
                                   ),
-                                ],
-                              ),
-                              ),
+                                ActionChip(
+                                  avatar: Icon(
+                                    Icons.add_rounded,
+                                    size: 18,
+                                    color: palette.accentText,
+                                  ),
+                                  label: const Text('New'),
+                                  labelStyle: AppTypography.label.copyWith(
+                                    fontSize: 13,
+                                    color: palette.accentText,
+                                  ),
+                                  backgroundColor: palette.card,
+                                  side: BorderSide(color: palette.line),
+                                  tooltip: 'Add a subcategory to $pickedLabel',
+                                  onPressed: _saving
+                                      ? null
+                                      : () => _addSub(group),
+                                ),
+                              ],
                             ),
                           ],
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.md),
+                          const _SectionLabel('Paid from · optional'),
+                          const SizedBox(height: AppSpacing.xs),
+                          Row(
+                            key: const Key('quick-log-paid-from'),
+                            spacing: AppSpacing.xs,
+                            children: [
+                              for (final way in PaidFrom.values)
+                                Expanded(
+                                  child: _PaidFromButton(
+                                    way: way,
+                                    selected: way == how,
+                                    onTap: () => _pickPaidFrom(way, accounts),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          if (how != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            if (payable.isEmpty)
+                              Text(
+                                how == PaidFrom.bank
+                                    ? 'No bank account yet. Add one in the '
+                                          'app, under Accounts.'
+                                    : 'No ${how.label.toLowerCase()} account '
+                                          'yet. Saves as paid by '
+                                          '${how.paymentMode!.toLowerCase()}.',
+                                style: AppTypography.label.copyWith(
+                                  color: palette.muted,
+                                ),
+                              )
+                            else
+                              _ChipRow(
+                                key: const Key('quick-log-accounts'),
+                                children: [
+                                  for (final a in payable)
+                                    _PickChip(
+                                      label: a.name,
+                                      selected: a.id == _accountId,
+                                      onSelected: (on) => setState(
+                                        () => _accountId = on ? a.id : null,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                          ],
+                          const SizedBox(height: AppSpacing.md),
                           // The amount sits on top of the keys that type it, so eye
                           // and thumb work in one place at the bottom of the card.
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.lg,
-                              vertical: AppSpacing.md,
+                              vertical: AppSpacing.sm,
                             ),
                             decoration: BoxDecoration(
                               color: palette.subtle,
@@ -454,7 +504,6 @@ class _FloatingQuickAddScreenState
                                     ),
                                   ),
                                 ),
-                                const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   summary,
                                   key: const Key('quick-log-summary'),
@@ -463,6 +512,18 @@ class _FloatingQuickAddScreenState
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTypography.label.copyWith(
                                     color: pickedLabel == null
+                                        ? palette.muted
+                                        : palette.accentText,
+                                  ),
+                                ),
+                                Text(
+                                  paidFromSummary(how, account),
+                                  key: const Key('quick-log-account-summary'),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTypography.label.copyWith(
+                                    color: account == null
                                         ? palette.muted
                                         : palette.accentText,
                                   ),
@@ -485,7 +546,7 @@ class _FloatingQuickAddScreenState
                             onKey: _press,
                             onClear: () => setState(() => _amount = ''),
                           ),
-                          const SizedBox(height: AppSpacing.lg),
+                          const SizedBox(height: AppSpacing.md),
                           // The theme paints FilledButton as the gradient pill.
                           FilledButton(
                             key: const Key('quick-log-save'),
@@ -557,15 +618,183 @@ class _SectionLabel extends StatelessWidget {
   }
 }
 
-/// Four equal columns: every tile is the same size and starts on the same
-/// edge, however long its name. More than three rows scroll inside the grid
-/// so a workspace with many categories cannot push the keypad off screen.
-class _CategoryGrid extends StatelessWidget {
-  const _CategoryGrid({required this.children});
+IconData _paidFromIcon(PaidFrom how) => switch (how) {
+  PaidFrom.bank => Icons.account_balance_outlined,
+  PaidFrom.debit || PaidFrom.credit => Icons.credit_card_outlined,
+  PaidFrom.wallet => Icons.account_balance_wallet_outlined,
+  PaidFrom.cash => Icons.payments_outlined,
+};
+
+/// One way of paying: icon over a short name. Five share the card's width, so
+/// Cash is never hidden off the end of a row.
+class _PaidFromButton extends StatelessWidget {
+  const _PaidFromButton({
+    required this.way,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final PaidFrom way;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final ink = selected ? palette.accentText : palette.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Paid from ${way.label}',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? palette.tint : palette.subtle,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadius.tile,
+          side: BorderSide(
+            color: selected ? palette.accent : Colors.transparent,
+            width: 2,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: AppSpacing.minTouchTarget,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xs,
+                vertical: AppSpacing.xs,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(_paidFromIcon(way), size: 18, color: ink),
+                  const SizedBox(height: AppSpacing.xxs),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      way.short,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fades a sideways row out at its right edge (as FilterPills does) while there
+/// is more to swipe to. At the end nothing fades, so the last item, perhaps the
+/// picked one, is never dimmed.
+class _FadeRight extends StatefulWidget {
+  const _FadeRight({required this.child});
+  final Widget child;
+
+  @override
+  State<_FadeRight> createState() => _FadeRightState();
+}
+
+class _FadeRightState extends State<_FadeRight> {
+  bool _more = false;
+
+  bool _update(ScrollMetrics metrics) {
+    final more = metrics.extentAfter > 1;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (n) => _update(n.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (n) => _update(n.metrics),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => LinearGradient(
+              colors: [
+                Colors.black,
+                Colors.black,
+                _more ? Colors.transparent : Colors.black,
+              ],
+              stops: const [0, 0.88, 1],
+            ).createShader(r),
+            child: widget.child,
+          ),
+        ),
+      );
+}
+
+/// One left-aligned line of chips that scrolls sideways, so a long list never
+/// pushes Save off a small screen.
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.children, super.key});
   final List<Widget> children;
 
-  static const _columns = 4;
-  static const _maxRows = 3;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: MediaQuery.textScalerOf(context).scale(40).clamp(40, 56),
+    child: _FadeRight(
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: children.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.xs),
+        itemBuilder: (_, i) => children[i],
+      ),
+    ),
+  );
+}
+
+/// One choice in a [_ChipRow]: the accent tint and outline when picked.
+class _PickChip extends StatelessWidget {
+  const _PickChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final ink = selected ? palette.accentText : palette.ink;
+    return ChoiceChip(
+      label: Text(label),
+      selected: selected,
+      showCheckmark: false,
+      selectedColor: palette.tint,
+      backgroundColor: palette.card,
+      side: BorderSide(color: selected ? palette.accent : palette.line),
+      labelStyle: AppTypography.label.copyWith(fontSize: 13, color: ink),
+      onSelected: onSelected,
+    );
+  }
+}
+
+/// The categories in one row that swipes sideways. Three and a half tiles show
+/// at once, so the cut one says there are more.
+class _CategoryRow extends StatelessWidget {
+  const _CategoryRow({required this.controller, required this.children});
+  final ScrollController controller;
+  final List<Widget> children;
+
+  static const _visible = 3.5;
 
   @override
   Widget build(BuildContext context) {
@@ -575,19 +804,29 @@ class _CategoryGrid extends StatelessWidget {
         _CategoryTile.iconSize +
         AppSpacing.xs +
         MediaQuery.textScalerOf(context).scale(16);
-    final rows = (children.length / _columns).ceil().clamp(1, _maxRows);
-    return SizedBox(
-      height: rows * tileHeight + (rows - 1) * AppSpacing.sm,
-      child: GridView(
-        padding: EdgeInsets.zero,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: _columns,
-          mainAxisSpacing: AppSpacing.sm,
-          crossAxisSpacing: AppSpacing.sm,
-          mainAxisExtent: tileHeight,
-        ),
-        children: children,
-      ),
+    return LayoutBuilder(
+      builder: (context, box) {
+        final tileWidth = (box.maxWidth - AppSpacing.sm * 3) / _visible;
+        return Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: 'Category',
+          child: _FadeRight(
+            child: SingleChildScrollView(
+              key: const Key('quick-log-categories'),
+              controller: controller,
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                spacing: AppSpacing.sm,
+                children: [
+                  for (final tile in children)
+                    SizedBox(width: tileWidth, height: tileHeight, child: tile),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -708,41 +947,42 @@ class _Numpad extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.palette;
     return Column(
+      spacing: AppSpacing.sm,
       children: [
         for (final row in _rows)
           Row(
+            spacing: AppSpacing.sm,
             children: [
               for (final key in row)
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xs),
-                    child: TextButton(
-                      onPressed: () => onKey(key),
-                      onLongPress: key == backspaceKey ? onClear : null,
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        backgroundColor: palette.subtle,
-                        foregroundColor: palette.ink,
-                        shape: const StadiumBorder(),
+                  child: TextButton(
+                    onPressed: () => onKey(key),
+                    onLongPress: key == backspaceKey ? onClear : null,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size.fromHeight(
+                        AppSpacing.minTouchTarget,
                       ),
-                      child: key == backspaceKey
-                          ? Icon(
-                              Icons.backspace_rounded,
-                              size: 22,
-                              color: palette.muted,
-                              semanticLabel: 'Delete',
-                            )
-                          : Text(
-                              key,
-                              style: AppTypography.title.copyWith(
-                                color: palette.ink,
-                                fontWeight: FontWeight.w600,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
+                      backgroundColor: palette.subtle,
+                      foregroundColor: palette.ink,
+                      shape: const StadiumBorder(),
                     ),
+                    child: key == backspaceKey
+                        ? Icon(
+                            Icons.backspace_rounded,
+                            size: 22,
+                            color: palette.muted,
+                            semanticLabel: 'Delete',
+                          )
+                        : Text(
+                            key,
+                            style: AppTypography.title.copyWith(
+                              color: palette.ink,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
                   ),
                 ),
             ],
