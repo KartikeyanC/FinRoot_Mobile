@@ -62,7 +62,8 @@ Map<String, String> withCategoryBucket(
 
 /// Buckets no expense category feeds by default — money set aside, not spent.
 /// Derived spend for them is legitimately zero and the UI should say so. Once
-/// the workspace moves a category into one, it is spent from like the rest.
+/// the workspace moves a category or a subcategory into one, it is spent from
+/// like the rest.
 const List<String> kNonExpenseBuckets = [
   'Financial Freedom',
   'Long-Term Savings',
@@ -73,7 +74,11 @@ const List<String> kNonExpenseBuckets = [
 bool isNonExpenseBucket(
   String bucket, [
   Map<String, String> choices = const {},
-]) => kNonExpenseBuckets.contains(bucket) && !choices.containsValue(bucket);
+  Map<String, Map<String, String>> subChoices = const {},
+]) =>
+    kNonExpenseBuckets.contains(bucket) &&
+    !choices.containsValue(bucket) &&
+    !subChoices.values.any((subs) => subs.containsValue(bucket));
 
 /// Which jar an expense category belongs to: the workspace's own choice, then
 /// the default. Unknown / null / empty → `Needs`.

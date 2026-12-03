@@ -4,7 +4,9 @@ import 'package:finroot_mobile/data/local/kv_cache_store.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/budget/application/budget_providers.dart';
 import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
+import 'package:finroot_mobile/features/budget/data/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_buckets.dart';
+import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/categories/application/category_editor.dart';
 import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/categories/domain/category_lists.dart';
@@ -103,6 +105,17 @@ class _Buckets implements CategoryBucketsGateway {
       server.settings[categoryBucketsSettingKey] = value;
 }
 
+class _SubBuckets implements SubcategoryBucketsGateway {
+  _SubBuckets(this.server);
+  final _Server server;
+  @override
+  Future<SubcategoryBucketMap> load(String tenantId) async =>
+      parseSubcategoryBuckets(server.settings[subcategoryBucketsSettingKey]);
+  @override
+  Future<void> save(String t, String? u, SubcategoryBucketMap value) async =>
+      server.settings[subcategoryBucketsSettingKey] = value;
+}
+
 class _Kv implements KvCacheStore {
   final _rows = <String, String>{};
   @override
@@ -158,6 +171,7 @@ List<Override> _overrides(
   customCategoriesGatewayProvider.overrideWithValue(_Customs(server)),
   customSubcategoriesGatewayProvider.overrideWithValue(_Subs(server)),
   categoryBucketsGatewayProvider.overrideWithValue(_Buckets(server)),
+  subcategoryBucketsGatewayProvider.overrideWithValue(_SubBuckets(server)),
   sendWaitingEntriesProvider.overrideWithValue(() async => allSent),
   fetchChangedEntriesProvider.overrideWithValue(() async {}),
   recurringItemsProvider.overrideWith((ref) async => const []),
@@ -318,6 +332,10 @@ void main() {
 
     test('a connection lost half way can be finished by trying again', () async {
       final server = _server()..failOn = customCategoriesSettingKey;
+      server.settings[subcategoryBucketsSettingKey] = {
+        'Home people': {'Amma': 'Needs'},
+        'Food & Dining': {'Snacks': 'Play'},
+      };
       final editor = _container(server).read(categoryEditorProvider);
       await editor.setHidden(CategoryKind.expense, 'Home people', hide: true);
       Future<String> rename() =>
@@ -333,6 +351,11 @@ void main() {
       );
 
       await rename();
+      // The budget a subcategory was given comes along.
+      expect(server.settings[subcategoryBucketsSettingKey], {
+        'Food & Dining': {'Snacks': 'Play'},
+        'Family': {'Amma': 'Needs'},
+      });
       expect(
         hiddenNames(
           server.settings[hiddenCategoriesKey],
@@ -408,6 +431,25 @@ void main() {
       editor.renameSub('Transport', 'Auto rickshaw', 'fuel'),
       throwsA(isA<ValidationFailure>()),
     );
+  });
+
+  test('a renamed subcategory keeps its budget, under both words', () async {
+    final server = _server();
+    server.settings[subcategoryBucketsSettingKey] = {
+      'Travel & Transport': {'Auto': 'Play'},
+    };
+    final editor = _container(server).read(categoryEditorProvider);
+    await expectLater(
+      editor.renameSub('Transport', 'Auto', 'fuel'),
+      throwsA(isA<ValidationFailure>()),
+    );
+    expect(server.settings[subcategoryBucketsSettingKey], {
+      'Travel & Transport': {'Auto': 'Play'},
+    });
+    await editor.renameSub('Transport', 'Auto', 'Auto rickshaw');
+    expect(server.settings[subcategoryBucketsSettingKey], {
+      'Travel & Transport': {'Auto': 'Play', 'Auto rickshaw': 'Play'},
+    });
   });
 
   testWidgets('rename and hide from the page', (tester) async {

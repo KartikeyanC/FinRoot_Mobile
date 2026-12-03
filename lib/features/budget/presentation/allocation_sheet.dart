@@ -8,10 +8,11 @@ import '../../accounts/presentation/wealth_kit.dart';
 import '../application/budget_editor_controller.dart';
 import '../application/budget_providers.dart';
 import '../data/category_buckets.dart';
+import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/budget_draft.dart';
 import '../domain/budget_spend.dart';
-import 'category_buckets_screen.dart';
+import 'needs_wants_screen.dart';
 
 /// Set (or clear) what a bucket is allocated this month.
 Future<void> openAllocationSheet(BuildContext context, BudgetWithSpend b) {
@@ -78,7 +79,13 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
     final bucket = widget.b.budget.bucket;
     final period = ref.watch(budgetPeriodProvider);
     final choices = ref.watch(categoryBucketsProvider).value ?? const {};
-    final counted = categoriesForBucket(bucket, choices);
+    final subChoices = ref.watch(subcategoryBucketsProvider).value ?? const {};
+    final counted = [
+      ...categoriesForBucket(bucket, choices),
+      for (final subs in subChoices.values)
+        for (final s in subs.entries)
+          if (s.value == bucket) s.key,
+    ];
 
     return SheetFrame(
       formKey: _formKey,
@@ -108,7 +115,7 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
               ? null
               : () {
                   final navigator = Navigator.of(context)..pop();
-                  openCategoryBuckets(navigator.context);
+                  openCategoryBuckets(navigator.context, bucket: bucket);
                 },
           child: const Text('Choose what counts here'),
         ),
@@ -137,7 +144,7 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
               style: AppTypography.body.copyWith(color: context.palette.muted),
             ),
           ),
-        if (isNonExpenseBucket(bucket, choices))
+        if (isNonExpenseBucket(bucket, choices, subChoices))
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             child: Text(

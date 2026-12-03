@@ -9,7 +9,10 @@ import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/accounts/presentation/accounts_screen.dart';
 import 'package:finroot_mobile/features/auth/presentation/auth_screen.dart';
 import 'package:finroot_mobile/features/budget/application/budget_providers.dart';
+import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
+import 'package:finroot_mobile/features/budget/data/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_spend.dart';
+import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/presentation/budget_screen.dart';
 import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
@@ -244,6 +247,8 @@ void main() {
           customExpenseCategoriesProvider.overrideWith(_NoCustomCategories.new),
           categorySettingProvider.overrideWith((ref, key) async => null),
           customSubcategoriesProvider.overrideWith(_NoCustomSubs.new),
+          categoryBucketsProvider.overrideWith(_NoBuckets.new),
+          subcategoryBucketsProvider.overrideWith(_NoSubBuckets.new),
           workspaceAccountsProvider.overrideWith(
             (ref) => Stream.value(const []),
           ),
@@ -298,6 +303,16 @@ void main() {
 }
 
 /// No workspace categories, and no Supabase / connectivity plugin to fetch them.
+class _NoBuckets extends CategoryBuckets {
+  @override
+  Future<Map<String, String>> build() async => const {};
+}
+
+class _NoSubBuckets extends SubcategoryBuckets {
+  @override
+  Future<SubcategoryBucketMap> build() async => const {};
+}
+
 class _NoCustomSubs extends CustomSubcategories {
   @override
   Future<Map<String, List<String>>> build() async => const {};

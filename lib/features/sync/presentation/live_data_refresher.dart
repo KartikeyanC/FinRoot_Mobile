@@ -7,6 +7,7 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/providers/providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/subcategory_buckets.dart';
 import '../../investments/application/investments_providers.dart';
 import '../../net_worth/application/net_worth_providers.dart';
 import '../../recurring/application/recurring_providers.dart';
@@ -81,6 +82,7 @@ class _LiveDataRefresherState extends ConsumerState<LiveDataRefresher>
         ..invalidate(workspaceSummaryProvider)
         ..invalidate(budgetSpendRowsProvider)
         ..invalidate(categoryBucketsProvider)
+        ..invalidate(subcategoryBucketsProvider)
         ..invalidate(trackerSpendRowsProvider);
     } on Object catch (e) {
       _log.warning('live refresh failed: ${e.runtimeType}');

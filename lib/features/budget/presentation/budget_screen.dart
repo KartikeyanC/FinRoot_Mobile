@@ -13,10 +13,11 @@ import '../../sync/application/sync_engine.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/budget_providers.dart';
 import '../data/category_buckets.dart';
-import '../domain/budget_buckets.dart';
+import '../data/subcategory_buckets.dart';
 import '../domain/budget_spend.dart';
+import '../domain/subcategory_buckets.dart';
 import 'allocation_sheet.dart';
-import 'category_buckets_screen.dart';
+import 'needs_wants_screen.dart';
 
 /// Budget (M10) — the 7-jar monthly system. Menu-gated (ADR-0002). Spend is
 /// server-derived (`budget_spend`); allocations go through
@@ -42,6 +43,7 @@ class BudgetScreen extends ConsumerWidget {
     final buckets = ref.watch(budgetsWithSpendProvider);
     final spendRows = ref.watch(budgetSpendRowsProvider).value ?? const [];
     final choices = ref.watch(categoryBucketsProvider).value ?? const {};
+    final subChoices = ref.watch(subcategoryBucketsProvider).value ?? const {};
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
 
     return AppPage(
@@ -52,7 +54,8 @@ class BudgetScreen extends ConsumerWidget {
         onRefresh: () async {
           ref
             ..invalidate(budgetSpendRowsProvider)
-            ..invalidate(categoryBucketsProvider);
+            ..invalidate(categoryBucketsProvider)
+            ..invalidate(subcategoryBucketsProvider);
           await ref.read(syncEngineProvider.notifier).syncNow(force: true);
         },
         child: buckets.when(
@@ -72,7 +75,12 @@ class BudgetScreen extends ConsumerWidget {
                 _BucketCard(
                   b: list[i],
                   tone: _toneForBucket(context, list[i].budget.bucket, i),
-                  categories: _categoriesFor(list[i], spendRows, choices),
+                  categories: _categoriesFor(
+                    list[i],
+                    spendRows,
+                    choices,
+                    subChoices,
+                  ),
                   canWrite: canWrite,
                 ),
               const SizedBox(height: AppSpacing.sm),
@@ -80,7 +88,7 @@ class BudgetScreen extends ConsumerWidget {
                 key: const Key('category-buckets-row'),
                 icon: Icons.shuffle_rounded,
                 title: 'What counts where',
-                subtitle: 'Choose the jar for each category',
+                subtitle: 'Choose what is a Need and what is a Want',
                 chevron: true,
                 onTap: () => openCategoryBuckets(context),
               ),
@@ -114,20 +122,24 @@ IconData _iconForBucket(String bucket) => switch (bucket) {
   _ => Icons.pie_chart_outline,
 };
 
-/// Per-category spend for one bucket, biggest first.
+/// Per-category spend for one bucket, biggest first. A subcategory with a
+/// jar of its own goes by its own name.
 List<({String name, double total})> _categoriesFor(
   BudgetWithSpend b,
   List<BudgetSpendRow> rows,
   Map<String, String> choices,
+  SubcategoryBucketMap subChoices,
 ) {
   final out = <String, double>{};
   for (final r in rows) {
     if (r.budgetId != b.budget.id) continue;
     if (r.category.isEmpty ||
-        bucketForCategory(r.category, choices) != b.budget.bucket) {
+        bucketForSub(r.category, r.sub, choices, subChoices) !=
+            b.budget.bucket) {
       continue;
     }
-    out[r.category] = (out[r.category] ?? 0) + r.total.toDouble();
+    final name = r.sub ?? r.category;
+    out[name] = (out[name] ?? 0) + r.total.toDouble();
   }
   final list = [
     for (final e in out.entries)

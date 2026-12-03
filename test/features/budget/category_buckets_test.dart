@@ -172,18 +172,15 @@ void main() {
     await tester.tap(find.byKey(const Key('category-buckets-row')));
     await tester.pumpAndSettle();
     final row = find.byKey(const Key('bucket-for-Home people'));
-    expect(
-      find.descendant(of: row, matching: find.text('Counts in Needs')),
-      findsOneWidget,
-    );
-    await tester.tap(row);
+    await tester.tap(row); // listed under Needs, the jar the page opens on
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('pick-bucket-Giving')));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: row, matching: find.text('Counts in Giving')),
-      findsOneWidget,
-    );
+    expect(row, findsNothing);
+    await tester.ensureVisible(find.bySemanticsLabel('Giving'));
+    await tester.tap(find.bySemanticsLabel('Giving'));
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
 
     await tester.pageBack();
     await tester.pumpAndSettle();

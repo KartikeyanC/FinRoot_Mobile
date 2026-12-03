@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../core/money/money.dart';
 import 'budget_buckets.dart';
+import 'subcategory_buckets.dart';
 
 /// A budget bucket for one period, straight from the M4 cache.
 class BudgetEntity {
@@ -20,23 +21,27 @@ class BudgetEntity {
   final DateTime periodStart;
 }
 
-/// One row of `budget_spend`: a budget's expense total in a single category.
+/// One row of `budget_spend`: a budget's expense total in a single category,
+/// or in one subcategory of it that has a jar of its own (`splitSubcategories`).
 class BudgetSpendRow {
   const BudgetSpendRow({
     required this.budgetId,
     required this.category,
     required this.total,
     required this.count,
+    this.sub,
   });
 
   final String budgetId;
   final String category;
+  final String? sub;
   final Decimal total;
   final int count;
 
   factory BudgetSpendRow.fromJson(Map<String, dynamic> j) => BudgetSpendRow(
     budgetId: j['budget_id'] as String,
     category: (j['category'] as String?) ?? '',
+    sub: j['sub'] as String?,
     total: Decimal.parse((j['total'] ?? 0).toString()),
     count: ((j['count'] as num?) ?? 0).toInt(),
   );
@@ -72,6 +77,7 @@ List<BudgetWithSpend> foldBudgetSpend(
   List<BudgetEntity> budgets,
   List<BudgetSpendRow>? rows, [
   Map<String, String> choices = const {},
+  SubcategoryBucketMap subChoices = const {},
 ]) {
   final byBudget = <String, List<BudgetSpendRow>>{};
   for (final r in rows ?? const <BudgetSpendRow>[]) {
@@ -83,7 +89,8 @@ List<BudgetWithSpend> foldBudgetSpend(
       () {
         var spent = Decimal.zero;
         for (final r in byBudget[b.id] ?? const <BudgetSpendRow>[]) {
-          if (bucketForCategory(r.category, choices) == b.bucket) {
+          if (bucketForSub(r.category, r.sub, choices, subChoices) ==
+              b.bucket) {
             spent += r.total;
           }
         }
@@ -95,7 +102,7 @@ List<BudgetWithSpend> foldBudgetSpend(
               ? (spent.toDouble() / allocated.toDouble() * 100).round()
               : 0,
           remaining: Money(allocated - spent),
-          setAside: isNonExpenseBucket(b.bucket, choices),
+          setAside: isNonExpenseBucket(b.bucket, choices, subChoices),
         );
       }(),
   ];

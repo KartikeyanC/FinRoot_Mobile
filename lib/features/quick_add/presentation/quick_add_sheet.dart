@@ -9,6 +9,10 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../budget/data/category_buckets.dart';
+import '../../budget/data/subcategory_buckets.dart';
+import '../../budget/domain/budget_buckets.dart';
+import '../../budget/domain/subcategory_buckets.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
@@ -58,6 +62,9 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
 
   late QuickAddKind _kind;
   String? _category;
+
+  /// Needs, Wants…: narrows the pickers to what counts there. Null shows all.
+  String? _bucket;
 
   /// Optional subcategory chip (expense); saved as `Sub · note` in the
   /// description, like the web.
@@ -144,7 +151,27 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       context: context,
       builder: (_) => _AddSubDialog(group: group),
     );
-    if (name != null && mounted) setState(() => _sub = name);
+    if (name == null || !mounted) return;
+    setState(() => _sub = name);
+    // Added while looking at one budget, so that is where it counts.
+    final category = _category, bucket = _bucket;
+    if (category == null ||
+        bucket == null ||
+        bucketForCategory(
+              category,
+              ref.read(categoryBucketsProvider).value ?? const {},
+            ) ==
+            bucket) {
+      return;
+    }
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      await ref
+          .read(subcategoryBucketsProvider.notifier)
+          .setBucket(category, name, bucket);
+    } on Failure catch (f) {
+      messenger?.showSnackBar(SnackBar(content: Text(f.message)));
+    }
   }
 
   Future<void> _removeSub(String category, String sub) async {
@@ -325,6 +352,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           accountId: _accountId,
                           accounts: accounts,
                           occurredAt: _occurredAt,
+                          bucket: _bucket,
+                          onBucket: (v) => setState(() => _bucket = v),
                           subStore: subStore,
                           sub: _sub,
                           onSub: (v) => setState(() => _sub = v),
@@ -396,7 +425,7 @@ class QuickAddPrefill {
 
 // ---------------------------------------------------------------------------
 
-class _EntryForm extends StatelessWidget {
+class _EntryForm extends ConsumerWidget {
   const _EntryForm({
     required this.kind,
     required this.amount,
@@ -408,6 +437,8 @@ class _EntryForm extends StatelessWidget {
     required this.accountId,
     required this.accounts,
     required this.occurredAt,
+    required this.bucket,
+    required this.onBucket,
     required this.subStore,
     required this.subKey,
     required this.sub,
@@ -434,6 +465,10 @@ class _EntryForm extends StatelessWidget {
   final String? accountId;
   final List<AccountEntity> accounts;
   final DateTime occurredAt;
+
+  /// The budget the pickers are narrowed to, if any (expense only).
+  final String? bucket;
+  final ValueChanged<String?> onBucket;
   final Map<String, List<String>> subStore;
   final GlobalKey subKey;
   final String? sub;
@@ -446,7 +481,36 @@ class _EntryForm extends StatelessWidget {
   final ValueChanged<DateTime> onOccurredAt;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isExpense = kind == QuickAddKind.expense;
+    final visible = visibleCategories(
+      [...kind.categories, ...customCategories],
+      hidden,
+      keep: category,
+    );
+    final choices = isExpense
+        ? ref.watch(categoryBucketsProvider).value ?? const <String, String>{}
+        : const <String, String>{};
+    final subChoices = isExpense
+        ? ref.watch(subcategoryBucketsProvider).value ??
+              const <String, Map<String, String>>{}
+        : const <String, Map<String, String>>{};
+    final hiddenSubs = ref.watch(hiddenSubcategoriesProvider);
+    // The categories with anything in a budget, and their subcategories there.
+    Map<String, List<String>> inBucket(String b) => {
+      for (final i in bucketContents(
+        visible,
+        (c) => subOptionsFor(c, subStore, hidden: hiddenSubs),
+        b,
+        choices,
+        subChoices,
+      ))
+        i.name: i.subs,
+    };
+    final only = isExpense && bucket != null ? inBucket(bucket!) : null;
+    final countsIn = isExpense && category != null
+        ? bucketForSub(category!, sub, choices, subChoices)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -455,6 +519,21 @@ class _EntryForm extends StatelessWidget {
           validator: QuickAddValidators.amount,
         ),
         const SizedBox(height: AppSpacing.xxl),
+        if (isExpense) ...[
+          const _Label('Budget (narrows the lists below)'),
+          FilterPills<String?>(
+            key: const Key('entry-budget-filter'),
+            options: [
+              const FilterPill(null, 'All'),
+              for (final b in kBucketsNeedsFirst)
+                if (b == bucket || inBucket(b).isNotEmpty)
+                  FilterPill(b, bucketLabel(b)),
+            ],
+            selected: bucket,
+            onSelected: onBucket,
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         const _Label('Category'),
         FormField<String>(
           initialValue: category,
@@ -468,11 +547,8 @@ class _EntryForm extends StatelessWidget {
               _PillWrap(
                 options: [
                   for (final c in {
-                    ...visibleCategories(
-                      [...kind.categories, ...customCategories],
-                      hidden,
-                      keep: category,
-                    ),
+                    for (final c in visible)
+                      if (only == null || only.containsKey(c)) c,
                     // An edited row keeps a category this list doesn't know
                     // (e.g. one since removed on the web) instead of breaking
                     // the picker.
@@ -521,10 +597,22 @@ class _EntryForm extends StatelessWidget {
             key: subKey,
             category: category!,
             store: subStore,
+            only: only?[category],
             selected: sub,
             onSelected: (v) => onSub(v == sub ? null : v),
             onAdd: () => onAddSub(groupNameForCategory(category!)!),
             onRemove: (s) => onRemoveSub(category!, s),
+          ),
+        if (countsIn != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.md),
+            child: Text(
+              countsIn != bucket && (only?[category]?.isNotEmpty ?? false)
+                  ? 'Counts in ${bucketLabel(countsIn)}. Pick a subcategory to '
+                        'count it in ${bucketLabel(bucket!)}.'
+                  : 'Counts in ${bucketLabel(countsIn)}',
+              style: AppTypography.label.copyWith(color: context.palette.muted),
+            ),
           ),
         const SizedBox(height: AppSpacing.lg),
         const _Label('Payment mode (optional)'),
@@ -878,6 +966,7 @@ class _SubcategorySection extends ConsumerWidget {
     super.key,
     required this.category,
     required this.store,
+    required this.only,
     required this.selected,
     required this.onSelected,
     required this.onAdd,
@@ -886,6 +975,9 @@ class _SubcategorySection extends ConsumerWidget {
 
   final String category;
   final Map<String, List<String>> store;
+
+  /// Set while the pickers are narrowed to one budget: the ones in it.
+  final List<String>? only;
   final String? selected;
   final ValueChanged<String> onSelected;
   final VoidCallback onAdd;
@@ -912,7 +1004,8 @@ class _SubcategorySection extends ConsumerWidget {
             options: [
               // An edited row keeps a sub this list no longer has.
               if (selected != null && !options.contains(selected)) selected!,
-              ...options,
+              for (final o in options)
+                if (only == null || only!.contains(o) || o == selected) o,
             ],
             selected: selected,
             onSelected: onSelected,

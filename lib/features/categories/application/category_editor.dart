@@ -5,7 +5,9 @@ import '../../../core/providers/providers.dart';
 import '../../../data/local/database_providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
+import '../../budget/domain/subcategory_buckets.dart';
 import '../../quick_add/data/custom_categories.dart';
 import '../../quick_add/data/custom_subcategories.dart';
 import '../../quick_add/domain/expense_subcategories.dart';
@@ -79,6 +81,9 @@ class CategoryEditor {
       case categoryBucketsSettingKey:
         _ref.invalidate(categoryBucketsProvider);
         await _ref.read(categoryBucketsProvider.future);
+      case subcategoryBucketsSettingKey:
+        _ref.invalidate(subcategoryBucketsProvider);
+        await _ref.read(subcategoryBucketsProvider.future);
     }
     await _ref.read(categorySettingProvider(key).future);
   }
@@ -160,6 +165,16 @@ class CategoryEditor {
         );
         return next[to] == choices[to] ? null : next;
       });
+      await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
+        final choices = parseSubcategoryBuckets(stored);
+        final own = choices[from];
+        return own == null
+            ? null
+            : {
+                ...choices,
+                to: {...?choices[to], ...own},
+              };
+      });
       for (final key in [
         customSubcategoriesSettingKey,
         hiddenSubcategoriesKey,
@@ -204,6 +219,12 @@ class CategoryEditor {
               ? ({...choices}..remove(name))
               : null;
         });
+        await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
+          final choices = parseSubcategoryBuckets(stored);
+          return choices.containsKey(name)
+              ? ({...choices}..remove(name))
+              : null;
+        });
       }
       await _change(
         tenantId,
@@ -218,15 +239,16 @@ class CategoryEditor {
   }
 
   /// Renames one of the workspace's own subcategories in the list. Past
-  /// entries keep the old word: it is part of their note. It may be filed
-  /// under [category] or under the web group that stands for it.
+  /// entries keep the old word: it is part of their note, so that word keeps
+  /// its budget and the new one gets the same. It may be filed under
+  /// [category] or under the web group that stands for it.
   Future<void> renameSub(String category, String from, String raw) async {
     final to = raw.trim();
     if (to == from) return;
     final tenantId = _tenant();
     final group = groupNameForCategory(category);
     final keys = {category, ?group};
-    await _change(tenantId, customSubcategoriesSettingKey, (stored) {
+    Map<String, List<String>> renamed(Object? stored) {
       final store = parseCustomSubcategories(stored);
       final others = {
         for (final e in store.entries)
@@ -246,7 +268,19 @@ class CategoryEditor {
               keys.contains(e.key) && s == from ? to : s,
           ],
       };
+    }
+
+    // Refuses a bad name before anything is saved.
+    renamed(await _gateway.load(tenantId, customSubcategoriesSettingKey));
+    await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
+      final choices = parseSubcategoryBuckets(stored);
+      final filed = subGroupFor(category);
+      final own = choices[filed]?[from];
+      return own == null
+          ? null
+          : withSubcategoryBucket(choices, filed, to, own);
     });
+    await _change(tenantId, customSubcategoriesSettingKey, renamed);
   }
 
   Future<void> setSubHidden(String group, String sub, {required bool hide}) =>

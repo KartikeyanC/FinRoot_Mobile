@@ -6,7 +6,8 @@ import '../../../design/design.dart';
 import '../../accounts/presentation/wealth_kit.dart';
 import '../../budget/data/category_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
-import '../../budget/presentation/category_buckets_screen.dart';
+import '../../budget/domain/subcategory_buckets.dart';
+import '../../budget/presentation/bucket_picker_sheet.dart';
 import '../../quick_add/data/custom_categories.dart';
 import '../../quick_add/data/custom_subcategories.dart';
 import '../../quick_add/domain/expense_subcategories.dart';
@@ -210,7 +211,7 @@ class _CategoryDetailScreenState extends ConsumerState<CategoryDetailScreen> {
             ListRow(
               key: const Key('category-bucket'),
               title: 'Budget',
-              subtitle: 'Counts in $bucket',
+              subtitle: 'Counts in ${bucketLabel(bucket)}',
               chevron: canEdit,
               onTap: canEdit && !_busy
                   ? () => openBucketPicker(

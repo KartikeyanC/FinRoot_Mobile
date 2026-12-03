@@ -1,3 +1,4 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -5,6 +6,7 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/providers/providers.dart';
 import '../domain/budget_draft.dart';
 import '../domain/budget_spend.dart';
+import '../domain/subcategory_buckets.dart';
 
 // ---------------------------------------------------------------------------
 // Spend roll-up — `budget_spend(p_tenant_id)`.
@@ -12,6 +14,15 @@ import '../domain/budget_spend.dart';
 
 abstract interface class BudgetSpendGateway {
   Future<List<BudgetSpendRow>> fetch(String tenantId);
+
+  /// The expenses in [categories] inside `[from, to)`: what
+  /// [splitSubcategories] needs, and nothing more.
+  Future<List<SubSpendEntry>> fetchEntries(
+    String tenantId,
+    List<String> categories,
+    DateTime from,
+    DateTime to,
+  );
 }
 
 class SupabaseBudgetSpendGateway implements BudgetSpendGateway {
@@ -31,6 +42,45 @@ class SupabaseBudgetSpendGateway implements BudgetSpendGateway {
           if (row is Map)
             BudgetSpendRow.fromJson(Map<String, dynamic>.from(row)),
       ];
+    } catch (error, stack) {
+      throw mapError(error, stack);
+    }
+  }
+
+  @override
+  Future<List<SubSpendEntry>> fetchEntries(
+    String tenantId,
+    List<String> categories,
+    DateTime from,
+    DateTime to,
+  ) async {
+    const page = 1000;
+    final out = <SubSpendEntry>[];
+    try {
+      // The server caps one answer at 1000 rows, and a missing row is a wrong
+      // budget.
+      while (true) {
+        final start = out.length;
+        final rows = await _client
+            .from('transactions')
+            .select('id, category, description, amount, occurred_at')
+            .eq('tenant_id', tenantId)
+            .eq('type', 'expense')
+            .inFilter('category', categories)
+            .gte('occurred_at', from.toUtc().toIso8601String())
+            .lt('occurred_at', to.toUtc().toIso8601String())
+            .order('id')
+            .range(start, start + page - 1);
+        for (final r in rows) {
+          out.add((
+            category: r['category'] as String,
+            description: r['description'] as String?,
+            amount: Decimal.parse(r['amount'].toString()),
+            occurredAt: DateTime.parse(r['occurred_at'] as String),
+          ));
+        }
+        if (rows.length < page) return out;
+      }
     } catch (error, stack) {
       throw mapError(error, stack);
     }
