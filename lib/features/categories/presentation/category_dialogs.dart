@@ -5,7 +5,9 @@ import '../../../core/error/failure.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/custom_budgets.dart';
 import '../../budget/domain/budget_buckets.dart';
+import '../../budget/presentation/custom_budget_dialogs.dart';
 import '../../quick_add/data/custom_categories.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/category_editor.dart';
@@ -69,6 +71,11 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
     }
   }
 
+  Future<void> _newBudget() async {
+    final name = await showNewBudgetDialog(context, ref);
+    if (name != null && mounted) setState(() => _bucket = name);
+  }
+
   Future<void> _saveBucket(
     String saved,
     ScaffoldMessengerState? messenger,
@@ -130,8 +137,11 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
             Wrap(
               spacing: AppSpacing.sm,
               children: [
-                if (_isExpense)
-                  for (final b in kBudgetBuckets)
+                if (_isExpense) ...[
+                  for (final b in [
+                    ...kBudgetBuckets,
+                    ...ref.watch(customBudgetsProvider),
+                  ])
                     ChoiceChip(
                       key: Key('new-category-bucket-$b'),
                       label: Text(b),
@@ -139,8 +149,14 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                       onSelected: _busy
                           ? null
                           : (_) => setState(() => _bucket = b),
-                    )
-                else
+                    ),
+                  ActionChip(
+                    key: const Key('new-category-new-budget'),
+                    avatar: const Icon(Icons.add_rounded, size: 18),
+                    label: const Text('New budget'),
+                    onPressed: _busy ? null : _newBudget,
+                  ),
+                ] else
                   for (final s in IncomeSort.values)
                     ChoiceChip(
                       key: Key('new-category-sort-${s.name}'),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/error/failure.dart';
 import '../../../design/design.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/subcategory_buckets.dart';
 
@@ -130,7 +131,9 @@ class _BucketSheetState extends ConsumerState<_BucketSheet> {
                     'Same as ${widget.category} (${bucketLabel(from)})',
                     null,
                   ),
-                for (final b in kBucketsNeedsFirst)
+                for (final b in bucketsNeedsFirst(
+                  ref.watch(customBudgetsProvider),
+                ))
                   _option(Key('pick-bucket-$b'), bucketLabel(b), b),
               ],
             ),

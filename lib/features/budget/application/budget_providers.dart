@@ -12,6 +12,7 @@ import '../../workspace/application/workspace_providers.dart';
 import '../data/budget_gateways.dart';
 import '../data/budgets_repository.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/budget_spend.dart';
@@ -116,7 +117,8 @@ final budgetSpendRowsProvider = FutureProvider<List<BudgetSpendRow>>((
 }, name: 'budgetSpendRows');
 
 /// The current period's buckets, spend folded on. Buckets with no budget row
-/// yet are synthesised so the whole 7-jar system is always visible.
+/// yet are synthesised so the seven jars and the workspace's own are always
+/// visible.
 final budgetsWithSpendProvider = Provider<AsyncValue<List<BudgetWithSpend>>>((
   ref,
 ) {
@@ -124,12 +126,13 @@ final budgetsWithSpendProvider = Provider<AsyncValue<List<BudgetWithSpend>>>((
   final rows = ref.watch(budgetSpendRowsProvider).value;
   final choices = ref.watch(categoryBucketsProvider).value ?? const {};
   final subChoices = ref.watch(subcategoryBucketsProvider).value ?? const {};
+  final customs = ref.watch(customBudgetsProvider);
   final period = ref.watch(budgetPeriodProvider);
 
   return budgets.whenData((list) {
     final byBucket = {for (final b in list) b.bucket: b};
     final full = [
-      for (final bucket in kBudgetBuckets)
+      for (final bucket in [...kBudgetBuckets, ...customs])
         byBucket[bucket] ??
             BudgetEntity(
               id: 'unset:$bucket',

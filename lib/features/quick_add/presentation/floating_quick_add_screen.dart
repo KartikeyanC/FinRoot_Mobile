@@ -10,6 +10,7 @@ import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
 import '../../budget/domain/subcategory_buckets.dart';
@@ -318,6 +319,7 @@ class _FloatingQuickAddScreenState
     final subChoices =
         ref.watch(subcategoryBucketsProvider).value ??
         const <String, Map<String, String>>{};
+    final customBudgets = ref.watch(customBudgetsProvider);
     final quick = [
       for (final c in quickCategories)
         if (!hidden.contains(c.category)) c,
@@ -427,7 +429,7 @@ class _FloatingQuickAddScreenState
                                   child: _BudgetFilter(
                                     selected: _bucket,
                                     options: [
-                                      for (final b in kBucketsNeedsFirst)
+                                      for (final b in bucketsNeedsFirst(customBudgets))
                                         if (b == _bucket ||
                                             inBucket(b).isNotEmpty)
                                           b,

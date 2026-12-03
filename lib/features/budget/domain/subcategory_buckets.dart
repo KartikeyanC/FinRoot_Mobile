@@ -20,14 +20,26 @@ typedef SubcategoryBucketMap = Map<String, Map<String, String>>;
 String subGroupFor(String category) =>
     groupNameForCategory(category) ?? category;
 
-/// Reads the stored setting defensively: anything that is not a real jar is
-/// dropped (web `normalizeSubcategoryBuckets`).
-SubcategoryBucketMap parseSubcategoryBuckets(Object? value) {
+/// The stored setting as it is (see [storedCategoryBuckets]).
+SubcategoryBucketMap storedSubcategoryBuckets(Object? value) =>
+    _readSubs(value, storedCategoryBuckets);
+
+/// Reads the stored setting defensively: anything that is not a real jar, built
+/// in or one of [customs], is dropped (web `normalizeSubcategoryBuckets`).
+SubcategoryBucketMap parseSubcategoryBuckets(
+  Object? value, [
+  List<String> customs = const [],
+]) => _readSubs(value, (v) => parseCategoryBuckets(v, customs));
+
+SubcategoryBucketMap _readSubs(
+  Object? value,
+  Map<String, String> Function(Object? subs) read,
+) {
   if (value is! Map) return const {};
   final out = <String, Map<String, String>>{};
   for (final e in value.entries) {
     if (e.key is! String || (e.key as String).trim().isEmpty) continue;
-    final subs = parseCategoryBuckets(e.value);
+    final subs = read(e.value);
     if (subs.isNotEmpty) out[e.key as String] = subs;
   }
   return out;
@@ -137,11 +149,12 @@ List<BudgetSpendRow> splitSubcategories(
 String bucketLabel(String bucket) =>
     bucket == 'Play' ? 'Wants (Play)' : bucket;
 
-/// Needs, then Wants, then the rest: the order people sort their spending in.
-final List<String> kBucketsNeedsFirst = [
+/// Needs, then Wants, then the rest, then the workspace's own: the order people
+/// sort their spending in.
+List<String> bucketsNeedsFirst([List<String> customs = const []]) => [
   'Needs',
   'Play',
-  for (final b in kBudgetBuckets)
+  for (final b in [...kBudgetBuckets, ...customs])
     if (b != 'Needs' && b != 'Play') b,
 ];
 

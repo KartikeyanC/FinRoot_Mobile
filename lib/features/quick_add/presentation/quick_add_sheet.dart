@@ -10,6 +10,7 @@ import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
 import '../../budget/domain/subcategory_buckets.dart';
@@ -495,6 +496,7 @@ class _EntryForm extends ConsumerWidget {
         ? ref.watch(subcategoryBucketsProvider).value ??
               const <String, Map<String, String>>{}
         : const <String, Map<String, String>>{};
+    final customBudgets = ref.watch(customBudgetsProvider);
     final hiddenSubs = ref.watch(hiddenSubcategoriesProvider);
     // The categories with anything in a budget, and their subcategories there.
     Map<String, List<String>> inBucket(String b) => {
@@ -525,7 +527,7 @@ class _EntryForm extends ConsumerWidget {
             key: const Key('entry-budget-filter'),
             options: [
               const FilterPill(null, 'All'),
-              for (final b in kBucketsNeedsFirst)
+              for (final b in bucketsNeedsFirst(customBudgets))
                 if (b == bucket || inBucket(b).isNotEmpty)
                   FilterPill(b, bucketLabel(b)),
             ],

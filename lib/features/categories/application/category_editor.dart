@@ -157,7 +157,7 @@ class CategoryEditor {
     await _gateway.refile(tenantId, kind, from, to);
     if (kind == CategoryKind.expense) {
       await _change(tenantId, categoryBucketsSettingKey, (stored) {
-        final choices = parseCategoryBuckets(stored);
+        final choices = storedCategoryBuckets(stored);
         final next = withCategoryBucket(
           choices,
           to,
@@ -166,7 +166,7 @@ class CategoryEditor {
         return next[to] == choices[to] ? null : next;
       });
       await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
-        final choices = parseSubcategoryBuckets(stored);
+        final choices = storedSubcategoryBuckets(stored);
         final own = choices[from];
         return own == null
             ? null
@@ -214,13 +214,13 @@ class CategoryEditor {
     try {
       if (kind == CategoryKind.expense) {
         await _change(tenantId, categoryBucketsSettingKey, (stored) {
-          final choices = parseCategoryBuckets(stored);
+          final choices = storedCategoryBuckets(stored);
           return choices.containsKey(name)
               ? ({...choices}..remove(name))
               : null;
         });
         await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
-          final choices = parseSubcategoryBuckets(stored);
+          final choices = storedSubcategoryBuckets(stored);
           return choices.containsKey(name)
               ? ({...choices}..remove(name))
               : null;
@@ -273,7 +273,7 @@ class CategoryEditor {
     // Refuses a bad name before anything is saved.
     renamed(await _gateway.load(tenantId, customSubcategoriesSettingKey));
     await _change(tenantId, subcategoryBucketsSettingKey, (stored) {
-      final choices = parseSubcategoryBuckets(stored);
+      final choices = storedSubcategoryBuckets(stored);
       final filed = subGroupFor(category);
       final own = choices[filed]?[from];
       return own == null

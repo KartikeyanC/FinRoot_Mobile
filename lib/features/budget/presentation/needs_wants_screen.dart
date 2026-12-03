@@ -6,11 +6,13 @@ import '../../quick_add/domain/expense_subcategories.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/bucket_lists.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/subcategory_buckets.dart';
 import 'add_to_bucket_screen.dart';
 import 'bucket_picker_sheet.dart';
+import 'custom_budget_dialogs.dart';
 import 'needs_wants_guide_screen.dart';
 
 Future<void> openCategoryBuckets(BuildContext context, {String? bucket}) =>
@@ -41,16 +43,30 @@ class NeedsWantsScreen extends ConsumerStatefulWidget {
 }
 
 class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
-  late String _bucket = widget.bucket ?? kBucketsNeedsFirst.first;
+  late String _shown = widget.bucket ?? bucketsNeedsFirst().first;
+
+  Future<void> _newBudget() async {
+    final name = await showNewBudgetDialog(context, ref);
+    if (name != null && mounted) setState(() => _shown = name);
+  }
+
+  Future<void> _rename(String from) async {
+    final name = await showRenameBudgetDialog(context, ref, from);
+    if (name != null && mounted) setState(() => _shown = name);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final customs = ref.watch(customBudgetsProvider);
+    final buckets = bucketsNeedsFirst(customs);
+    // Someone may have deleted the jar being looked at.
+    final bucket = buckets.contains(_shown) ? _shown : buckets.first;
     final choices = ref.watch(categoryBucketsProvider).value ?? const {};
     final subChoices = ref.watch(subcategoryBucketsProvider).value ?? const {};
     final lists = ref.watch(bucketListsProvider);
     final canEdit = ref.watch(currentRoleProvider)?.canWrite ?? false;
     final muted = AppTypography.body.copyWith(color: context.palette.muted);
-    final label = bucketLabel(_bucket);
+    final label = bucketLabel(bucket);
 
     final sections = [
       for (final s in lists.sections)
@@ -59,7 +75,7 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
           items: bucketContents(
             s.names,
             (c) => lists.subs[c] ?? const [],
-            _bucket,
+            bucket,
             choices,
             subChoices,
           ),
@@ -71,16 +87,16 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
       padBody: false,
       header: FilterPills<String>(
         options: [
-          for (final b in kBucketsNeedsFirst) FilterPill(b, bucketLabel(b)),
+          for (final b in buckets) FilterPill(b, bucketLabel(b)),
         ],
-        selected: _bucket,
-        onSelected: (b) => setState(() => _bucket = b),
+        selected: bucket,
+        onSelected: (b) => setState(() => _shown = b),
       ),
       floatingActionButton: canEdit
           ? AddFab(
               label: 'Add to $label',
               onPressed: () =>
-                  _push(context, AddToBucketScreen(bucket: _bucket)),
+                  _push(context, AddToBucketScreen(bucket: bucket)),
             )
           : null,
       body: ListView(
@@ -102,6 +118,33 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
             chevron: true,
             onTap: () => _push(context, const NeedsWantsGuideScreen()),
           ),
+          if (canEdit)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Wrap(
+                spacing: AppSpacing.sm,
+                children: [
+                  TextButton.icon(
+                    key: const Key('new-budget'),
+                    onPressed: _newBudget,
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('New budget'),
+                  ),
+                  if (customs.contains(bucket)) ...[
+                    TextButton(
+                      key: const Key('rename-budget'),
+                      onPressed: () => _rename(bucket),
+                      child: const Text('Rename'),
+                    ),
+                    TextButton(
+                      key: const Key('delete-budget'),
+                      onPressed: () => deleteBudget(context, ref, bucket),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           if (sections.isEmpty) ...[
             const SizedBox(height: AppSpacing.xl),
             Text('Nothing counts in $label yet.', style: muted),
@@ -123,7 +166,7 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
                       ? () => openBucketPicker(
                           context,
                           category: item.name,
-                          current: _bucket,
+                          current: bucket,
                         )
                       : null,
                 ),

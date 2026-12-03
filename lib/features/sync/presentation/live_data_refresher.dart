@@ -7,7 +7,9 @@ import '../../../core/logging/app_logger.dart';
 import '../../../core/providers/providers.dart';
 import '../../budget/application/budget_providers.dart';
 import '../../budget/data/category_buckets.dart';
+import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
+import '../../categories/data/category_settings.dart';
 import '../../investments/application/investments_providers.dart';
 import '../../net_worth/application/net_worth_providers.dart';
 import '../../recurring/application/recurring_providers.dart';
@@ -81,6 +83,7 @@ class _LiveDataRefresherState extends ConsumerState<LiveDataRefresher>
         ..invalidate(remindersProvider)
         ..invalidate(workspaceSummaryProvider)
         ..invalidate(budgetSpendRowsProvider)
+        ..invalidate(categorySettingProvider(customBudgetsSettingKey))
         ..invalidate(categoryBucketsProvider)
         ..invalidate(subcategoryBucketsProvider)
         ..invalidate(trackerSpendRowsProvider);

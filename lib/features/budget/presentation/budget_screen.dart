@@ -7,16 +7,19 @@ import '../../../core/money/money.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/presentation/wealth_kit.dart';
+import '../../categories/data/category_settings.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../menus/presentation/menu_locked_view.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/budget_providers.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_spend.dart';
 import '../domain/subcategory_buckets.dart';
 import 'allocation_sheet.dart';
+import 'custom_budget_dialogs.dart';
 import 'needs_wants_screen.dart';
 
 /// Budget (M10) — the 7-jar monthly system. Menu-gated (ADR-0002). Spend is
@@ -54,6 +57,7 @@ class BudgetScreen extends ConsumerWidget {
         onRefresh: () async {
           ref
             ..invalidate(budgetSpendRowsProvider)
+            ..invalidate(categorySettingProvider(customBudgetsSettingKey))
             ..invalidate(categoryBucketsProvider)
             ..invalidate(subcategoryBucketsProvider);
           await ref.read(syncEngineProvider.notifier).syncNow(force: true);
@@ -84,6 +88,16 @@ class BudgetScreen extends ConsumerWidget {
                   canWrite: canWrite,
                 ),
               const SizedBox(height: AppSpacing.sm),
+              if (canWrite) ...[
+                ListRow(
+                  key: const Key('new-budget-row'),
+                  icon: Icons.add_rounded,
+                  title: 'New budget',
+                  subtitle: 'Add a jar of your own',
+                  onTap: () => showNewBudgetDialog(context, ref),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+              ],
               ListRow(
                 key: const Key('category-buckets-row'),
                 icon: Icons.shuffle_rounded,

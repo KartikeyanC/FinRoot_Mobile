@@ -35,18 +35,29 @@ const Map<String, String> kCategoryToBucket = {
   'Education & Development': 'Education',
 };
 
-/// Reads the stored `category_buckets` setting defensively: anything that is
-/// not a real jar is dropped (web `normalizeCategoryBuckets`).
-Map<String, String> parseCategoryBuckets(Object? value) {
+/// The stored `category_buckets` setting as it is, jars this phone does not
+/// know included. Every save starts from this, so none of them is lost.
+Map<String, String> storedCategoryBuckets(Object? value) {
   if (value is! Map) return const {};
   return {
     for (final e in value.entries)
       if (e.key is String &&
           (e.key as String).trim().isNotEmpty &&
-          kBudgetBuckets.contains(e.value))
+          e.value is String)
         e.key as String: e.value as String,
   };
 }
+
+/// [storedCategoryBuckets] less anything that is not a real jar: a built-in one
+/// or one of the workspace's own, [customs] (web `normalizeCategoryBuckets`).
+Map<String, String> parseCategoryBuckets(
+  Object? value, [
+  List<String> customs = const [],
+]) => {
+  for (final e in storedCategoryBuckets(value).entries)
+    if (kBudgetBuckets.contains(e.value) || customs.contains(e.value))
+      e.key: e.value,
+};
 
 /// [choices] with [category] moved to [bucket]; choosing the default again
 /// forgets the choice (web `withCategoryBucket`).

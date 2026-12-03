@@ -7,9 +7,12 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/providers/providers.dart';
 import '../../../data/local/kv_cache_store.dart';
+import '../../categories/data/category_settings.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../workspace/application/workspace_providers.dart';
+import '../domain/custom_budgets.dart';
 import '../domain/subcategory_buckets.dart';
+import 'custom_budgets.dart' show customBudgetsProvider;
 
 /// Subcategories given a jar of their own: `{group: {sub: bucket}}` in
 /// `tenant_settings` under `subcategory_buckets`, the same row the web reads
@@ -35,7 +38,7 @@ class SupabaseSubcategoryBucketsGateway implements SubcategoryBucketsGateway {
           .eq('tenant_id', tenantId)
           .eq('key', subcategoryBucketsSettingKey)
           .maybeSingle();
-      return parseSubcategoryBuckets(row?['value']);
+      return storedSubcategoryBuckets(row?['value']);
     } catch (error, stack) {
       throw mapError(error, stack);
     }
@@ -74,8 +77,15 @@ class SubcategoryBuckets extends AsyncNotifier<SubcategoryBucketMap> {
     if (tenantId == null) return const {};
     ref.watch(syncEngineProvider.select((s) => s.lastSyncedAt));
     final store = ref.watch(kvCacheStoreProvider);
+    final own = ref.watch(
+      categorySettingProvider(customBudgetsSettingKey).future,
+    );
+    final online = ref.watch(isOnlineProvider);
+    // Before anything is shown: without the workspace's own jars, what counts
+    // in them would fall back to its default.
+    final customs = parseCustomBudgets(await own);
 
-    if (ref.watch(isOnlineProvider)) {
+    if (online) {
       try {
         final value = await ref
             .read(subcategoryBucketsGatewayProvider)
@@ -85,7 +95,7 @@ class SubcategoryBuckets extends AsyncNotifier<SubcategoryBucketMap> {
           subcategoryBucketsSettingKey,
           jsonEncode(value),
         );
-        return value;
+        return parseSubcategoryBuckets(value, customs);
       } on Failure {
         // fall through to cache
       }
@@ -93,7 +103,7 @@ class SubcategoryBuckets extends AsyncNotifier<SubcategoryBucketMap> {
     final cached = await store.read(tenantId, subcategoryBucketsSettingKey);
     return cached == null
         ? const {}
-        : parseSubcategoryBuckets(jsonDecode(cached));
+        : parseSubcategoryBuckets(jsonDecode(cached), customs);
   }
 
   /// Counts [sub] of [category] in [bucket] for the whole workspace, past
@@ -125,7 +135,9 @@ class SubcategoryBuckets extends AsyncNotifier<SubcategoryBucketMap> {
     await ref
         .read(kvCacheStoreProvider)
         .write(tenantId, subcategoryBucketsSettingKey, jsonEncode(next));
-    state = AsyncData(next);
+    state = AsyncData(
+      parseSubcategoryBuckets(next, ref.read(customBudgetsProvider)),
+    );
   }
 }
 

@@ -7,9 +7,12 @@ import '../../../core/error/error_mapper.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/providers/providers.dart';
 import '../../../data/local/kv_cache_store.dart';
+import '../../categories/data/category_settings.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../domain/budget_buckets.dart';
+import '../domain/custom_budgets.dart';
+import 'custom_budgets.dart' show customBudgetsProvider;
 
 /// Which budget jar each expense category counts in, where the workspace chose
 /// something other than the default: `{category: bucket}` in `tenant_settings`
@@ -36,7 +39,7 @@ class SupabaseCategoryBucketsGateway implements CategoryBucketsGateway {
           .eq('tenant_id', tenantId)
           .eq('key', categoryBucketsSettingKey)
           .maybeSingle();
-      return parseCategoryBuckets(row?['value']);
+      return storedCategoryBuckets(row?['value']);
     } catch (error, stack) {
       throw mapError(error, stack);
     }
@@ -75,8 +78,15 @@ class CategoryBuckets extends AsyncNotifier<Map<String, String>> {
     if (tenantId == null) return const {};
     ref.watch(syncEngineProvider.select((s) => s.lastSyncedAt));
     final store = ref.watch(kvCacheStoreProvider);
+    final own = ref.watch(
+      categorySettingProvider(customBudgetsSettingKey).future,
+    );
+    final online = ref.watch(isOnlineProvider);
+    // Before anything is shown: without the workspace's own jars, what counts
+    // in them would fall back to its default.
+    final customs = parseCustomBudgets(await own);
 
-    if (ref.watch(isOnlineProvider)) {
+    if (online) {
       try {
         final value = await ref
             .read(categoryBucketsGatewayProvider)
@@ -86,7 +96,7 @@ class CategoryBuckets extends AsyncNotifier<Map<String, String>> {
           categoryBucketsSettingKey,
           jsonEncode(value),
         );
-        return value;
+        return parseCategoryBuckets(value, customs);
       } on Failure {
         // fall through to cache
       }
@@ -94,7 +104,7 @@ class CategoryBuckets extends AsyncNotifier<Map<String, String>> {
     final cached = await store.read(tenantId, categoryBucketsSettingKey);
     return cached == null
         ? const {}
-        : parseCategoryBuckets(jsonDecode(cached));
+        : parseCategoryBuckets(jsonDecode(cached), customs);
   }
 
   /// Counts [category] in [bucket] for the whole workspace, past entries
@@ -124,7 +134,9 @@ class CategoryBuckets extends AsyncNotifier<Map<String, String>> {
     await ref
         .read(kvCacheStoreProvider)
         .write(tenantId, categoryBucketsSettingKey, jsonEncode(next));
-    state = AsyncData(next);
+    state = AsyncData(
+      parseCategoryBuckets(next, ref.read(customBudgetsProvider)),
+    );
   }
 }
 
