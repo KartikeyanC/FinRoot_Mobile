@@ -1,12 +1,16 @@
+import 'package:finroot_mobile/core/money/money.dart';
 import 'package:finroot_mobile/design/design.dart';
+import 'package:finroot_mobile/domain/constants.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
 import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
+import 'package:finroot_mobile/features/budget/data/custom_budgets.dart';
 import 'package:finroot_mobile/features/budget/data/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
 import 'package:finroot_mobile/features/quick_add/domain/quick_add_draft.dart';
 import 'package:finroot_mobile/features/quick_add/presentation/quick_add_sheet.dart';
+import 'package:finroot_mobile/features/transactions/domain/transaction.dart';
 import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
 import 'package:finroot_mobile/features/workspace/domain/membership.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +18,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Buckets extends CategoryBuckets {
+  _Buckets([this.initial = const {}]);
+  final Map<String, String> initial;
+
   @override
-  Future<Map<String, String>> build() async => const {};
+  Future<Map<String, String>> build() async => initial;
+
+  @override
+  Future<void> setBucket(String category, String bucket) async =>
+      state = AsyncData({...state.value!, category: bucket});
 }
 
 class _SubBuckets extends SubcategoryBuckets {
@@ -37,8 +48,11 @@ class _Custom extends CustomExpenseCategories {
 }
 
 class _CustomSubs extends CustomSubcategories {
+  _CustomSubs([this.initial = const {}]);
+  final Map<String, List<String>> initial;
+
   @override
-  Future<Map<String, List<String>>> build() async => const {};
+  Future<Map<String, List<String>>> build() async => initial;
 
   @override
   Future<String> add(String group, String name) async {
@@ -53,6 +67,10 @@ class _CustomSubs extends CustomSubcategories {
 Future<void> _pump(
   WidgetTester tester, {
   QuickAddKind kind = QuickAddKind.expense,
+  List<String> budgets = const [],
+  Map<String, String> choices = const {},
+  Map<String, List<String>> customSubs = const {},
+  TransactionEntity? editing,
 }) async {
   tester.view.physicalSize = const Size(800, 2400);
   tester.view.devicePixelRatio = 1;
@@ -63,14 +81,25 @@ Future<void> _pump(
         currentRoleProvider.overrideWithValue(WorkspaceRole.owner),
         currentTenantIdProvider.overrideWithValue('t1'),
         workspaceAccountsProvider.overrideWith((ref) => Stream.value([])),
-        categoryBucketsProvider.overrideWith(_Buckets.new),
+        customBudgetsProvider.overrideWithValue(budgets),
+        categoryBucketsProvider.overrideWith(() => _Buckets(choices)),
         subcategoryBucketsProvider.overrideWith(_SubBuckets.new),
         customExpenseCategoriesProvider.overrideWith(_Custom.new),
-        customSubcategoriesProvider.overrideWith(_CustomSubs.new),
+        customSubcategoriesProvider.overrideWith(
+          () => _CustomSubs(customSubs),
+        ),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
-        home: Scaffold(body: QuickAddSheet(initialKind: kind)),
+        home: Scaffold(
+          // Already loaded when the sheet opens, as after the first time.
+          body: Consumer(
+            builder: (_, ref, _) =>
+                ref.watch(customSubcategoriesProvider).hasValue
+                ? QuickAddSheet(initialKind: kind, editing: editing)
+                : const SizedBox(),
+          ),
+        ),
       ),
     ),
   );
@@ -133,6 +162,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Bakery'), findsOneWidget);
     expect(find.text('Counts in Wants (Play)'), findsOneWidget);
+  });
+
+  final snacks = TransactionEntity(
+    id: 'e1',
+    type: TxnType.expense,
+    amount: Money.parse('250'),
+    category: 'Food & Dining',
+    description: 'Snacks · tea',
+    occurredAt: DateTime(2026, 12, 2),
+  );
+
+  testWidgets('a new, empty budget is offered when editing an expense', (
+    tester,
+  ) async {
+    await _pump(tester, budgets: ['Responsibility'], editing: snacks);
+    await _tap(tester, 'Responsibility');
+    expect(find.textContaining('Nothing counts in Responsibility yet'),
+        findsOneWidget);
+    // Nothing to narrow to, so every category can still be picked.
+    expect(find.text('Shopping'), findsOneWidget);
+    expect(find.text('Rent'), findsOneWidget);
+  });
+
+  testWidgets('what an edited expense counts in can be changed there', (
+    tester,
+  ) async {
+    await _pump(tester, budgets: ['Responsibility'], editing: snacks);
+    expect(find.text('Counts in Needs'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('entry-change-budget')));
+    await tester.pumpAndSettle();
+    expect(find.text('Snacks counts in'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pick-bucket-Responsibility')));
+    await tester.pumpAndSettle();
+    expect(find.text('Counts in Responsibility'), findsOneWidget);
+  });
+
+  testWidgets('without a subcategory, the whole category is changed', (
+    tester,
+  ) async {
+    await _pump(tester, budgets: ['Responsibility']);
+    await _tap(tester, 'Rent');
+    await tester.tap(find.byKey(const Key('entry-change-budget')));
+    await tester.pumpAndSettle();
+    expect(find.text('Rent counts in'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pick-bucket-Responsibility')));
+    await tester.pumpAndSettle();
+    expect(find.text('Counts in Responsibility'), findsOneWidget);
+  });
+
+  testWidgets('a main category of the web moved to a budget is offered there', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      budgets: ['Responsibility'],
+      choices: {'Debt & Shared Tabs': 'Responsibility'},
+    );
+    expect(find.text('Debt & Shared Tabs'), findsNothing);
+    await _tap(tester, 'Responsibility');
+    expect(find.text('Rent'), findsNothing);
+    // By text: an only pill shares its semantics with the field around it.
+    await tester.tap(find.text('Debt & Shared Tabs'));
+    await tester.pumpAndSettle();
+    expect(find.text('Family Support'), findsOneWidget);
+    expect(find.text('Counts in Responsibility'), findsOneWidget);
+  });
+
+  testWidgets('editing knows your own subcategory when it was loaded before', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      customSubs: {
+        'Food & Dining': ['Bakery'],
+      },
+      editing: TransactionEntity(
+        id: 'e2',
+        type: TxnType.expense,
+        amount: Money.parse('60'),
+        category: 'Food & Dining',
+        description: 'Bakery · bread',
+        occurredAt: DateTime(2026, 12, 2),
+      ),
+    );
+    expect(find.text('Bakery · bread'), findsNothing);
+    expect(find.widgetWithText(TextFormField, 'bread'), findsOneWidget);
   });
 
   testWidgets('income has no budget filter', (tester) async {

@@ -479,6 +479,19 @@ void main() {
       );
     });
 
+    testWidgets('a new budget is offered while empty, with every category', (tester) async {
+      await _pump(tester, settings: {
+        'custom_budgets': ['Responsibility'],
+      });
+      await tester.pumpAndSettle();
+      await show(tester, 'Responsibility');
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Shopping'), findsOneWidget);
+      await _tap(tester, find.text('Food'));
+      await tester.pumpAndSettle();
+      expect(find.text('Food · Needs'), findsOneWidget);
+    });
+
     testWidgets('a budget with nothing in the row is not offered', (tester) async {
       await _pump(tester);
       await tester.pumpAndSettle();

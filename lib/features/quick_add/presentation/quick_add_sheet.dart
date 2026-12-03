@@ -14,6 +14,7 @@ import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
 import '../../budget/domain/subcategory_buckets.dart';
+import '../../budget/presentation/bucket_picker_sheet.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
@@ -88,7 +89,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       _kind = QuickAddKind.values.byName(e.type.name);
       _amount.text = e.amount.amount.toString();
       final split = _kind == QuickAddKind.expense
-          ? splitDescription(e.description, subOptionsFor(e.category, const {}))
+          ? splitDescription(
+              e.description,
+              // Already loaded, usually; if not, [_rehydrateSub] follows up.
+              subOptionsFor(
+                e.category,
+                ref.read(customSubcategoriesProvider).value ?? const {},
+              ),
+            )
           : (sub: null, note: e.description ?? '');
       _sub = split.sub;
       _note.text = split.note;
@@ -501,7 +509,10 @@ class _EntryForm extends ConsumerWidget {
     // The categories with anything in a budget, and their subcategories there.
     Map<String, List<String>> inBucket(String b) => {
       for (final i in bucketContents(
-        visible,
+        {
+          ...visible,
+          ...webCategoriesIn(b, visible, hidden, choices, subChoices),
+        },
         (c) => subOptionsFor(c, subStore, hidden: hiddenSubs),
         b,
         choices,
@@ -509,7 +520,10 @@ class _EntryForm extends ConsumerWidget {
       ))
         i.name: i.subs,
     };
-    final only = isExpense && bucket != null ? inBucket(bucket!) : null;
+    final counted = isExpense && bucket != null ? inBucket(bucket!) : null;
+    // An empty budget narrows nothing: its first category has to be picked.
+    final isEmpty = counted?.isEmpty ?? false;
+    final only = isEmpty ? null : counted;
     final countsIn = isExpense && category != null
         ? bucketForSub(category!, sub, choices, subChoices)
         : null;
@@ -527,13 +541,26 @@ class _EntryForm extends ConsumerWidget {
             key: const Key('entry-budget-filter'),
             options: [
               const FilterPill(null, 'All'),
-              for (final b in bucketsNeedsFirst(customBudgets))
-                if (b == bucket || inBucket(b).isNotEmpty)
-                  FilterPill(b, bucketLabel(b)),
+              for (final b in offeredBuckets(
+                customBudgets,
+                (b) => b == bucket || inBucket(b).isNotEmpty,
+              ))
+                FilterPill(b, bucketLabel(b)),
             ],
             selected: bucket,
             onSelected: onBucket,
           ),
+          if (isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.sm),
+              child: Text(
+                'Nothing counts in ${bucketLabel(bucket!)} yet. Pick a '
+                'category, then tap Change to count it there.',
+                style: AppTypography.label.copyWith(
+                  color: context.palette.muted,
+                ),
+              ),
+            ),
           const SizedBox(height: AppSpacing.lg),
         ],
         const _Label('Category'),
@@ -549,8 +576,7 @@ class _EntryForm extends ConsumerWidget {
               _PillWrap(
                 options: [
                   for (final c in {
-                    for (final c in visible)
-                      if (only == null || only.containsKey(c)) c,
+                    if (only == null) ...visible else ...only.keys,
                     // An edited row keeps a category this list doesn't know
                     // (e.g. one since removed on the web) instead of breaking
                     // the picker.
@@ -607,13 +633,41 @@ class _EntryForm extends ConsumerWidget {
           ),
         if (countsIn != null)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpacing.md),
-            child: Text(
-              countsIn != bucket && (only?[category]?.isNotEmpty ?? false)
-                  ? 'Counts in ${bucketLabel(countsIn)}. Pick a subcategory to '
-                        'count it in ${bucketLabel(bucket!)}.'
-                  : 'Counts in ${bucketLabel(countsIn)}',
-              style: AppTypography.label.copyWith(color: context.palette.muted),
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    countsIn != bucket && (only?[category]?.isNotEmpty ?? false)
+                        ? 'Counts in ${bucketLabel(countsIn)}. Pick a '
+                              'subcategory to count it in '
+                              '${bucketLabel(bucket!)}.'
+                        : 'Counts in ${bucketLabel(countsIn)}',
+                    style: AppTypography.label.copyWith(
+                      color: context.palette.muted,
+                    ),
+                  ),
+                ),
+                // For every expense filed the same way, like Budget → What
+                // counts where; the sheet it opens says what is being moved.
+                TextButton(
+                  key: const Key('entry-change-budget'),
+                  onPressed: () => sub == null
+                      ? openBucketPicker(
+                          context,
+                          category: category!,
+                          current: countsIn,
+                        )
+                      : openSubBucketPicker(
+                          context,
+                          category: category!,
+                          categoryBucket: bucketForCategory(category, choices),
+                          sub: sub!,
+                          own: subChoices[subGroupFor(category!)]?[sub],
+                        ),
+                  child: const Text('Change'),
+                ),
+              ],
             ),
           ),
         const SizedBox(height: AppSpacing.lg),

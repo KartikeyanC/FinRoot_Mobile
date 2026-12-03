@@ -324,10 +324,13 @@ class _FloatingQuickAddScreenState
       for (final c in quickCategories)
         if (!hidden.contains(c.category)) c,
     ];
+    final row = {for (final c in quick) c.category, ...customs};
+    List<String> fromWeb(String b) =>
+        webCategoriesIn(b, row, hidden, choices, subChoices);
     // The row's categories with anything in a budget, and their subs there.
     Map<String, List<String>> inBucket(String b) => {
       for (final i in bucketContents(
-        {for (final c in quick) c.category, ...customs},
+        {...row, ...fromWeb(b)},
         subsOf,
         b,
         choices,
@@ -335,7 +338,15 @@ class _FloatingQuickAddScreenState
       ))
         i.name: i.subs,
     };
-    final only = _bucket == null ? null : inBucket(_bucket!);
+    final counted = _bucket == null ? null : inBucket(_bucket!);
+    // An empty budget narrows nothing: there would be no tile left to tap.
+    final only = (counted?.isEmpty ?? true) ? null : counted;
+    // The picked one stays when the filter that brought it is gone.
+    final others = {
+      ...customs,
+      if (_bucket != null) ...fromWeb(_bucket!),
+      ?_custom,
+    };
     // What is picked stays, whatever the filter.
     bool shows(String category) =>
         only == null || only.containsKey(category) || category == pickedCategory;
@@ -429,10 +440,12 @@ class _FloatingQuickAddScreenState
                                   child: _BudgetFilter(
                                     selected: _bucket,
                                     options: [
-                                      for (final b in bucketsNeedsFirst(customBudgets))
-                                        if (b == _bucket ||
-                                            inBucket(b).isNotEmpty)
-                                          b,
+                                      ...offeredBuckets(
+                                        customBudgets,
+                                        (b) =>
+                                            b == _bucket ||
+                                            inBucket(b).isNotEmpty,
+                                      ),
                                     ],
                                     onSelected: _saving
                                         ? null
@@ -471,7 +484,7 @@ class _FloatingQuickAddScreenState
                                     selected: identical(c, _category),
                                     onTap: () => _pickQuick(c),
                                   ),
-                              for (final name in customs)
+                              for (final name in others)
                                 if (shows(name))
                                   _CategoryTile(
                                     style: CategoryStyle.of(

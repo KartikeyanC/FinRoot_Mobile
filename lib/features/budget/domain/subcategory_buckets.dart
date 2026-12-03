@@ -158,6 +158,37 @@ List<String> bucketsNeedsFirst([List<String> customs = const []]) => [
     if (b != 'Needs' && b != 'Play') b,
 ];
 
+/// The web's main categories the workspace placed in [bucket] that the phone's
+/// own list, [visible], lacks (Debt & Shared Tabs): without them, what counts
+/// there could not be picked. One whose subcategories show under a short name
+/// in [visible] (Rent, for Housing & Utilities) is left out unless it was moved
+/// itself.
+List<String> webCategoriesIn(
+  String bucket,
+  Iterable<String> visible,
+  Set<String> hidden,
+  Map<String, String> choices,
+  SubcategoryBucketMap subChoices,
+) => [
+  for (final g in kExpenseGroups)
+    if (!visible.contains(g.name) &&
+        !hidden.contains(g.name) &&
+        (choices[g.name] == bucket ||
+            ((subChoices[g.name]?.containsValue(bucket) ?? false) &&
+                !visible.any((c) => subGroupFor(c) == g.name))))
+      g.name,
+];
+
+/// The budgets a picker offers: those something counts in, and the workspace's
+/// own even while empty, since a new one always starts so.
+List<String> offeredBuckets(
+  List<String> customs,
+  bool Function(String bucket) used,
+) => [
+  for (final b in bucketsNeedsFirst(customs))
+    if (customs.contains(b) || used(b)) b,
+];
+
 /// One category in a jar: all of it, or only [subs] moved there out of another
 /// jar's category.
 typedef BucketItem = ({String name, bool whole, List<String> subs, int of});
