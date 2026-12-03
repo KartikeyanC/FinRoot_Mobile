@@ -4,7 +4,9 @@ import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
+import 'package:finroot_mobile/features/budget/data/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_buckets.dart';
+import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
@@ -83,6 +85,20 @@ class _FakeBuckets extends CategoryBuckets {
   }
 }
 
+/// Outside Food is moved to Wants; the rest of Food & Dining is in Needs.
+class _FakeSubBuckets extends SubcategoryBuckets {
+  @override
+  Future<SubcategoryBucketMap> build() async => const {
+    'Food & Dining': {'Outside Food': 'Play'},
+  };
+
+  @override
+  Future<void> setBucket(String category, String sub, String? bucket) async =>
+      state = AsyncData(
+        withSubcategoryBucket(state.value!, subGroupFor(category), sub, bucket),
+      );
+}
+
 /// Custom subcategories without Supabase.
 class _FakeSubs extends CustomSubcategories {
   @override
@@ -126,6 +142,7 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
         customExpenseCategoriesProvider.overrideWith(() => _FakeCustom(custom)),
         customSubcategoriesProvider.overrideWith(_FakeSubs.new),
         categoryBucketsProvider.overrideWith(_FakeBuckets.new),
+        subcategoryBucketsProvider.overrideWith(_FakeSubBuckets.new),
         categorySettingProvider.overrideWith((ref, key) async => settings[key]),
         currentRoleProvider.overrideWithValue(role),
         workspaceAccountsProvider.overrideWithValue(AsyncData(accounts)),
@@ -402,6 +419,76 @@ void main() {
     expect(find.text('Snacks'), findsNothing);
   });
 
+  group('the budget filter', () {
+    Future<void> show(WidgetTester tester, String budget) async {
+      await tester.tap(find.byKey(const Key('quick-log-budget')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PopupMenuItem<String>, budget));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Needs and Wants narrow both rows; All brings them back', (tester) async {
+      await _pump(tester, custom: ['Pets']);
+      await tester.pumpAndSettle();
+      await show(tester, 'Needs');
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Pets'), findsOneWidget);
+      expect(find.text('Shopping'), findsNothing);
+      await _tap(tester, find.text('Food'));
+      await tester.pumpAndSettle();
+      expect(find.text('Room Cooking / Groceries'), findsOneWidget);
+      expect(find.text('Outside Food'), findsNothing);
+      expect(find.text('Food · Needs'), findsOneWidget);
+
+      await show(tester, 'Wants (Play)');
+      expect(find.text('Shopping'), findsOneWidget);
+      expect(find.text('Bills'), findsNothing);
+      expect(find.text('Room Cooking / Groceries'), findsNothing);
+      // Food is listed for Outside Food only, so on its own it says Needs.
+      expect(find.text('Food · Needs'), findsOneWidget);
+      await _tap(tester, find.text('Outside Food'));
+      await tester.pumpAndSettle();
+      expect(find.text('Food › Outside Food · Wants (Play)'), findsOneWidget);
+
+      await show(tester, 'All budgets');
+      expect(find.text('Bills'), findsOneWidget);
+      expect(find.text('Food › Outside Food'), findsOneWidget);
+    });
+
+    testWidgets('what is added under Wants counts in Wants', (tester) async {
+      await _pump(tester);
+      await tester.pumpAndSettle();
+      await show(tester, 'Wants (Play)');
+      await _tap(tester, find.text('Food'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Add a subcategory to Food'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Bakery');
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+      expect(find.text('Food › Bakery · Wants (Play)'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('New').first);
+      await tester.tap(find.text('New').first);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const Key('new-category-bucket-Play')))
+            .selected,
+        isTrue,
+      );
+    });
+
+    testWidgets('a budget with nothing in the row is not offered', (tester) async {
+      await _pump(tester);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-log-budget')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(PopupMenuItem<String>, 'Needs'), findsOneWidget);
+      expect(find.widgetWithText(PopupMenuItem<String>, 'Agri'), findsNothing);
+    });
+  });
+
   testWidgets('the categories are one row that swipes sideways', (tester) async {
     await _pump(tester, custom: ['Petrol', 'Pets']);
     final row = find.byKey(const Key('quick-log-categories'));
@@ -472,6 +559,11 @@ void main() {
     tester.view.physicalSize = const Size(360, 804);
     tester.view.devicePixelRatio = 1;
     tester.view.padding = const FakeViewPadding(top: 36, bottom: 16);
+    await tester.pumpAndSettle();
+    // The widest label the budget menu can show, too.
+    await tester.tap(find.byKey(const Key('quick-log-budget')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Wants (Play)'));
     await tester.pumpAndSettle();
     await _tap(tester, find.text('Food'));
     await _tap(tester, _way('Debit'));

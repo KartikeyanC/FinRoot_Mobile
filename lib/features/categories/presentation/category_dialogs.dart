@@ -16,8 +16,15 @@ import '../domain/category_lists.dart';
 /// (the web dashboard uses it too); pops with the saved name. Shared by Quick
 /// Log and Settings → Categories.
 class NewCategoryDialog extends ConsumerStatefulWidget {
-  const NewCategoryDialog({super.key, this.kind = CategoryKind.expense});
+  const NewCategoryDialog({
+    super.key,
+    this.kind = CategoryKind.expense,
+    this.bucket,
+  });
   final CategoryKind kind;
+
+  /// The budget jar picked to start with; null: the first one.
+  final String? bucket;
 
   @override
   ConsumerState<NewCategoryDialog> createState() => _NewCategoryDialogState();
@@ -25,7 +32,7 @@ class NewCategoryDialog extends ConsumerStatefulWidget {
 
 class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
   final _name = TextEditingController();
-  String _bucket = kBudgetBuckets.first;
+  late String _bucket = widget.bucket ?? kBudgetBuckets.first;
   IncomeSort _sort = IncomeSort.active;
   String? _error;
   bool _busy = false;

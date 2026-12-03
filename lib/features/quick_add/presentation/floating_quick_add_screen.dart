@@ -9,6 +9,10 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../budget/data/category_buckets.dart';
+import '../../budget/data/subcategory_buckets.dart';
+import '../../budget/domain/budget_buckets.dart';
+import '../../budget/domain/subcategory_buckets.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
 import '../../categories/presentation/category_dialogs.dart';
@@ -141,6 +145,8 @@ class _FloatingQuickAddScreenState
   String? _custom;
   // Optional subcategory under the picked category; saved as `Sub · note`.
   String? _sub;
+  // Needs, Wants…: narrows the two rows to what counts there. Null shows all.
+  String? _bucket;
   // Optional: how it was paid, and the account the money left.
   PaidFrom? _paidFrom;
   String? _accountId;
@@ -207,7 +213,7 @@ class _FloatingQuickAddScreenState
   Future<void> _addCategory() async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => const NewCategoryDialog(),
+      builder: (_) => NewCategoryDialog(bucket: _bucket),
     );
     if (name != null && mounted) {
       setState(() {
@@ -232,7 +238,26 @@ class _FloatingQuickAddScreenState
       context: context,
       builder: (_) => _AddSubDialog(group: group),
     );
-    if (name != null && mounted) setState(() => _sub = name);
+    if (name == null || !mounted) return;
+    setState(() => _sub = name);
+    // Added while looking at one budget, so that is where it counts.
+    final category = _custom ?? _category?.category, bucket = _bucket;
+    if (category == null ||
+        bucket == null ||
+        bucketForCategory(
+              category,
+              ref.read(categoryBucketsProvider).value ?? const {},
+            ) ==
+            bucket) {
+      return;
+    }
+    try {
+      await ref
+          .read(subcategoryBucketsProvider.notifier)
+          .setBucket(category, name, bucket);
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = f.message);
+    }
   }
 
   void _pickQuick(QuickCategory c) => setState(() {
@@ -274,14 +299,12 @@ class _FloatingQuickAddScreenState
     final group = pickedCategory == null
         ? null
         : groupNameForCategory(pickedCategory);
-    final subs = pickedCategory == null
-        ? const <String>[]
-        : subOptionsFor(
-            pickedCategory,
-            ref.watch(customSubcategoriesProvider).value ??
-                const <String, List<String>>{},
-            hidden: ref.watch(hiddenSubcategoriesProvider),
-          );
+    final subStore =
+        ref.watch(customSubcategoriesProvider).value ??
+        const <String, List<String>>{};
+    final hiddenSubs = ref.watch(hiddenSubcategoriesProvider);
+    List<String> subsOf(String category) =>
+        subOptionsFor(category, subStore, hidden: hiddenSubs);
     // Settings → Categories: hidden ones leave the row, unless just picked.
     final hidden = ref.watch(hiddenCategoriesProvider(CategoryKind.expense));
     final customs = visibleCategories(
@@ -289,6 +312,37 @@ class _FloatingQuickAddScreenState
       hidden,
       keep: _custom,
     );
+
+    final choices =
+        ref.watch(categoryBucketsProvider).value ?? const <String, String>{};
+    final subChoices =
+        ref.watch(subcategoryBucketsProvider).value ??
+        const <String, Map<String, String>>{};
+    final quick = [
+      for (final c in quickCategories)
+        if (!hidden.contains(c.category)) c,
+    ];
+    // The row's categories with anything in a budget, and their subs there.
+    Map<String, List<String>> inBucket(String b) => {
+      for (final i in bucketContents(
+        {for (final c in quick) c.category, ...customs},
+        subsOf,
+        b,
+        choices,
+        subChoices,
+      ))
+        i.name: i.subs,
+    };
+    final only = _bucket == null ? null : inBucket(_bucket!);
+    // What is picked stays, whatever the filter.
+    bool shows(String category) =>
+        only == null || only.containsKey(category) || category == pickedCategory;
+    final onlySubs = only?[pickedCategory];
+    final subs = [
+      if (pickedCategory != null)
+        for (final s in subsOf(pickedCategory))
+          if (onlySubs == null || onlySubs.contains(s) || s == _sub) s,
+    ];
     final accounts =
         ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[];
     final how = _paidFrom;
@@ -297,11 +351,16 @@ class _FloatingQuickAddScreenState
 
     // What the save will file under, said before the tap rather than after:
     // "no pick" used to save as Other without a word.
-    final summary = pickedLabel == null
+    final filedUnder = pickedLabel == null
         ? 'No category · saves as Other'
         : _sub == null
         ? pickedLabel
         : '$pickedLabel › $_sub';
+    // With a filter on, also where it really counts: Food & Dining shows under
+    // Wants for its one subcategory there, but on its own counts in Needs.
+    final summary = _bucket == null
+        ? filedUnder
+        : '$filedUnder · ${bucketLabel(bucketForSub(pickedCategory ?? uncategorised, _sub, choices, subChoices))}';
 
     return Material(
       type: MaterialType.transparency,
@@ -347,11 +406,40 @@ class _FloatingQuickAddScreenState
                             margin: const EdgeInsets.all(4),
                             child: Row(
                             children: [
-                              Expanded(
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 150,
+                                ),
                                 child: Text(
                                   'Quick log',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: AppTypography.title.copyWith(
                                     color: palette.ink,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  heightFactor: 1,
+                                  child: _BudgetFilter(
+                                    selected: _bucket,
+                                    options: [
+                                      for (final b in kBucketsNeedsFirst)
+                                        if (b == _bucket ||
+                                            inBucket(b).isNotEmpty)
+                                          b,
+                                    ],
+                                    onSelected: _saving
+                                        ? null
+                                        : (b) {
+                                            setState(() => _bucket = b);
+                                            if (_categoryScroll.hasClients) {
+                                              _categoryScroll.jumpTo(0);
+                                            }
+                                          },
                                   ),
                                 ),
                               ),
@@ -368,8 +456,8 @@ class _FloatingQuickAddScreenState
                           _CategoryRow(
                             controller: _categoryScroll,
                             children: [
-                              for (final c in quickCategories)
-                                if (!hidden.contains(c.category))
+                              for (final c in quick)
+                                if (shows(c.category))
                                   _CategoryTile(
                                     icon: c.icon,
                                     style: CategoryStyle.of(
@@ -382,16 +470,17 @@ class _FloatingQuickAddScreenState
                                     onTap: () => _pickQuick(c),
                                   ),
                               for (final name in customs)
-                                _CategoryTile(
-                                  style: CategoryStyle.of(
-                                    context,
-                                    name,
-                                    TxnType.expense,
+                                if (shows(name))
+                                  _CategoryTile(
+                                    style: CategoryStyle.of(
+                                      context,
+                                      name,
+                                      TxnType.expense,
+                                    ),
+                                    label: name,
+                                    selected: name == _custom,
+                                    onTap: () => _pickCustom(name),
                                   ),
-                                  label: name,
-                                  selected: name == _custom,
-                                  onTap: () => _pickCustom(name),
-                                ),
                               _CategoryTile(
                                 icon: Icons.add_rounded,
                                 label: 'Add category',
@@ -610,6 +699,84 @@ class _Panel extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: child,
+      ),
+    );
+  }
+}
+
+/// Narrows the card to one budget. A menu in the title row rather than a row
+/// of pills: the card has no height to spare on a small phone.
+class _BudgetFilter extends StatelessWidget {
+  const _BudgetFilter({
+    required this.selected,
+    required this.options,
+    required this.onSelected,
+  });
+
+  final String? selected;
+  final List<String> options;
+
+  /// Null turns the menu off.
+  final ValueChanged<String?>? onSelected;
+
+  // A menu reads a null value as "dismissed", so All needs one of its own.
+  static const _all = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final on = selected != null;
+    final ink = on ? palette.accentText : palette.ink;
+    return PopupMenuButton<String>(
+      key: const Key('quick-log-budget'),
+      tooltip: 'Show one budget',
+      enabled: onSelected != null,
+      initialValue: selected ?? _all,
+      onSelected: (b) => onSelected?.call(b == _all ? null : b),
+      itemBuilder: (_) => [
+        const PopupMenuItem(value: _all, child: Text('All budgets')),
+        for (final b in options)
+          PopupMenuItem(value: b, child: Text(bucketLabel(b))),
+      ],
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44, maxWidth: 170),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: on ? palette.tint : palette.card,
+              shape: StadiumBorder(
+                side: BorderSide(color: on ? palette.accent : palette.line),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                6,
+                AppSpacing.sm,
+                6,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      on ? bucketLabel(selected!) : 'All budgets',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.label.copyWith(
+                        fontSize: 13,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+                  Icon(Icons.expand_more_rounded, size: 18, color: ink),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
