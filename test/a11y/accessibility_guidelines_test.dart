@@ -11,6 +11,7 @@ import 'package:finroot_mobile/features/auth/presentation/auth_screen.dart';
 import 'package:finroot_mobile/features/budget/application/budget_providers.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_spend.dart';
 import 'package:finroot_mobile/features/budget/presentation/budget_screen.dart';
+import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
@@ -241,6 +242,7 @@ void main() {
           currentTenantIdProvider.overrideWithValue('t1'),
           currentUserIdProvider.overrideWithValue('u1'),
           customExpenseCategoriesProvider.overrideWith(_NoCustomCategories.new),
+          categorySettingProvider.overrideWith((ref, key) async => null),
           customSubcategoriesProvider.overrideWith(_NoCustomSubs.new),
           workspaceAccountsProvider.overrideWith(
             (ref) => Stream.value(const []),

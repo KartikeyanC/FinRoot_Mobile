@@ -5,6 +5,7 @@ import 'package:finroot_mobile/features/accounts/application/accounts_providers.
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_buckets.dart';
+import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
@@ -109,6 +110,7 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
   List<String> custom = const [],
   List<AccountEntity> accounts = _banks,
   WorkspaceRole role = WorkspaceRole.owner,
+  Map<String, Object> settings = const {},
 }) async {
   late _FakeQuickAdd fake;
   final closed = <int>[];
@@ -124,6 +126,7 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
         customExpenseCategoriesProvider.overrideWith(() => _FakeCustom(custom)),
         customSubcategoriesProvider.overrideWith(_FakeSubs.new),
         categoryBucketsProvider.overrideWith(_FakeBuckets.new),
+        categorySettingProvider.overrideWith((ref, key) async => settings[key]),
         currentRoleProvider.overrideWithValue(role),
         workspaceAccountsProvider.overrideWithValue(AsyncData(accounts)),
         quickLogAfterSaveProvider.overrideWithValue(() async => events.add('pushed')),
@@ -373,6 +376,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('New category'), findsOneWidget);
     expect(find.text('Counts in'), findsNothing);
+  });
+
+  testWidgets('categories and subcategories hidden in Settings are left out', (tester) async {
+    await _pump(
+      tester,
+      custom: ['Petrol', 'Pets'],
+      settings: {
+        hiddenCategoriesKey: {
+          'income': <String>[],
+          'expense': ['Entertainment', 'Pets'],
+        },
+        hiddenSubcategoriesKey: {
+          'Food & Dining': ['Snacks'],
+        },
+      },
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Petrol'), findsOneWidget);
+    expect(find.text('Pets'), findsNothing);
+    expect(find.text('Entertainment'), findsNothing);
+    await _tap(tester, find.text('Food'));
+    await tester.pumpAndSettle();
+    expect(find.text('Outside Food'), findsOneWidget);
+    expect(find.text('Snacks'), findsNothing);
   });
 
   testWidgets('the categories are one row that swipes sideways', (tester) async {

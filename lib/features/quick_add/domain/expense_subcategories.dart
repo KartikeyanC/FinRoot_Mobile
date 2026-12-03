@@ -171,11 +171,23 @@ List<String> customSubsFor(String category, Map<String, List<String>> store) {
 }
 
 /// Chips to show for [category]: the person's own subs first, then built-ins,
-/// de-duplicated case-insensitively (first wins).
-List<String> subOptionsFor(String category, Map<String, List<String>> store) =>
-    groupNameForCategory(category) == null
-    ? const []
-    : _dedupe([...customSubsFor(category, store), ...builtInSubsFor(category)]);
+/// de-duplicated case-insensitively (first wins). [hidden] leaves out built-in
+/// ones the workspace switched off (Settings → Categories); reading an old
+/// entry passes none, so its subcategory is still recognised.
+List<String> subOptionsFor(
+  String category,
+  Map<String, List<String>> store, {
+  Map<String, List<String>> hidden = const {},
+}) {
+  final group = groupNameForCategory(category);
+  if (group == null) return const [];
+  final off = hidden[group] ?? const <String>[];
+  return _dedupe([
+    ...customSubsFor(category, store),
+    for (final s in builtInSubsFor(category))
+      if (!off.contains(s)) s,
+  ]);
+}
 
 List<String> _dedupe(Iterable<String> items) {
   final seen = <String>{};

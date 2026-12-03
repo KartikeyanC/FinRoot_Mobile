@@ -14,6 +14,18 @@ import '../domain/budget_buckets.dart';
 Future<void> openCategoryBuckets(BuildContext context) => Navigator.of(context)
     .push(MaterialPageRoute<void>(builder: (_) => const CategoryBucketsScreen()));
 
+/// Picks the jar [category] counts in, for the whole workspace.
+Future<void> openBucketPicker(
+  BuildContext context, {
+  required String category,
+  required String current,
+}) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _BucketSheet(category: category, current: current),
+);
+
 /// Budget → What counts where: the jar each expense category is counted in.
 /// The same choices as the web's Budget page, shared by the whole workspace.
 class CategoryBucketsScreen extends ConsumerWidget {
@@ -78,14 +90,10 @@ class CategoryBucketsScreen extends ConsumerWidget {
                   subtitle: 'Counts in ${bucketForCategory(name, choices)}',
                   chevron: canEdit,
                   onTap: canEdit
-                      ? () => showModalBottomSheet<void>(
-                          context: context,
-                          isScrollControlled: true,
-                          useSafeArea: true,
-                          builder: (_) => _BucketSheet(
-                            category: name,
-                            current: bucketForCategory(name, choices),
-                          ),
+                      ? () => openBucketPicker(
+                          context,
+                          category: name,
+                          current: bucketForCategory(name, choices),
                         )
                       : null,
                 ),

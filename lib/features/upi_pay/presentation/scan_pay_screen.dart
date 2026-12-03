@@ -12,6 +12,8 @@ import '../../../core/money/money_format.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../../navigation/quick_add_entry.dart';
+import '../../categories/data/category_settings.dart';
+import '../../categories/domain/category_lists.dart';
 import '../../quick_add/application/quick_add_controller.dart';
 import '../../quick_add/data/custom_categories.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
@@ -369,9 +371,11 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
             for (final c in {
               // A remembered custom category still shows before they load.
               ?_category,
-              ...kExpenseCategories,
-              ...ref.watch(customExpenseCategoriesProvider).value ??
-                  const <String>[],
+              ...visibleCategories([
+                ...kExpenseCategories,
+                ...ref.watch(customExpenseCategoriesProvider).value ??
+                    const <String>[],
+              ], ref.watch(hiddenCategoriesProvider(CategoryKind.expense))),
             })
               ChoiceChip(
                 key: ValueKey('scan-pay-category-$c'),

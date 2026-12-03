@@ -9,12 +9,12 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
-import '../../budget/data/category_buckets.dart';
-import '../../budget/domain/budget_buckets.dart';
+import '../../categories/data/category_settings.dart';
+import '../../categories/domain/category_lists.dart';
+import '../../categories/presentation/category_dialogs.dart';
 import '../../sync/application/background_sync.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../transactions/presentation/widgets/category_style.dart';
-import '../../workspace/application/workspace_providers.dart';
 import '../application/quick_add_controller.dart';
 import '../data/custom_categories.dart';
 import '../data/custom_subcategories.dart';
@@ -207,7 +207,7 @@ class _FloatingQuickAddScreenState
   Future<void> _addCategory() async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) => const _AddCategoryDialog(),
+      builder: (_) => const NewCategoryDialog(),
     );
     if (name != null && mounted) {
       setState(() {
@@ -280,9 +280,15 @@ class _FloatingQuickAddScreenState
             pickedCategory,
             ref.watch(customSubcategoriesProvider).value ??
                 const <String, List<String>>{},
+            hidden: ref.watch(hiddenSubcategoriesProvider),
           );
-    final customs =
-        ref.watch(customExpenseCategoriesProvider).value ?? const <String>[];
+    // Settings → Categories: hidden ones leave the row, unless just picked.
+    final hidden = ref.watch(hiddenCategoriesProvider(CategoryKind.expense));
+    final customs = visibleCategories(
+      ref.watch(customExpenseCategoriesProvider).value ?? const <String>[],
+      hidden,
+      keep: _custom,
+    );
     final accounts =
         ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[];
     final how = _paidFrom;
@@ -363,17 +369,18 @@ class _FloatingQuickAddScreenState
                             controller: _categoryScroll,
                             children: [
                               for (final c in quickCategories)
-                                _CategoryTile(
-                                  icon: c.icon,
-                                  style: CategoryStyle.of(
-                                    context,
-                                    c.category,
-                                    TxnType.expense,
+                                if (!hidden.contains(c.category))
+                                  _CategoryTile(
+                                    icon: c.icon,
+                                    style: CategoryStyle.of(
+                                      context,
+                                      c.category,
+                                      TxnType.expense,
+                                    ),
+                                    label: c.label,
+                                    selected: identical(c, _category),
+                                    onTap: () => _pickQuick(c),
                                   ),
-                                  label: c.label,
-                                  selected: identical(c, _category),
-                                  onTap: () => _pickQuick(c),
-                                ),
                               for (final name in customs)
                                 _CategoryTile(
                                   style: CategoryStyle.of(
@@ -1066,126 +1073,3 @@ class _AddSubDialogState extends ConsumerState<_AddSubDialog> {
   }
 }
 
-/// Name a new expense category and the budget jar it counts in. Both are saved
-/// for the whole workspace (the web dashboard uses them too); pops with the
-/// saved name.
-class _AddCategoryDialog extends ConsumerStatefulWidget {
-  const _AddCategoryDialog();
-
-  @override
-  ConsumerState<_AddCategoryDialog> createState() => _AddCategoryDialogState();
-}
-
-class _AddCategoryDialogState extends ConsumerState<_AddCategoryDialog> {
-  final _name = TextEditingController();
-  String _bucket = kBudgetBuckets.first;
-  String? _error;
-  bool _busy = false;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    super.dispose();
-  }
-
-  Future<void> _add() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    try {
-      final saved = await ref
-          .read(customExpenseCategoriesProvider.notifier)
-          .add(_name.text);
-      final choices = ref.read(categoryBucketsProvider).value ?? const {};
-      if (bucketForCategory(saved, choices) != _bucket) {
-        try {
-          await ref
-              .read(categoryBucketsProvider.notifier)
-              .setBucket(saved, _bucket);
-        } on Failure {
-          // The category itself is saved, so this is not a reason to stop.
-          messenger?.showSnackBar(
-            SnackBar(
-              content: Text(
-                '"$saved" was added, but it counts in '
-                '${bucketForCategory(saved, choices)} for now. Change it in Budget.',
-              ),
-            ),
-          );
-        }
-      }
-      if (mounted) Navigator.of(context).pop(saved);
-    } on Failure catch (f) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _error = f.message;
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Only an owner or admin may save workspace settings, this one included.
-    final canChoose = ref.watch(currentRoleProvider)?.canWrite ?? false;
-    // Loaded now, so [_add] can compare with it.
-    if (canChoose) ref.watch(categoryBucketsProvider);
-    return AlertDialog(
-      title: const Text('New category'),
-      scrollable: true,
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            controller: _name,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            maxLength: 40,
-            onSubmitted: (_) => _busy ? null : _add(),
-            decoration: InputDecoration(
-              labelText: 'Name',
-              hintText: 'e.g. Petrol, Pets, Gifts',
-              errorText: _error,
-            ),
-          ),
-          if (canChoose) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              'Counts in',
-              style: AppTypography.label.copyWith(color: context.palette.muted),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Wrap(
-              spacing: AppSpacing.sm,
-              children: [
-                for (final b in kBudgetBuckets)
-                  ChoiceChip(
-                    key: Key('new-category-bucket-$b'),
-                    label: Text(b),
-                    selected: _bucket == b,
-                    onSelected: _busy
-                        ? null
-                        : (_) => setState(() => _bucket = b),
-                  ),
-              ],
-            ),
-          ],
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: _busy ? null : () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: _busy ? null : _add,
-          child: Text(_busy ? 'Adding…' : 'Add'),
-        ),
-      ],
-    );
-  }
-}

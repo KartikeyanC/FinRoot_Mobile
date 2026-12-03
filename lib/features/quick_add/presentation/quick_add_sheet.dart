@@ -9,6 +9,8 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../categories/data/category_settings.dart';
+import '../../categories/domain/category_lists.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../workspace/application/workspace_providers.dart';
@@ -311,7 +313,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           category: _category,
                           customCategories: _kind == QuickAddKind.expense
                               ? ref.watch(customExpenseCategoriesProvider).value ?? const []
-                              : const [],
+                              : ref.watch(customIncomeCategoriesProvider),
+                          hidden: ref.watch(
+                            hiddenCategoriesProvider(
+                              _kind == QuickAddKind.expense
+                                  ? CategoryKind.expense
+                                  : CategoryKind.income,
+                            ),
+                          ),
                           paymentMode: _paymentMode,
                           accountId: _accountId,
                           accounts: accounts,
@@ -394,6 +403,7 @@ class _EntryForm extends StatelessWidget {
     required this.note,
     required this.category,
     required this.customCategories,
+    required this.hidden,
     required this.paymentMode,
     required this.accountId,
     required this.accounts,
@@ -417,6 +427,9 @@ class _EntryForm extends StatelessWidget {
 
   /// The workspace's own categories (set on the web or from Quick Log).
   final List<String> customCategories;
+
+  /// Names switched off in Settings → Categories.
+  final Set<String> hidden;
   final String? paymentMode;
   final String? accountId;
   final List<AccountEntity> accounts;
@@ -455,8 +468,11 @@ class _EntryForm extends StatelessWidget {
               _PillWrap(
                 options: [
                   for (final c in {
-                    ...kind.categories,
-                    ...customCategories,
+                    ...visibleCategories(
+                      [...kind.categories, ...customCategories],
+                      hidden,
+                      keep: category,
+                    ),
                     // An edited row keeps a category this list doesn't know
                     // (e.g. one since removed on the web) instead of breaking
                     // the picker.
@@ -857,7 +873,7 @@ class _PillWrap extends StatelessWidget {
 
 /// "Subcategory" chips under the category: the person's own subs first, then
 /// the built-ins, then a "+ Add" chip. Optional - tap the chosen chip to clear.
-class _SubcategorySection extends StatelessWidget {
+class _SubcategorySection extends ConsumerWidget {
   const _SubcategorySection({
     super.key,
     required this.category,
@@ -876,12 +892,16 @@ class _SubcategorySection extends StatelessWidget {
   final ValueChanged<String> onRemove;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final customLower = {
       for (final c in customSubsFor(category, store)) c.toLowerCase(),
     };
-    final options = subOptionsFor(category, store);
+    final options = subOptionsFor(
+      category,
+      store,
+      hidden: ref.watch(hiddenSubcategoriesProvider),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.lg),
       child: Column(

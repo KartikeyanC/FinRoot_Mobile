@@ -7,6 +7,7 @@ import '../../../core/providers/providers.dart';
 import '../../../design/design.dart';
 import '../../app_lock/app_lock_settings.dart';
 import '../../auth/application/sign_out.dart';
+import '../../categories/presentation/categories_screen.dart';
 import '../../home/presentation/home_layout_screen.dart';
 import '../../investments/presentation/private_accounts.dart';
 import '../../more/presentation/workspace_row.dart';
@@ -98,6 +99,16 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: 'Choose and order the cards on Home',
             chevron: true,
             onTap: () => context.push(HomeLayoutScreen.route),
+          ),
+
+          const SectionTitle('Categories'),
+          ListRow(
+            key: const Key('settings-categories'),
+            icon: Icons.category_outlined,
+            title: 'Categories',
+            subtitle: 'Add, rename, hide or delete, with subcategories',
+            chevron: true,
+            onTap: () => openCategories(context),
           ),
 
           const SectionTitle('Notifications'),
