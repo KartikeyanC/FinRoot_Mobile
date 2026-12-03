@@ -3,11 +3,15 @@ import 'package:finroot_mobile/core/money/money.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
+import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
+import 'package:finroot_mobile/features/budget/domain/budget_buckets.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
 import 'package:finroot_mobile/features/quick_add/domain/quick_add_draft.dart';
 import 'package:finroot_mobile/features/quick_add/presentation/floating_quick_add_screen.dart';
+import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
+import 'package:finroot_mobile/features/workspace/domain/membership.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -67,6 +71,17 @@ class _FakeCustom extends CustomExpenseCategories {
   }
 }
 
+/// Where categories count, without Supabase.
+class _FakeBuckets extends CategoryBuckets {
+  @override
+  Future<Map<String, String>> build() async => const {};
+
+  @override
+  Future<void> setBucket(String category, String bucket) async {
+    state = AsyncData(withCategoryBucket(state.value ?? const {}, category, bucket));
+  }
+}
+
 /// Custom subcategories without Supabase.
 class _FakeSubs extends CustomSubcategories {
   @override
@@ -93,6 +108,7 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
   Failure? fail,
   List<String> custom = const [],
   List<AccountEntity> accounts = _banks,
+  WorkspaceRole role = WorkspaceRole.owner,
 }) async {
   late _FakeQuickAdd fake;
   final closed = <int>[];
@@ -107,6 +123,8 @@ Future<({_FakeQuickAdd quickAdd, List<int> closed, List<String> events})> _pump(
         quickAddControllerProvider.overrideWith((ref) => fake = _FakeQuickAdd(ref, fail: fail)),
         customExpenseCategoriesProvider.overrideWith(() => _FakeCustom(custom)),
         customSubcategoriesProvider.overrideWith(_FakeSubs.new),
+        categoryBucketsProvider.overrideWith(_FakeBuckets.new),
+        currentRoleProvider.overrideWithValue(role),
         workspaceAccountsProvider.overrideWithValue(AsyncData(accounts)),
         quickLogAfterSaveProvider.overrideWithValue(() async => events.add('pushed')),
       ],
@@ -330,6 +348,31 @@ void main() {
     await tester.tap(find.byKey(const Key('quick-log-save')));
     await tester.pump();
     expect(h.quickAdd.calls.single.category, 'Pets');
+  });
+
+  testWidgets('a new category is saved with the jar picked for it', (tester) async {
+    await _pump(tester);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FloatingQuickAddScreen)),
+    );
+    await _tap(tester, find.text('New'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Home people');
+    await tester.ensureVisible(find.byKey(const Key('new-category-bucket-Giving')));
+    await tester.tap(find.byKey(const Key('new-category-bucket-Giving')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home people'), findsWidgets);
+    expect(container.read(categoryBucketsProvider).value, {'Home people': 'Giving'});
+  });
+
+  testWidgets('a viewer is not offered the jar for a new category', (tester) async {
+    await _pump(tester, role: WorkspaceRole.viewer);
+    await _tap(tester, find.text('New'));
+    await tester.pumpAndSettle();
+    expect(find.text('New category'), findsOneWidget);
+    expect(find.text('Counts in'), findsNothing);
   });
 
   testWidgets('the categories are one row that swipes sideways', (tester) async {

@@ -7,9 +7,11 @@ import '../../../design/design.dart';
 import '../../accounts/presentation/wealth_kit.dart';
 import '../application/budget_editor_controller.dart';
 import '../application/budget_providers.dart';
+import '../data/category_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/budget_draft.dart';
 import '../domain/budget_spend.dart';
+import 'category_buckets_screen.dart';
 
 /// Set (or clear) what a bucket is allocated this month.
 Future<void> openAllocationSheet(BuildContext context, BudgetWithSpend b) {
@@ -75,6 +77,8 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
   Widget build(BuildContext context) {
     final bucket = widget.b.budget.bucket;
     final period = ref.watch(budgetPeriodProvider);
+    final choices = ref.watch(categoryBucketsProvider).value ?? const {};
+    final counted = categoriesForBucket(bucket, choices);
 
     return SheetFrame(
       formKey: _formKey,
@@ -99,6 +103,15 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
         );
       },
       extraActions: [
+        TextButton(
+          onPressed: _busy
+              ? null
+              : () {
+                  final navigator = Navigator.of(context)..pop();
+                  openCategoryBuckets(navigator.context);
+                },
+          child: const Text('Choose what counts here'),
+        ),
         if (_hasExisting)
           TextButton(
             onPressed: _busy
@@ -113,7 +126,18 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
           ),
       ],
       children: [
-        if (isNonExpenseBucket(bucket))
+        if (counted.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+            child: Text(
+              'Counts ${counted.join(', ')}.'
+              // The fallback jar: bucketForCategory sends the unplaced here.
+              '${bucket == 'Needs' ? ' Other and your own categories count '
+                        'here too, until you move them.' : ''}',
+              style: AppTypography.body.copyWith(color: context.palette.muted),
+            ),
+          ),
+        if (isNonExpenseBucket(bucket, choices))
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.lg),
             child: Text(

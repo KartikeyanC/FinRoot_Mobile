@@ -52,6 +52,7 @@ class BudgetWithSpend {
     required this.spent,
     required this.utilization,
     required this.remaining,
+    this.setAside,
   });
 
   final BudgetEntity budget;
@@ -59,14 +60,19 @@ class BudgetWithSpend {
   final int utilization;
   final Money remaining;
 
+  /// Whether this jar is money put away, given the workspace's own category
+  /// choices. Null: by the defaults.
+  final bool? setAside;
+
   bool get isOverBudget => remaining.amount < Decimal.zero;
-  bool get isNonExpense => isNonExpenseBucket(budget.bucket);
+  bool get isNonExpense => setAside ?? isNonExpenseBucket(budget.bucket);
 }
 
 List<BudgetWithSpend> foldBudgetSpend(
   List<BudgetEntity> budgets,
-  List<BudgetSpendRow>? rows,
-) {
+  List<BudgetSpendRow>? rows, [
+  Map<String, String> choices = const {},
+]) {
   final byBudget = <String, List<BudgetSpendRow>>{};
   for (final r in rows ?? const <BudgetSpendRow>[]) {
     (byBudget[r.budgetId] ??= []).add(r);
@@ -77,7 +83,9 @@ List<BudgetWithSpend> foldBudgetSpend(
       () {
         var spent = Decimal.zero;
         for (final r in byBudget[b.id] ?? const <BudgetSpendRow>[]) {
-          if (bucketForCategory(r.category) == b.bucket) spent += r.total;
+          if (bucketForCategory(r.category, choices) == b.bucket) {
+            spent += r.total;
+          }
         }
         final allocated = b.allocated.amount;
         return BudgetWithSpend(
@@ -87,6 +95,7 @@ List<BudgetWithSpend> foldBudgetSpend(
               ? (spent.toDouble() / allocated.toDouble() * 100).round()
               : 0,
           remaining: Money(allocated - spent),
+          setAside: isNonExpenseBucket(b.bucket, choices),
         );
       }(),
   ];

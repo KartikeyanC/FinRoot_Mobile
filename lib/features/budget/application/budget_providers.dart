@@ -11,6 +11,7 @@ import '../../sync/application/sync_engine.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../data/budget_gateways.dart';
 import '../data/budgets_repository.dart';
+import '../data/category_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/budget_spend.dart';
 
@@ -79,6 +80,7 @@ final budgetsWithSpendProvider = Provider<AsyncValue<List<BudgetWithSpend>>>((
 ) {
   final budgets = ref.watch(budgetsForPeriodProvider);
   final rows = ref.watch(budgetSpendRowsProvider).value;
+  final choices = ref.watch(categoryBucketsProvider).value ?? const {};
   final period = ref.watch(budgetPeriodProvider);
 
   return budgets.whenData((list) {
@@ -94,6 +96,6 @@ final budgetsWithSpendProvider = Provider<AsyncValue<List<BudgetWithSpend>>>((
               periodStart: period,
             ),
     ];
-    return foldBudgetSpend(full, rows);
+    return foldBudgetSpend(full, rows, choices);
   });
 }, name: 'budgetsWithSpend');

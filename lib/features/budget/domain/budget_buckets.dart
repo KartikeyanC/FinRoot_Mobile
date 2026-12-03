@@ -1,12 +1,17 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../domain/constants.dart';
+
 /// The category → bucket bridge, ported from the FinRoot **web** repo's
 /// `src/lib/budgetBuckets.ts` (single source of truth — ADR-0008;
 /// `budget_buckets_parity_test` pins it).
 ///
 /// Budgets use a 7-jar system; transactions carry everyday categories. This map
-/// is the one place that relationship lives. Unmapped categories (user-created,
-/// "Other") fall back to `Needs` so spending is never silently dropped.
+/// holds the defaults, for both the phone's short names and the main categories
+/// of the web's expense form. The workspace can move any category to another
+/// jar (Budget → What counts where); those choices are passed as `choices`.
+/// Unmapped categories (user-created, "Other") fall back to `Needs` until
+/// someone chooses, so spending is never silently dropped.
 const Map<String, String> kCategoryToBucket = {
   'Rent': 'Needs',
   'Utilities': 'Needs',
@@ -19,10 +24,45 @@ const Map<String, String> kCategoryToBucket = {
   'Travel': 'Play',
   'Subscriptions': 'Play',
   'Education': 'Education',
+  'Travel & Transport': 'Needs',
+  'Housing & Utilities': 'Needs',
+  'Healthcare & Wellness': 'Needs',
+  'Debt & Shared Tabs': 'Needs',
+  'Entertainment & Leisure': 'Play',
+  'Shopping & Personal': 'Play',
+  'Social & Celebrations': 'Play',
+  'Subscriptions & Memberships': 'Play',
+  'Education & Development': 'Education',
 };
 
-/// Buckets no expense category feeds — money set aside, not spent. Derived
-/// spend for them is legitimately zero and the UI should say so.
+/// Reads the stored `category_buckets` setting defensively: anything that is
+/// not a real jar is dropped (web `normalizeCategoryBuckets`).
+Map<String, String> parseCategoryBuckets(Object? value) {
+  if (value is! Map) return const {};
+  return {
+    for (final e in value.entries)
+      if (e.key is String &&
+          (e.key as String).trim().isNotEmpty &&
+          kBudgetBuckets.contains(e.value))
+        e.key as String: e.value as String,
+  };
+}
+
+/// [choices] with [category] moved to [bucket]; choosing the default again
+/// forgets the choice (web `withCategoryBucket`).
+Map<String, String> withCategoryBucket(
+  Map<String, String> choices,
+  String category,
+  String bucket,
+) {
+  final next = {...choices}..remove(category);
+  if (bucketForCategory(category) != bucket) next[category] = bucket;
+  return next;
+}
+
+/// Buckets no expense category feeds by default — money set aside, not spent.
+/// Derived spend for them is legitimately zero and the UI should say so. Once
+/// the workspace moves a category into one, it is spent from like the rest.
 const List<String> kNonExpenseBuckets = [
   'Financial Freedom',
   'Long-Term Savings',
@@ -30,18 +70,28 @@ const List<String> kNonExpenseBuckets = [
   'Agri',
 ];
 
-bool isNonExpenseBucket(String bucket) => kNonExpenseBuckets.contains(bucket);
+bool isNonExpenseBucket(
+  String bucket, [
+  Map<String, String> choices = const {},
+]) => kNonExpenseBuckets.contains(bucket) && !choices.containsValue(bucket);
 
-/// Which jar an expense category belongs to. Unknown / null / empty → `Needs`.
-String bucketForCategory(String? category) {
+/// Which jar an expense category belongs to: the workspace's own choice, then
+/// the default. Unknown / null / empty → `Needs`.
+String bucketForCategory(
+  String? category, [
+  Map<String, String> choices = const {},
+]) {
   if (category == null || category.isEmpty) return 'Needs';
-  return kCategoryToBucket[category] ?? 'Needs';
+  return choices[category] ?? kCategoryToBucket[category] ?? 'Needs';
 }
 
 /// Every category currently assigned to [bucket].
-List<String> categoriesForBucket(String bucket) => [
-  for (final e in kCategoryToBucket.entries)
-    if (e.value == bucket) e.key,
+List<String> categoriesForBucket(
+  String bucket, [
+  Map<String, String> choices = const {},
+]) => [
+  for (final c in {...kCategoryToBucket.keys, ...choices.keys})
+    if (bucketForCategory(c, choices) == bucket) c,
 ];
 
 /// The half-open period window `[start, end)` a budget row covers. Month
@@ -78,12 +128,13 @@ Decimal deriveSpent(
   String bucket,
   DateTime periodStart, [
   String period = 'monthly',
+  Map<String, String> choices = const {},
 ]) {
   final w = periodWindow(periodStart, period);
   var sum = Decimal.zero;
   for (final t in transactions) {
     if (t.type != 'expense') continue;
-    if (bucketForCategory(t.category) != bucket) continue;
+    if (bucketForCategory(t.category, choices) != bucket) continue;
     final at = t.occurredAt.toUtc();
     if (at.isBefore(w.start) || !at.isBefore(w.end)) continue;
     sum += t.amount;
