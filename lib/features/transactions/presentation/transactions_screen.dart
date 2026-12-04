@@ -10,6 +10,7 @@ import '../../../domain/constants.dart';
 import '../../../navigation/pane_selection.dart';
 import '../../../navigation/two_pane.dart';
 import '../../accounts/application/accounts_providers.dart';
+import '../../merchants/presentation/ledger_merchant_cards.dart';
 import '../../privacy/income_privacy.dart';
 import '../../quick_add/application/quick_add_controller.dart';
 import '../../sync/application/sync_engine.dart';
@@ -325,6 +326,8 @@ class _LedgerList extends ConsumerWidget {
             padding: gutter.copyWith(bottom: AppSpacing.md),
             child: const LedgerCacheNotice(),
           ),
+        // Own-account moves to review, and this year's hidden charges.
+        if (!filter.isActive) const LedgerMerchantCards(padding: gutter),
         if (txns.isEmpty)
           Padding(
             padding: gutter,

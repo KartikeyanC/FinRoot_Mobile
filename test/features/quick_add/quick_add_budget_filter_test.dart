@@ -6,6 +6,7 @@ import 'package:finroot_mobile/features/budget/data/category_buckets.dart';
 import 'package:finroot_mobile/features/budget/data/custom_budgets.dart';
 import 'package:finroot_mobile/features/budget/data/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
 import 'package:finroot_mobile/features/quick_add/domain/quick_add_draft.dart';
@@ -78,6 +79,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        merchantHistoryRowsProvider.overrideWith(
+          (ref) => Stream.value(const []),
+        ),
         currentRoleProvider.overrideWithValue(WorkspaceRole.owner),
         currentTenantIdProvider.overrideWithValue('t1'),
         workspaceAccountsProvider.overrideWith((ref) => Stream.value([])),

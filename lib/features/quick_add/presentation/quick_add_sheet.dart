@@ -17,6 +17,10 @@ import '../../budget/domain/subcategory_buckets.dart';
 import '../../budget/presentation/bucket_picker_sheet.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
+import '../../merchants/application/merchant_providers.dart';
+import '../../merchants/domain/merchant_engine.dart';
+import '../../merchants/domain/phone_categories.dart';
+import '../../merchants/presentation/learn_rule_prompt.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../workspace/application/workspace_providers.dart';
@@ -81,6 +85,16 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   bool _busy = false;
   Failure? _error;
 
+  /// The person chose the category themselves (or it came with the entry):
+  /// a suggestion never overwrites it.
+  bool _picked = false;
+
+  /// What the merchant engine proposes for the note, if anything.
+  Suggestion? _suggestion;
+
+  /// The category (and sub) on screen came from [_suggestion].
+  bool _suggestedFill = false;
+
   @override
   void initState() {
     super.initState();
@@ -103,6 +117,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       _occurredAt = e.occurredAt.toLocal();
       _paymentMode = e.paymentMode;
       _category = _kind == QuickAddKind.transfer ? null : e.category;
+      _picked = true;
       if (_kind == QuickAddKind.transfer) {
         _fromAccountId = e.accountId;
         _toAccountId = e.transferToAccountId;
@@ -119,12 +134,110 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         _paymentMode = p.paymentMode;
         _occurredAt = p.occurredAt ?? _occurredAt;
         _category = p.category;
+        _picked = p.category != null;
       }
     }
+    _note.addListener(_onNoteChanged);
+    // A detected payment opens with a note already: suggest at once.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _onNoteChanged();
+    });
+  }
+
+  /// The text the merchant engine reads: the payee a detected payment came
+  /// with while its note is untouched, else the note.
+  String get _describedAs {
+    final p = widget.prefill;
+    if (!widget.isEditing &&
+        p?.payee != null &&
+        _note.text == (p!.note ?? '')) {
+      return p.payee!;
+    }
+    return _note.text;
+  }
+
+  Suggestion? _suggest() {
+    if (_kind == QuickAddKind.transfer) return null;
+    final text = _describedAs;
+    if (text.trim().isEmpty) return null;
+    return suggest(
+      description: text,
+      type: _kind.txnType,
+      amount: Money.tryParse(_amount.text)?.amount.toDouble(),
+      date: isoDay(_occurredAt),
+      rules: ref.read(merchantRulesProvider),
+      history: ref.read(merchantHistoryProvider),
+    );
+  }
+
+  /// Fills an empty category from the suggestion (never one the person
+  /// chose), and clears a filled one the note no longer matches.
+  void _onNoteChanged() {
+    final s = _suggest();
+    final changed =
+        s?.category != _suggestion?.category ||
+        s?.subcategory != _suggestion?.subcategory ||
+        s?.payee != _suggestion?.payee;
+    _suggestion = s;
+    // Always redraw: the "Used before" chips follow the note too.
+    if (_picked) {
+      setState(() {});
+      return;
+    }
+    if (s == null) {
+      if (_suggestedFill) {
+        setState(() {
+          _category = null;
+          _sub = null;
+          _suggestedFill = false;
+        });
+      } else {
+        setState(() {});
+      }
+      return;
+    }
+    final category = phoneCategoryFor(_kind.txnType, s.category, [
+      ..._kind.categories,
+      ..._customCategories(),
+    ]);
+    final sub =
+        _kind == QuickAddKind.expense &&
+            s.subcategory != null &&
+            subOptionsFor(
+              category,
+              ref.read(customSubcategoriesProvider).value ?? const {},
+            ).contains(s.subcategory)
+        ? s.subcategory
+        : null;
+    if (_suggestedFill && _category == category && _sub == sub && !changed) {
+      setState(() {});
+      return;
+    }
+    setState(() {
+      _category = category;
+      _sub = sub;
+      _suggestedFill = true;
+    });
+  }
+
+  List<String> _customCategories() => _kind == QuickAddKind.expense
+      ? ref.read(customExpenseCategoriesProvider).value ?? const []
+      : ref.read(customIncomeCategoriesProvider);
+
+  /// The person's own choice: no suggestion touches it from now on.
+  void _choose(String? category, {String? sub, bool keepSub = false}) {
+    setState(() {
+      if (!keepSub && category != _category) _sub = null;
+      if (sub != null) _sub = sub;
+      _category = category;
+      _picked = true;
+      _suggestedFill = false;
+    });
   }
 
   @override
   void dispose() {
+    _note.removeListener(_onNoteChanged);
     _amount.dispose();
     _note.dispose();
     super.dispose();
@@ -137,7 +250,11 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       _category = null;
       _sub = null;
       _error = null;
+      _picked = false;
+      _suggestedFill = false;
+      _suggestion = null;
     });
+    _onNoteChanged();
   }
 
   /// Custom subs finished loading while editing: a leading `Sub · ` that names
@@ -231,6 +348,33 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final router = GoRouter.maybeOf(context);
 
     setState(() => _busy = true);
+    // What to ask once saved: computed before the sheet closes.
+    final e = widget.editing;
+    final category = _category;
+    final learn =
+        category == null ||
+            (e != null &&
+                e.category == category &&
+                _sub ==
+                    splitDescription(
+                      e.description,
+                      subOptionsFor(
+                        e.category,
+                        ref.read(customSubcategoriesProvider).value ?? const {},
+                      ),
+                    ).sub)
+        // An edit that kept its category teaches nothing new.
+        ? null
+        : learnOfferFor(
+            description: _describedAs,
+            type: _kind.txnType,
+            phoneCategory: category,
+            sub: _kind == QuickAddKind.expense ? _sub : null,
+            suggestion: _suggestion ?? _suggest(),
+            canWrite: ref.read(currentRoleProvider)?.canWrite ?? true,
+            history: ref.read(merchantHistoryProvider),
+          );
+    final writer = ref.read(merchantRulesWriterProvider);
     try {
       final amount = Money.tryParse(_amount.text)!;
       final note = _kind == QuickAddKind.expense
@@ -251,34 +395,37 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             editingId: widget.editing?.id,
           );
       navigator.pop(true);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.isEditing ? 'Changes saved' : '${_kind.label} saved',
-          ),
-          // A new expense can be split with friends: your share replaces it.
-          action:
-              router != null &&
-                  !widget.isEditing &&
-                  _kind == QuickAddKind.expense
-              ? SnackBarAction(
-                  label: 'Split',
-                  onPressed: () => router.push(
-                    SplitWithFriendsScreen.route,
-                    extra: SplitPrefill(
-                      amount: amount,
-                      category: _category,
-                      note: note,
-                      occurredAt: _occurredAt,
-                      accountId: _accountId,
-                      paymentMode: _paymentMode,
-                      editingId: id,
-                    ),
-                  ),
-                )
-              : null,
-        ),
-      );
+      final saved = widget.isEditing ? 'Changes saved' : '${_kind.label} saved';
+      // A new expense can be split with friends: your share replaces it.
+      final split =
+          router != null && !widget.isEditing && _kind == QuickAddKind.expense
+          ? SnackBarAction(
+              label: 'Split',
+              onPressed: () => router.push(
+                SplitWithFriendsScreen.route,
+                extra: SplitPrefill(
+                  amount: amount,
+                  category: _category,
+                  note: note,
+                  occurredAt: _occurredAt,
+                  accountId: _accountId,
+                  paymentMode: _paymentMode,
+                  editingId: id,
+                ),
+              ),
+            )
+          : null;
+      if (learn != null) {
+        showLearnSnackBar(
+          messenger,
+          writer,
+          learn,
+          lead: '$saved.',
+          action: split,
+        );
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(saved), action: split));
+      }
     } on Failure catch (failure) {
       if (!mounted) return;
       setState(() {
@@ -301,6 +448,27 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         ? ref.watch(customSubcategoriesProvider).value ??
               const <String, List<String>>{}
         : const <String, List<String>>{};
+    // Kept alive while the form is open, so suggestions have them.
+    ref
+      ..watch(merchantRulesProvider)
+      ..listen(merchantRulesProvider, (_, _) => _onNoteChanged());
+    final history = ref.watch(merchantHistoryProvider);
+    final described = _describedAs;
+    final topPicks = _kind == QuickAddKind.transfer || described.trim().isEmpty
+        ? const <({String category, String? sub})>[]
+        : [
+            for (final p in topCategoriesFor(cleanPayee(described).payee, [
+              for (final h in history)
+                if (h.type == _kind.txnType) h,
+            ]))
+              (
+                category: phoneCategoryFor(_kind.txnType, p.category, [
+                  ..._kind.categories,
+                  ..._customCategories(),
+                ]),
+                sub: p.subcategory,
+              ),
+          ];
 
     return Padding(
       padding: EdgeInsets.only(
@@ -369,13 +537,20 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           onBucket: (v) => setState(() => _bucket = v),
                           subStore: subStore,
                           sub: _sub,
-                          onSub: (v) => setState(() => _sub = v),
+                          onSub: (v) => setState(() {
+                            _sub = v;
+                            _picked = true;
+                            _suggestedFill = false;
+                          }),
                           onAddSub: _addSub,
                           onRemoveSub: _removeSub,
-                          onCategory: (v) => setState(() {
-                            if (v != _category) _sub = null;
-                            _category = v;
-                          }),
+                          onCategory: _choose,
+                          suggestedFrom: _suggestedFill
+                              ? _suggestion?.payee
+                              : null,
+                          topPicks: topPicks,
+                          onTopPick: (p) =>
+                              _choose(p.category, sub: p.sub, keepSub: true),
                           subKey: _subKey,
                           onPaymentMode: (v) =>
                               setState(() => _paymentMode = v),
@@ -423,10 +598,15 @@ class QuickAddPrefill {
     this.paymentMode,
     this.occurredAt,
     this.category,
+    this.payee,
   });
 
   final Money? amount;
   final String? note;
+
+  /// Who was paid, as the notice named them ("Swiggy", "srisai@okaxis"): the
+  /// merchant engine reads this while the note is left as it came.
+  final String? payee;
 
   /// One of kPaymentModes.
   final String? paymentMode;
@@ -462,7 +642,17 @@ class _EntryForm extends ConsumerWidget {
     required this.onPaymentMode,
     required this.onAccount,
     required this.onOccurredAt,
+    this.suggestedFrom,
+    this.topPicks = const [],
+    this.onTopPick,
   });
+
+  /// "Suggested from Swiggy": the category was filled in for this payee.
+  final String? suggestedFrom;
+
+  /// The categories most used before for this payee (top 3).
+  final List<({String category, String? sub})> topPicks;
+  final ValueChanged<({String category, String? sub})>? onTopPick;
 
   final QuickAddKind kind;
   final TextEditingController amount;
@@ -567,6 +757,23 @@ class _EntryForm extends ConsumerWidget {
             ),
           const SizedBox(height: AppSpacing.lg),
         ],
+        if (topPicks.isNotEmpty && onTopPick != null) ...[
+          const _Label('Used before'),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final p in topPicks)
+                ActionChip(
+                  key: ValueKey('top-pick-${p.category}-${p.sub ?? ''}'),
+                  avatar: const Icon(Icons.history_rounded, size: 16),
+                  label: Text(categoryLabel(p.category, p.sub)),
+                  onPressed: () => onTopPick!(p),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+        ],
         const _Label('Category'),
         FormField<String>(
           initialValue: category,
@@ -614,6 +821,17 @@ class _EntryForm extends ConsumerWidget {
                     field.errorText!,
                     style: AppTypography.label.copyWith(
                       color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ),
+              if (suggestedFrom != null && category != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, left: 4),
+                  child: Text(
+                    'Suggested from $suggestedFrom',
+                    key: const Key('entry-suggested-from'),
+                    style: AppTypography.label.copyWith(
+                      color: context.palette.muted,
                     ),
                   ),
                 ),

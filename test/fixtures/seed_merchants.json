@@ -1,0 +1,4137 @@
+[
+ {
+  "name": "Swiggy",
+  "match": [
+   "swiggy",
+   "bundl technologies"
+  ],
+  "vpa": [
+   "swiggy@icici",
+   "swiggy@axisbank",
+   "swiggyupi@axb"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Zomato",
+  "match": [
+   "zomato"
+  ],
+  "vpa": [
+   "zomato@hdfcbank",
+   "zomato-order@ptybl",
+   "zomato@kotak"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Domino's",
+  "match": [
+   "dominos",
+   "domino's",
+   "jubilant foodworks"
+  ],
+  "vpa": [
+   "dominos@hdfcbank"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "McDonald's",
+  "match": [
+   "mcdonalds",
+   "mcdonald's",
+   "hardcastle restaurants",
+   "connaught plaza"
+  ],
+  "vpa": [
+   "mcdonalds@ybl"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "KFC",
+  "match": [
+   "kfc",
+   "devyani international"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Pizza Hut",
+  "match": [
+   "pizza hut",
+   "pizzahut"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Burger King",
+  "match": [
+   "burger king",
+   "burgerking",
+   "restaurant brands asia"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Subway",
+  "match": [
+   "subway"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Haldiram's",
+  "match": [
+   "haldiram",
+   "haldirams",
+   "haldiram's"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Sweets",
+  "logo": null
+ },
+ {
+  "name": "Barbeque Nation",
+  "match": [
+   "barbeque nation",
+   "barbequenation"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Behrouz Biryani",
+  "match": [
+   "behrouz"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Faasos",
+  "match": [
+   "faasos",
+   "rebel foods"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Box8",
+  "match": [
+   "box8"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "EatSure",
+  "match": [
+   "eatsure"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Wow! Momo",
+  "match": [
+   "wow momo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Biryani By Kilo",
+  "match": [
+   "biryani by kilo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Paradise Biryani",
+  "match": [
+   "paradise biryani"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "Saravana Bhavan",
+  "match": [
+   "saravana bhavan"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Outside Food",
+  "logo": null
+ },
+ {
+  "name": "A2B",
+  "match": [
+   "adyar ananda bhavan",
+   "a2b"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Sweets",
+  "logo": null
+ },
+ {
+  "name": "Starbucks",
+  "match": [
+   "starbucks",
+   "tata starbucks"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Cafe Coffee Day",
+  "match": [
+   "cafe coffee day",
+   "coffee day",
+   "ccd"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Chaayos",
+  "match": [
+   "chaayos"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Third Wave Coffee",
+  "match": [
+   "third wave coffee"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Blue Tokai",
+  "match": [
+   "blue tokai"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Costa Coffee",
+  "match": [
+   "costa coffee"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Chai Point",
+  "match": [
+   "chai point",
+   "chaipoint"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "Baskin Robbins",
+  "match": [
+   "baskin robbins",
+   "baskinrobbins"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Ice Creams",
+  "logo": null
+ },
+ {
+  "name": "Naturals Ice Cream",
+  "match": [
+   "naturals ice cream"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Ice Creams",
+  "logo": null
+ },
+ {
+  "name": "Amul",
+  "match": [
+   "amul"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Theobroma",
+  "match": [
+   "theobroma"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Sweets",
+  "logo": null
+ },
+ {
+  "name": "Keventers",
+  "match": [
+   "keventers"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Beverages / Cafe",
+  "logo": null
+ },
+ {
+  "name": "BigBasket",
+  "match": [
+   "bigbasket",
+   "big basket",
+   "innovative retail concepts"
+  ],
+  "vpa": [
+   "bigbasket@icici"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Blinkit",
+  "match": [
+   "blinkit",
+   "grofers"
+  ],
+  "vpa": [
+   "blinkit.payu@hdfcbank",
+   "blinkit@icici"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Zepto",
+  "match": [
+   "zepto",
+   "kiranakart"
+  ],
+  "vpa": [
+   "zepto@ybl",
+   "zeptomarketplace@icici"
+  ],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Swiggy Instamart",
+  "match": [
+   "instamart"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "JioMart",
+  "match": [
+   "jiomart",
+   "jio mart"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "DMart",
+  "match": [
+   "dmart",
+   "avenue supermarts"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Reliance Fresh",
+  "match": [
+   "reliance fresh",
+   "reliance smart",
+   "smart bazaar",
+   "reliance retail"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "More Supermarket",
+  "match": [
+   "more supermarket",
+   "more retail"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Spencer's",
+  "match": [
+   "spencers",
+   "spencer's"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Nature's Basket",
+  "match": [
+   "natures basket",
+   "nature's basket"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Star Bazaar",
+  "match": [
+   "star bazaar"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Ratnadeep",
+  "match": [
+   "ratnadeep"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Licious",
+  "match": [
+   "licious",
+   "delightful gourmet"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "FreshToHome",
+  "match": [
+   "freshtohome"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Country Delight",
+  "match": [
+   "country delight"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Milkbasket",
+  "match": [
+   "milkbasket"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Dunzo",
+  "match": [
+   "dunzo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Room Cooking / Groceries",
+  "logo": null
+ },
+ {
+  "name": "Happilo",
+  "match": [
+   "happilo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Food & Dining",
+  "subcategory": "Nuts & Dry Fruits",
+  "logo": null
+ },
+ {
+  "name": "Uber",
+  "match": [
+   "uber",
+   "uber india",
+   "uber rides"
+  ],
+  "vpa": [
+   "uber@icici",
+   "uberindia@axisbank"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Ola",
+  "match": [
+   "ola",
+   "ani technologies",
+   "olacabs"
+  ],
+  "vpa": [
+   "olacabs@icici",
+   "ola@ybl"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Rapido",
+  "match": [
+   "rapido",
+   "roppen transportation"
+  ],
+  "vpa": [
+   "rapido@ybl"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "BluSmart",
+  "match": [
+   "blusmart"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Namma Yatri",
+  "match": [
+   "namma yatri",
+   "nammayatri"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Meru",
+  "match": [
+   "meru cabs",
+   "meru"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Indian Oil",
+  "match": [
+   "indian oil",
+   "iocl",
+   "indianoil"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "Bharat Petroleum",
+  "match": [
+   "bharat petroleum",
+   "bpcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "HP Petrol",
+  "match": [
+   "hindustan petroleum",
+   "hpcl",
+   "hp petrol"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "Shell",
+  "match": [
+   "shell"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "Nayara",
+  "match": [
+   "nayara"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "Jio-bp",
+  "match": [
+   "jio-bp",
+   "jio bp",
+   "jiobp"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Fuel",
+  "logo": null
+ },
+ {
+  "name": "FASTag",
+  "match": [
+   "fastag",
+   "netc"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "IRCTC",
+  "match": [
+   "irctc",
+   "indian railway"
+  ],
+  "vpa": [
+   "irctc@sbi"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Indian Railways",
+  "match": [
+   "railways",
+   "rail ticket"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "redBus",
+  "match": [
+   "redbus",
+   "red bus"
+  ],
+  "vpa": [
+   "redbus@icici"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "AbhiBus",
+  "match": [
+   "abhibus"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "MakeMyTrip",
+  "match": [
+   "makemytrip",
+   "make my trip"
+  ],
+  "vpa": [
+   "makemytrip@icici"
+  ],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Goibibo",
+  "match": [
+   "goibibo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Cleartrip",
+  "match": [
+   "cleartrip"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "EaseMyTrip",
+  "match": [
+   "easemytrip"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Yatra",
+  "match": [
+   "yatra"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "ixigo",
+  "match": [
+   "ixigo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "IndiGo",
+  "match": [
+   "indigo",
+   "interglobe aviation"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Air India",
+  "match": [
+   "air india"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Akasa Air",
+  "match": [
+   "akasa"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "SpiceJet",
+  "match": [
+   "spicejet"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Vistara",
+  "match": [
+   "vistara"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Air India Express",
+  "match": [
+   "air india express"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "OYO",
+  "match": [
+   "oyo",
+   "oravel stays"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Airbnb",
+  "match": [
+   "airbnb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Booking.com",
+  "match": [
+   "booking.com",
+   "bookingcom"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Agoda",
+  "match": [
+   "agoda"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Treebo",
+  "match": [
+   "treebo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "FabHotels",
+  "match": [
+   "fabhotels"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Taj Hotels",
+  "match": [
+   "taj hotels",
+   "indian hotels"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Zoomcar",
+  "match": [
+   "zoomcar"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Event/Leisure Travel",
+  "logo": null
+ },
+ {
+  "name": "Yulu",
+  "match": [
+   "yulu"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Namma Metro",
+  "match": [
+   "namma metro",
+   "bmrcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Delhi Metro",
+  "match": [
+   "delhi metro",
+   "dmrc"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Mumbai Metro",
+  "match": [
+   "mumbai metro",
+   "mmrda"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Chennai Metro",
+  "match": [
+   "chennai metro",
+   "cmrl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Hyderabad Metro",
+  "match": [
+   "hyderabad metro",
+   "l&t metro"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Commute (Home to Office)",
+  "logo": null
+ },
+ {
+  "name": "Park+",
+  "match": [
+   "park+",
+   "parkplus"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "GoMechanic",
+  "match": [
+   "gomechanic"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Maruti Suzuki",
+  "match": [
+   "maruti suzuki",
+   "maruti"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Hyundai",
+  "match": [
+   "hyundai"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Tata Motors",
+  "match": [
+   "tata motors"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Mahindra",
+  "match": [
+   "mahindra"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Honda",
+  "match": [
+   "honda"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Hero MotoCorp",
+  "match": [
+   "hero motocorp"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Bajaj Auto",
+  "match": [
+   "bajaj auto"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "TVS Motor",
+  "match": [
+   "tvs motor"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Royal Enfield",
+  "match": [
+   "royal enfield"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Ather",
+  "match": [
+   "ather energy",
+   "ather"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Ola Electric",
+  "match": [
+   "ola electric"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Travel & Transport",
+  "subcategory": "Vehicle Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Netflix",
+  "match": [
+   "netflix"
+  ],
+  "vpa": [
+   "netflix@icici",
+   "netflixupi@hdfcbank"
+  ],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Amazon Prime",
+  "match": [
+   "amazon prime",
+   "prime video",
+   "primevideo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Disney+ Hotstar",
+  "match": [
+   "hotstar",
+   "disney+ hotstar",
+   "disney hotstar",
+   "novi digital"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "JioCinema",
+  "match": [
+   "jiocinema",
+   "jio cinema"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "JioHotstar",
+  "match": [
+   "jiohotstar"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "SonyLIV",
+  "match": [
+   "sonyliv",
+   "sony liv"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "ZEE5",
+  "match": [
+   "zee5"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Aha",
+  "match": [
+   "aha video"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "YouTube Premium",
+  "match": [
+   "youtube premium",
+   "youtube",
+   "google youtube"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Tata Play",
+  "match": [
+   "tata play",
+   "tataplay",
+   "tata sky"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Airtel Digital TV",
+  "match": [
+   "airtel digital tv",
+   "airtel dth"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Dish TV",
+  "match": [
+   "dish tv",
+   "dishtv"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "Sun Direct",
+  "match": [
+   "sun direct"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Streaming Services",
+  "logo": null
+ },
+ {
+  "name": "BookMyShow",
+  "match": [
+   "bookmyshow",
+   "bigtree entertainment"
+  ],
+  "vpa": [
+   "bookmyshow@icici"
+  ],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Movies / Theater",
+  "logo": null
+ },
+ {
+  "name": "PVR INOX",
+  "match": [
+   "pvr",
+   "inox",
+   "pvr inox"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Movies / Theater",
+  "logo": null
+ },
+ {
+  "name": "Cinepolis",
+  "match": [
+   "cinepolis"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Movies / Theater",
+  "logo": null
+ },
+ {
+  "name": "District",
+  "match": [
+   "district by zomato"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Movies / Theater",
+  "logo": null
+ },
+ {
+  "name": "Paytm Insider",
+  "match": [
+   "insider.in",
+   "paytm insider"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Movies / Theater",
+  "logo": null
+ },
+ {
+  "name": "Steam",
+  "match": [
+   "steam",
+   "steampowered",
+   "valve"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "PlayStation",
+  "match": [
+   "playstation",
+   "sony playstation"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "Xbox",
+  "match": [
+   "xbox"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "Google Play",
+  "match": [
+   "google play",
+   "googleplay",
+   "google play store"
+  ],
+  "vpa": [
+   "playstore@axisbank"
+  ],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "Dream11",
+  "match": [
+   "dream11",
+   "sporta technologies"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "MPL",
+  "match": [
+   "mpl",
+   "mobile premier league"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Gaming",
+  "logo": null
+ },
+ {
+  "name": "Cult.fit",
+  "match": [
+   "cult.fit",
+   "cultfit",
+   "curefit"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Gym / Fitness",
+  "logo": null
+ },
+ {
+  "name": "Gold's Gym",
+  "match": [
+   "golds gym",
+   "gold's gym"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Gym / Fitness",
+  "logo": null
+ },
+ {
+  "name": "Anytime Fitness",
+  "match": [
+   "anytime fitness"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Gym / Fitness",
+  "logo": null
+ },
+ {
+  "name": "Playo",
+  "match": [
+   "playo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Sports / Gym",
+  "logo": null
+ },
+ {
+  "name": "Decathlon",
+  "match": [
+   "decathlon"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Sports / Gym",
+  "logo": null
+ },
+ {
+  "name": "Kindle",
+  "match": [
+   "kindle"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Books & Magazines",
+  "logo": null
+ },
+ {
+  "name": "Audible",
+  "match": [
+   "audible"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Entertainment & Leisure",
+  "subcategory": "Books & Magazines",
+  "logo": null
+ },
+ {
+  "name": "Jio",
+  "match": [
+   "jio",
+   "reliance jio",
+   "jio prepaid",
+   "jio postpaid"
+  ],
+  "vpa": [
+   "jio@sbi",
+   "jiomobility@hdfcbank"
+  ],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "Airtel",
+  "match": [
+   "airtel",
+   "bharti airtel"
+  ],
+  "vpa": [
+   "airtel@paytm",
+   "airtelpayments@airtel"
+  ],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "Vi",
+  "match": [
+   "vodafone idea",
+   "vodafone",
+   "vi postpaid",
+   "vi prepaid"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "BSNL",
+  "match": [
+   "bsnl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "ACT Fibernet",
+  "match": [
+   "act fibernet",
+   "atria convergence"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "Hathway",
+  "match": [
+   "hathway"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "Excitel",
+  "match": [
+   "excitel"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "JioFiber",
+  "match": [
+   "jiofiber",
+   "jio fiber"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "Airtel Xstream",
+  "match": [
+   "airtel xstream",
+   "airtel broadband"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "You Broadband",
+  "match": [
+   "you broadband"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Internet",
+  "logo": null
+ },
+ {
+  "name": "BESCOM",
+  "match": [
+   "bescom"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "TANGEDCO",
+  "match": [
+   "tangedco",
+   "tneb",
+   "tnpdcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "MSEDCL",
+  "match": [
+   "msedcl",
+   "mahadiscom",
+   "mahavitaran"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "Adani Electricity",
+  "match": [
+   "adani electricity",
+   "aeml"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "Tata Power",
+  "match": [
+   "tata power"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "BSES",
+  "match": [
+   "bses",
+   "bses rajdhani",
+   "bses yamuna"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "TSSPDCL",
+  "match": [
+   "tsspdcl",
+   "tgspdcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "APSPDCL",
+  "match": [
+   "apspdcl",
+   "apepdcl",
+   "apcpdcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "KSEB",
+  "match": [
+   "kseb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "UPPCL",
+  "match": [
+   "uppcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "CESC",
+  "match": [
+   "cesc"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "WBSEDCL",
+  "match": [
+   "wbsedcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "TPDDL",
+  "match": [
+   "tpddl",
+   "tata power ddl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "MESCOM",
+  "match": [
+   "mescom"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "HESCOM",
+  "match": [
+   "hescom"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "Torrent Power",
+  "match": [
+   "torrent power"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "PSPCL",
+  "match": [
+   "pspcl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "JVVNL",
+  "match": [
+   "jvvnl",
+   "avvnl",
+   "jdvvnl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Electricity",
+  "logo": null
+ },
+ {
+  "name": "BWSSB",
+  "match": [
+   "bwssb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Water",
+  "logo": null
+ },
+ {
+  "name": "Delhi Jal Board",
+  "match": [
+   "delhi jal board",
+   "djb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Water",
+  "logo": null
+ },
+ {
+  "name": "Chennai Metrowater",
+  "match": [
+   "metrowater",
+   "cmwssb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Water",
+  "logo": null
+ },
+ {
+  "name": "HMWSSB",
+  "match": [
+   "hmwssb"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Water",
+  "logo": null
+ },
+ {
+  "name": "Indane",
+  "match": [
+   "indane"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "HP Gas",
+  "match": [
+   "hp gas",
+   "hpgas"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "Bharatgas",
+  "match": [
+   "bharatgas",
+   "bharat gas"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "Mahanagar Gas",
+  "match": [
+   "mahanagar gas",
+   "mgl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "Indraprastha Gas",
+  "match": [
+   "indraprastha gas",
+   "igl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "Adani Total Gas",
+  "match": [
+   "adani total gas",
+   "adani gas"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "Gujarat Gas",
+  "match": [
+   "gujarat gas"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Gas",
+  "logo": null
+ },
+ {
+  "name": "NoBroker",
+  "match": [
+   "nobroker"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Rent",
+  "logo": null
+ },
+ {
+  "name": "NestAway",
+  "match": [
+   "nestaway"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Rent",
+  "logo": null
+ },
+ {
+  "name": "MyGate",
+  "match": [
+   "mygate"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Home Maintenance",
+  "logo": null
+ },
+ {
+  "name": "NoBrokerHood",
+  "match": [
+   "nobrokerhood"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Home Maintenance",
+  "logo": null
+ },
+ {
+  "name": "ApnaComplex",
+  "match": [
+   "apnacomplex"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Home Maintenance",
+  "logo": null
+ },
+ {
+  "name": "Urban Company",
+  "match": [
+   "urban company",
+   "urbanclap",
+   "urban clap"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Home Maintenance",
+  "logo": null
+ },
+ {
+  "name": "IKEA",
+  "match": [
+   "ikea"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Furniture",
+  "logo": null
+ },
+ {
+  "name": "Pepperfry",
+  "match": [
+   "pepperfry"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Furniture",
+  "logo": null
+ },
+ {
+  "name": "Urban Ladder",
+  "match": [
+   "urban ladder"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Furniture",
+  "logo": null
+ },
+ {
+  "name": "Wakefit",
+  "match": [
+   "wakefit"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Furniture",
+  "logo": null
+ },
+ {
+  "name": "Home Centre",
+  "match": [
+   "home centre"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Housing & Utilities",
+  "subcategory": "Furniture",
+  "logo": null
+ },
+ {
+  "name": "Apollo Pharmacy",
+  "match": [
+   "apollo pharmacy",
+   "apollo pharmacies"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Apollo Hospitals",
+  "match": [
+   "apollo hospitals",
+   "apollo hospital",
+   "apollo 24"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "MedPlus",
+  "match": [
+   "medplus"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "PharmEasy",
+  "match": [
+   "pharmeasy"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Netmeds",
+  "match": [
+   "netmeds"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Tata 1mg",
+  "match": [
+   "1mg",
+   "tata 1mg"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Truemeds",
+  "match": [
+   "truemeds"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Wellness Forever",
+  "match": [
+   "wellness forever"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Medicines",
+  "logo": null
+ },
+ {
+  "name": "Practo",
+  "match": [
+   "practo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Manipal Hospitals",
+  "match": [
+   "manipal hospital",
+   "manipal hospitals"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Fortis",
+  "match": [
+   "fortis"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Max Healthcare",
+  "match": [
+   "max healthcare",
+   "max hospital"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Narayana Health",
+  "match": [
+   "narayana health",
+   "narayana hrudayalaya"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Dr Lal PathLabs",
+  "match": [
+   "lal pathlabs",
+   "lalpath"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Thyrocare",
+  "match": [
+   "thyrocare"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Metropolis",
+  "match": [
+   "metropolis"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Healthians",
+  "match": [
+   "healthians"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Doctor Consultations",
+  "logo": null
+ },
+ {
+  "name": "Lenskart",
+  "match": [
+   "lenskart"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Star Health",
+  "match": [
+   "star health"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "Niva Bupa",
+  "match": [
+   "niva bupa",
+   "max bupa"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "Care Health",
+  "match": [
+   "care health",
+   "religare health"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "HDFC ERGO",
+  "match": [
+   "hdfc ergo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "ICICI Lombard",
+  "match": [
+   "icici lombard"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "Aditya Birla Health",
+  "match": [
+   "aditya birla health"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "Acko",
+  "match": [
+   "acko"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "Digit Insurance",
+  "match": [
+   "go digit",
+   "digit insurance"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Healthcare & Wellness",
+  "subcategory": "Health Insurance",
+  "logo": null
+ },
+ {
+  "name": "LIC",
+  "match": [
+   "lic",
+   "life insurance corporation"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "HDFC Life",
+  "match": [
+   "hdfc life"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "ICICI Prudential Life",
+  "match": [
+   "icici prudential life",
+   "icici pru life"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "SBI Life",
+  "match": [
+   "sbi life"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Max Life",
+  "match": [
+   "max life",
+   "axis max life"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Tata AIA",
+  "match": [
+   "tata aia"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "PolicyBazaar",
+  "match": [
+   "policybazaar",
+   "policy bazaar"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Amazon",
+  "match": [
+   "amazon",
+   "amazon pay",
+   "amazon india",
+   "amazon seller services",
+   "amzn"
+  ],
+  "vpa": [
+   "amazon@apl",
+   "amazonpay@apl",
+   "amazon.payu@hdfcbank"
+  ],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Flipkart",
+  "match": [
+   "flipkart"
+  ],
+  "vpa": [
+   "flipkart@axisbank",
+   "fkrt@ybl",
+   "flipkart.payu@hdfcbank"
+  ],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Myntra",
+  "match": [
+   "myntra"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Ajio",
+  "match": [
+   "ajio"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Meesho",
+  "match": [
+   "meesho"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Nykaa",
+  "match": [
+   "nykaa",
+   "fsn e-commerce"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Personal Care",
+  "logo": null
+ },
+ {
+  "name": "Purplle",
+  "match": [
+   "purplle"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Personal Care",
+  "logo": null
+ },
+ {
+  "name": "Tata CLiQ",
+  "match": [
+   "tata cliq",
+   "tatacliq"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Snapdeal",
+  "match": [
+   "snapdeal"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Shopsy",
+  "match": [
+   "shopsy"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "FirstCry",
+  "match": [
+   "firstcry"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Croma",
+  "match": [
+   "croma",
+   "infiniti retail"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "Reliance Digital",
+  "match": [
+   "reliance digital"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "Vijay Sales",
+  "match": [
+   "vijay sales"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "Apple",
+  "match": [
+   "apple",
+   "apple india",
+   "apple.com",
+   "itunes"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Gadgets",
+  "logo": null
+ },
+ {
+  "name": "Samsung",
+  "match": [
+   "samsung"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "Xiaomi",
+  "match": [
+   "xiaomi",
+   "mi india"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "OnePlus",
+  "match": [
+   "oneplus"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Electronics",
+  "logo": null
+ },
+ {
+  "name": "boAt",
+  "match": [
+   "boat lifestyle",
+   "imagine marketing"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Gadgets",
+  "logo": null
+ },
+ {
+  "name": "Westside",
+  "match": [
+   "westside",
+   "trent"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Zudio",
+  "match": [
+   "zudio"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Pantaloons",
+  "match": [
+   "pantaloons"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Lifestyle",
+  "match": [
+   "lifestyle stores",
+   "lifestyle international"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Max Fashion",
+  "match": [
+   "max fashion"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Shoppers Stop",
+  "match": [
+   "shoppers stop",
+   "shoppersstop"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "H&M",
+  "match": [
+   "h&m",
+   "hennes"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Zara",
+  "match": [
+   "zara"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Uniqlo",
+  "match": [
+   "uniqlo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Marks & Spencer",
+  "match": [
+   "marks and spencer",
+   "marks & spencer"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "FabIndia",
+  "match": [
+   "fabindia"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Manyavar",
+  "match": [
+   "manyavar"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Clothing",
+  "logo": null
+ },
+ {
+  "name": "Bata",
+  "match": [
+   "bata"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Nike",
+  "match": [
+   "nike"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Adidas",
+  "match": [
+   "adidas"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Puma",
+  "match": [
+   "puma"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Metro Shoes",
+  "match": [
+   "metro shoes"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Campus",
+  "match": [
+   "campus activewear"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Footwear",
+  "logo": null
+ },
+ {
+  "name": "Titan",
+  "match": [
+   "titan"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Accessories",
+  "logo": null
+ },
+ {
+  "name": "Tanishq",
+  "match": [
+   "tanishq"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Accessories",
+  "logo": null
+ },
+ {
+  "name": "CaratLane",
+  "match": [
+   "caratlane"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Accessories",
+  "logo": null
+ },
+ {
+  "name": "Kalyan Jewellers",
+  "match": [
+   "kalyan jewellers"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Accessories",
+  "logo": null
+ },
+ {
+  "name": "Malabar Gold",
+  "match": [
+   "malabar gold"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Accessories",
+  "logo": null
+ },
+ {
+  "name": "Mamaearth",
+  "match": [
+   "mamaearth",
+   "honasa"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Personal Care",
+  "logo": null
+ },
+ {
+  "name": "Sugar Cosmetics",
+  "match": [
+   "sugar cosmetics"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Personal Care",
+  "logo": null
+ },
+ {
+  "name": "Bombay Shaving",
+  "match": [
+   "bombay shaving"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Grooming",
+  "logo": null
+ },
+ {
+  "name": "Naturals Salon",
+  "match": [
+   "naturals salon"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Grooming",
+  "logo": null
+ },
+ {
+  "name": "Lakme Salon",
+  "match": [
+   "lakme salon"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Grooming",
+  "logo": null
+ },
+ {
+  "name": "Toni & Guy",
+  "match": [
+   "toni & guy",
+   "toni and guy"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": "Grooming",
+  "logo": null
+ },
+ {
+  "name": "Byju's",
+  "match": [
+   "byjus",
+   "byju's",
+   "think and learn"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Unacademy",
+  "match": [
+   "unacademy",
+   "sorting hat"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Udemy",
+  "match": [
+   "udemy"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Coursera",
+  "match": [
+   "coursera"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "upGrad",
+  "match": [
+   "upgrad"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Physics Wallah",
+  "match": [
+   "physics wallah",
+   "physicswallah"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Vedantu",
+  "match": [
+   "vedantu"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Scaler",
+  "match": [
+   "scaler",
+   "interviewbit"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Great Learning",
+  "match": [
+   "great learning"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Simplilearn",
+  "match": [
+   "simplilearn"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Duolingo",
+  "match": [
+   "duolingo"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Testbook",
+  "match": [
+   "testbook"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Online Courses",
+  "logo": null
+ },
+ {
+  "name": "Amazon Kindle Unlimited",
+  "match": [
+   "kindle unlimited"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Books",
+  "logo": null
+ },
+ {
+  "name": "Crossword",
+  "match": [
+   "crossword bookstores",
+   "crossword"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Books",
+  "logo": null
+ },
+ {
+  "name": "Sapna Book House",
+  "match": [
+   "sapna book"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Education & Development",
+  "subcategory": "Books",
+  "logo": null
+ },
+ {
+  "name": "Spotify",
+  "match": [
+   "spotify"
+  ],
+  "vpa": [
+   "spotify@icici"
+  ],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Music / Streaming",
+  "logo": null
+ },
+ {
+  "name": "JioSaavn",
+  "match": [
+   "jiosaavn",
+   "saavn"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Music / Streaming",
+  "logo": null
+ },
+ {
+  "name": "Gaana",
+  "match": [
+   "gaana"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Music / Streaming",
+  "logo": null
+ },
+ {
+  "name": "Apple Music",
+  "match": [
+   "apple music"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Music / Streaming",
+  "logo": null
+ },
+ {
+  "name": "Wynk",
+  "match": [
+   "wynk"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Music / Streaming",
+  "logo": null
+ },
+ {
+  "name": "Google One",
+  "match": [
+   "google one"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Cloud Storage",
+  "logo": null
+ },
+ {
+  "name": "iCloud",
+  "match": [
+   "icloud"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Cloud Storage",
+  "logo": null
+ },
+ {
+  "name": "Dropbox",
+  "match": [
+   "dropbox"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Cloud Storage",
+  "logo": null
+ },
+ {
+  "name": "Microsoft 365",
+  "match": [
+   "microsoft 365",
+   "office 365",
+   "microsoft"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Google Workspace",
+  "match": [
+   "google workspace",
+   "gsuite"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Adobe",
+  "match": [
+   "adobe"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Canva",
+  "match": [
+   "canva"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Notion",
+  "match": [
+   "notion"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "GitHub",
+  "match": [
+   "github"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "OpenAI",
+  "match": [
+   "openai",
+   "chatgpt"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Anthropic",
+  "match": [
+   "anthropic",
+   "claude.ai"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "Zoom",
+  "match": [
+   "zoom.us",
+   "zoom video"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Software / Tools",
+  "logo": null
+ },
+ {
+  "name": "LinkedIn",
+  "match": [
+   "linkedin"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Professional Memberships",
+  "logo": null
+ },
+ {
+  "name": "The Hindu",
+  "match": [
+   "the hindu"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "News / Publications",
+  "logo": null
+ },
+ {
+  "name": "Times of India",
+  "match": [
+   "times of india",
+   "times internet"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "News / Publications",
+  "logo": null
+ },
+ {
+  "name": "Hindustan Times",
+  "match": [
+   "hindustan times"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "News / Publications",
+  "logo": null
+ },
+ {
+  "name": "The Economic Times",
+  "match": [
+   "economic times",
+   "et prime"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "News / Publications",
+  "logo": null
+ },
+ {
+  "name": "Mint",
+  "match": [
+   "livemint",
+   "mint"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "News / Publications",
+  "logo": null
+ },
+ {
+  "name": "Times Prime",
+  "match": [
+   "times prime"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Club Memberships",
+  "logo": null
+ },
+ {
+  "name": "Swiggy One",
+  "match": [
+   "swiggy one"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Club Memberships",
+  "logo": null
+ },
+ {
+  "name": "Zomato Gold",
+  "match": [
+   "zomato gold"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Subscriptions & Memberships",
+  "subcategory": "Club Memberships",
+  "logo": null
+ },
+ {
+  "name": "CRED",
+  "match": [
+   "cred",
+   "dreamplug"
+  ],
+  "vpa": [
+   "cred.club@axisbank",
+   "cred@icici"
+  ],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "HDFC Bank Card",
+  "match": [
+   "hdfc credit card",
+   "hdfc bank credit card",
+   "hdfc cc"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "ICICI Bank Card",
+  "match": [
+   "icici credit card",
+   "icici bank credit card"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "SBI Card",
+  "match": [
+   "sbi card",
+   "sbicard",
+   "sbi cards"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "Axis Bank Card",
+  "match": [
+   "axis credit card",
+   "axis bank credit card"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "Kotak Card",
+  "match": [
+   "kotak credit card"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "American Express",
+  "match": [
+   "american express",
+   "amex"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "OneCard",
+  "match": [
+   "onecard",
+   "fpl technologies"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Credit Card Bills",
+  "logo": null
+ },
+ {
+  "name": "Bajaj Finance",
+  "match": [
+   "bajaj finance",
+   "bajaj finserv"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "HDFC Home Loan",
+  "match": [
+   "hdfc home loan",
+   "hdfc ltd"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "LIC Housing Finance",
+  "match": [
+   "lic housing",
+   "lichfl"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "Tata Capital",
+  "match": [
+   "tata capital"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "Home Credit",
+  "match": [
+   "home credit"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "KreditBee",
+  "match": [
+   "kreditbee"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "Navi",
+  "match": [
+   "navi"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Loan EMI",
+  "logo": null
+ },
+ {
+  "name": "Splitwise",
+  "match": [
+   "splitwise"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Debt & Shared Tabs",
+  "subcategory": "Shared Bills (Friends)",
+  "logo": null
+ },
+ {
+  "name": "Zerodha",
+  "match": [
+   "zerodha"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Groww",
+  "match": [
+   "groww",
+   "nextbillion"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Upstox",
+  "match": [
+   "upstox",
+   "rksv"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Angel One",
+  "match": [
+   "angel one",
+   "angel broking"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Kuvera",
+  "match": [
+   "kuvera"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Coin by Zerodha",
+  "match": [
+   "coin zerodha"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Paytm Money",
+  "match": [
+   "paytm money"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "ET Money",
+  "match": [
+   "et money",
+   "etmoney"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "INDmoney",
+  "match": [
+   "indmoney"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Smallcase",
+  "match": [
+   "smallcase"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Dhan",
+  "match": [
+   "dhan",
+   "raise securities"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "NSE Clearing",
+  "match": [
+   "nse clearing",
+   "nsccl",
+   "indian clearing corporation",
+   "iccl"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "CAMS",
+  "match": [
+   "cams",
+   "computer age management"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "KFintech",
+  "match": [
+   "kfintech",
+   "karvy"
+  ],
+  "vpa": [],
+  "type": "income",
+  "category": "Investment",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Paytm",
+  "match": [
+   "paytm",
+   "one97"
+  ],
+  "vpa": [
+   "paytm@paytm"
+  ],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "PhonePe",
+  "match": [
+   "phonepe"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Google Pay",
+  "match": [
+   "google pay",
+   "gpay"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Mobikwik",
+  "match": [
+   "mobikwik"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "Freecharge",
+  "match": [
+   "freecharge"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Shopping & Personal",
+  "subcategory": null,
+  "logo": null
+ },
+ {
+  "name": "GiveIndia",
+  "match": [
+   "giveindia",
+   "give india"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Donations",
+  "logo": null
+ },
+ {
+  "name": "Milaap",
+  "match": [
+   "milaap"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Donations",
+  "logo": null
+ },
+ {
+  "name": "Ketto",
+  "match": [
+   "ketto"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Donations",
+  "logo": null
+ },
+ {
+  "name": "ISKCON",
+  "match": [
+   "iskcon"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Donations",
+  "logo": null
+ },
+ {
+  "name": "Tirumala Tirupati",
+  "match": [
+   "ttd",
+   "tirumala tirupati"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Donations",
+  "logo": null
+ },
+ {
+  "name": "Ferns N Petals",
+  "match": [
+   "ferns n petals",
+   "fnp"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Gifts",
+  "logo": null
+ },
+ {
+  "name": "IGP",
+  "match": [
+   "igp.com",
+   "indian gifts portal"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Gifts",
+  "logo": null
+ },
+ {
+  "name": "Archies",
+  "match": [
+   "archies"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Gifts",
+  "logo": null
+ },
+ {
+  "name": "Hamleys",
+  "match": [
+   "hamleys"
+  ],
+  "vpa": [],
+  "type": "expense",
+  "category": "Social & Celebrations",
+  "subcategory": "Gifts",
+  "logo": null
+ }
+]

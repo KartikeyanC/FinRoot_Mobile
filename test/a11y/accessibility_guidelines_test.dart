@@ -18,6 +18,7 @@ import 'package:finroot_mobile/features/categories/data/category_settings.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/more/presentation/more_screen.dart';
 import 'package:finroot_mobile/features/profile/profile_providers.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
@@ -246,6 +247,9 @@ void main() {
           currentUserIdProvider.overrideWithValue('u1'),
           customExpenseCategoriesProvider.overrideWith(_NoCustomCategories.new),
           categorySettingProvider.overrideWith((ref, key) async => null),
+          merchantHistoryRowsProvider.overrideWith(
+            (ref) => Stream.value(const []),
+          ),
           customSubcategoriesProvider.overrideWith(_NoCustomSubs.new),
           categoryBucketsProvider.overrideWith(_NoBuckets.new),
           subcategoryBucketsProvider.overrideWith(_NoSubBuckets.new),

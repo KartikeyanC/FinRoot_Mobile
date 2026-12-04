@@ -1,0 +1,719 @@
+[
+ {
+  "description": "UPI/DR/412345678901/SWIGGY/YESB/swiggy@icici/Payment",
+  "type": "expense",
+  "expect": {
+   "payee": "Swiggy",
+   "cleaned": "Swiggy",
+   "vpa": "swiggy@icici",
+   "category": "Food & Dining",
+   "subcategory": "Outside Food",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI-ZOMATO-zomato@hdfcbank-HDFC0000001-412345678901-UPI",
+  "type": "expense",
+  "expect": {
+   "payee": "Zomato",
+   "cleaned": "Zomato",
+   "vpa": "zomato@hdfcbank",
+   "category": "Food & Dining",
+   "subcategory": "Outside Food",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/512398765432/Sri Sai Stores/SBIN/srisai@okaxis/NA",
+  "type": "expense",
+  "expect": {
+   "payee": "Sri Sai Stores",
+   "cleaned": "Sri Sai Stores",
+   "vpa": "srisai@okaxis",
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/CR/412300001111/RAHUL KUMAR/HDFC/rahul.k@okhdfcbank/sent",
+  "type": "income",
+  "expect": {
+   "payee": "Rahul Kumar",
+   "cleaned": "Rahul Kumar",
+   "vpa": "rahul.k@okhdfcbank",
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/P2M/334455667788/Uber India/ICIC/uber@icici",
+  "type": "expense",
+  "expect": {
+   "payee": "Uber",
+   "cleaned": "Uber",
+   "vpa": "uber@icici",
+   "category": "Travel & Transport",
+   "subcategory": null,
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/412345000001/BLINKIT/HDFC/blinkit.payu@hdfcbank",
+  "type": "expense",
+  "expect": {
+   "payee": "Blinkit",
+   "cleaned": "Blinkit",
+   "vpa": "blinkit.payu@hdfcbank",
+   "category": "Food & Dining",
+   "subcategory": "Room Cooking / Groceries",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/400000000002/Zepto Marketplace/YESB/zeptomarketplace@icici",
+  "type": "expense",
+  "expect": {
+   "payee": "Zepto",
+   "cleaned": "Zepto Marketplace",
+   "vpa": "zeptomarketplace@icici",
+   "category": "Food & Dining",
+   "subcategory": "Room Cooking / Groceries",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/400000000003/JIO/SBIN/jio@sbi/Recharge",
+  "type": "expense",
+  "expect": {
+   "payee": "Jio",
+   "cleaned": "Jio",
+   "vpa": "jio@sbi",
+   "category": "Housing & Utilities",
+   "subcategory": "Internet",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/400000000004/random shop/AIRP/7894561230@ybl",
+  "type": "expense",
+  "expect": {
+   "payee": "Random Shop",
+   "cleaned": "Random Shop",
+   "vpa": "7894561230@ybl",
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "POS 512345XXXXXX1234 AMAZON PAY INDIA PVT BANGALORE IN",
+  "type": "expense",
+  "expect": {
+   "payee": "Amazon",
+   "cleaned": "Amazon Pay",
+   "vpa": null,
+   "category": "Shopping & Personal",
+   "subcategory": null,
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "POS 416021******4321 DMART AVENUE SUPERMARTS MUMBAI",
+  "type": "expense",
+  "expect": {
+   "payee": "DMart",
+   "cleaned": "Dmart Avenue Supermarts",
+   "vpa": null,
+   "category": "Food & Dining",
+   "subcategory": "Room Cooking / Groceries",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "ECOM PUR/NETFLIX.COM/MUMBAI",
+  "type": "expense",
+  "expect": {
+   "payee": "Netflix",
+   "cleaned": "Netflix",
+   "vpa": null,
+   "category": "Entertainment & Leisure",
+   "subcategory": "Streaming Services",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "VPS SHELL PETROL PUMP 0012 BANGALORE",
+  "type": "expense",
+  "expect": {
+   "payee": "Shell",
+   "cleaned": "Shell Petrol Pump 0012",
+   "vpa": null,
+   "category": "Travel & Transport",
+   "subcategory": "Fuel",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "IPS/APOLLO PHARMACY/CHENNAI",
+  "type": "expense",
+  "expect": {
+   "payee": "Apollo Pharmacy",
+   "cleaned": "Apollo Pharmacy",
+   "vpa": null,
+   "category": "Healthcare & Wellness",
+   "subcategory": "Medicines",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "SPOTIFY INDIA PVT LTD",
+  "type": "expense",
+  "expect": {
+   "payee": "Spotify",
+   "cleaned": "Spotify",
+   "vpa": null,
+   "category": "Subscriptions & Memberships",
+   "subcategory": "Music / Streaming",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "BOOKMYSHOW",
+  "type": "expense",
+  "expect": {
+   "payee": "BookMyShow",
+   "cleaned": "Bookmyshow",
+   "vpa": null,
+   "category": "Entertainment & Leisure",
+   "subcategory": "Movies / Theater",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "PVR INOX LIMITED NOIDA",
+  "type": "expense",
+  "expect": {
+   "payee": "PVR INOX",
+   "cleaned": "PVR Inox",
+   "vpa": null,
+   "category": "Entertainment & Leisure",
+   "subcategory": "Movies / Theater",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "IRCTC E-TICKETING",
+  "type": "expense",
+  "expect": {
+   "payee": "IRCTC",
+   "cleaned": "IRCTC E-ticketing",
+   "vpa": null,
+   "category": "Travel & Transport",
+   "subcategory": "Event/Leisure Travel",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "MAKEMYTRIP INDIA PVT LTD",
+  "type": "expense",
+  "expect": {
+   "payee": "MakeMyTrip",
+   "cleaned": "Makemytrip",
+   "vpa": null,
+   "category": "Travel & Transport",
+   "subcategory": "Event/Leisure Travel",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "BESCOM BILL PAYMENT 1234567890",
+  "type": "expense",
+  "expect": {
+   "payee": "BESCOM",
+   "cleaned": "Bescom Bill Payment",
+   "vpa": null,
+   "category": "Housing & Utilities",
+   "subcategory": "Electricity",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "BIL/BPAY/000123456789/TATA POWER",
+  "type": "expense",
+  "expect": {
+   "payee": "Tata Power",
+   "cleaned": "Tata Power",
+   "vpa": null,
+   "category": "Housing & Utilities",
+   "subcategory": "Electricity",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "NEFT-HDFC0001234-ACME TECHNOLOGIES PVT LTD-SALARY NOV",
+  "type": "income",
+  "expect": {
+   "payee": "Acme",
+   "cleaned": "Acme",
+   "vpa": null,
+   "category": "Salary",
+   "subcategory": null,
+   "source": "special",
+   "special": "salary",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "NEFT/N123456789012/GLOBEX CORP/SAL OCT 2026",
+  "type": "income",
+  "expect": {
+   "payee": "Globex Corp",
+   "cleaned": "Globex Corp",
+   "vpa": null,
+   "category": "Salary",
+   "subcategory": null,
+   "source": "special",
+   "special": "salary",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "ACH/PAYROLL/INITECH",
+  "type": "income",
+  "expect": {
+   "payee": "Initech",
+   "cleaned": "Initech",
+   "vpa": null,
+   "category": "Salary",
+   "subcategory": null,
+   "source": "special",
+   "special": "salary",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "IMPS/P2A/412345678901/JOHN DSOUZA/Rent",
+  "type": "expense",
+  "expect": {
+   "payee": "John Dsouza",
+   "cleaned": "John Dsouza",
+   "vpa": null,
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "IMPS/P2A/412345678902/PRIYA SHARMA",
+  "type": "income",
+  "expect": {
+   "payee": "Priya Sharma",
+   "cleaned": "Priya Sharma",
+   "vpa": null,
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "INT.PD:01-10-2026 to 31-12-2026",
+  "type": "income",
+  "expect": {
+   "payee": "Interest",
+   "cleaned": "Int.pd:01-10-2026 To 31-12-2026",
+   "vpa": null,
+   "category": "Interest",
+   "subcategory": null,
+   "source": "special",
+   "special": "interest",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "SB INT CREDIT",
+  "type": "income",
+  "expect": {
+   "payee": "Interest",
+   "cleaned": "Sb Int Credit",
+   "vpa": null,
+   "category": "Interest",
+   "subcategory": null,
+   "source": "special",
+   "special": "interest",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "Interest paid till 30-Sep-2026",
+  "type": "income",
+  "expect": {
+   "payee": "Interest",
+   "cleaned": "Interest Paid Till 30-sep-2026",
+   "vpa": null,
+   "category": "Interest",
+   "subcategory": null,
+   "source": "special",
+   "special": "interest",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "SMS CHG FOR QTR ENDED SEP26",
+  "type": "expense",
+  "expect": {
+   "payee": "SMS Chg For Qtr Ended Sep26",
+   "cleaned": "SMS Chg For Qtr Ended Sep26",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Bank Charges",
+   "source": "special",
+   "special": "charges",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "DEBIT CARD ANNUAL FEE GST ON",
+  "type": "expense",
+  "expect": {
+   "payee": "Debit Card Annual Fee GST On",
+   "cleaned": "Debit Card Annual Fee GST On",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Bank Charges",
+   "source": "special",
+   "special": "charges",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "MIN BAL CHRG",
+  "type": "expense",
+  "expect": {
+   "payee": "Min Bal Chrg",
+   "cleaned": "Min Bal Chrg",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Bank Charges",
+   "source": "special",
+   "special": "charges",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "CONSOLIDATED CHRG FOR A/C",
+  "type": "expense",
+  "expect": {
+   "payee": "Consolidated Chrg For A C",
+   "cleaned": "Consolidated Chrg For A C",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Bank Charges",
+   "source": "special",
+   "special": "charges",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "HDFC CREDIT CARD LATE FEE",
+  "type": "expense",
+  "expect": {
+   "payee": "HDFC Credit Card Late Fee",
+   "cleaned": "HDFC Credit Card Late Fee",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Bank Charges",
+   "source": "special",
+   "special": "charges",
+   "ruleId": null
+  }
+ },
+ {
+  "description": "CRED CLUB credit card bill",
+  "type": "expense",
+  "expect": {
+   "payee": "CRED",
+   "cleaned": "CRED CLUB Credit Card Bill",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Credit Card Bills",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "BAJAJ FINANCE LTD EMI",
+  "type": "expense",
+  "expect": {
+   "payee": "Bajaj Finance",
+   "cleaned": "Bajaj Finance EMI",
+   "vpa": null,
+   "category": "Debt & Shared Tabs",
+   "subcategory": "Loan EMI",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "NACH/ZERODHA BROKING",
+  "type": "income",
+  "expect": {
+   "payee": "Zerodha",
+   "cleaned": "Zerodha Broking",
+   "vpa": null,
+   "category": "Investment",
+   "subcategory": null,
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "ATM WDL 123456 MG ROAD",
+  "type": "expense",
+  "expect": {
+   "payee": "ATM Wdl MG Road",
+   "cleaned": "ATM Wdl MG Road",
+   "vpa": null,
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "Lunch with team",
+  "type": "expense",
+  "expect": {
+   "payee": "Lunch With Team",
+   "cleaned": "Lunch With Team",
+   "vpa": null,
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "Swiggy Instamart order",
+  "type": "expense",
+  "expect": {
+   "payee": "Swiggy Instamart",
+   "cleaned": "Swiggy Instamart Order",
+   "vpa": null,
+   "category": "Food & Dining",
+   "subcategory": "Room Cooking / Groceries",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "district by zomato",
+  "type": "expense",
+  "expect": {
+   "payee": "District",
+   "cleaned": "District By Zomato",
+   "vpa": null,
+   "category": "Entertainment & Leisure",
+   "subcategory": "Movies / Theater",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "jio-bp fuel station",
+  "type": "expense",
+  "expect": {
+   "payee": "Jio-bp",
+   "cleaned": "Jio-bp Fuel Station",
+   "vpa": null,
+   "category": "Travel & Transport",
+   "subcategory": "Fuel",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "KFC",
+  "type": "expense",
+  "expect": {
+   "payee": "KFC",
+   "cleaned": "KFC",
+   "vpa": null,
+   "category": "Food & Dining",
+   "subcategory": "Outside Food",
+   "source": "seed",
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "",
+  "type": "expense",
+  "expect": {
+   "payee": "",
+   "cleaned": "",
+   "vpa": null,
+   "category": null,
+   "subcategory": null,
+   "source": null,
+   "special": null,
+   "ruleId": null
+  }
+ },
+ {
+  "description": "UPI/DR/412345678901/SWIGGY/YESB/swiggy@icici/Payment",
+  "type": "expense",
+  "rules": [
+   {
+    "id": "office",
+    "kind": "vpa",
+    "patterns": [
+     "swiggy@icici"
+    ],
+    "name": "Office lunch",
+    "type": null,
+    "category": "Food & Dining",
+    "subcategory": "Snacks",
+    "hits": 0,
+    "updatedAt": "2026-12-01T00:00:00.000Z"
+   }
+  ],
+  "expect": {
+   "payee": "Office lunch",
+   "cleaned": "Swiggy",
+   "vpa": "swiggy@icici",
+   "category": "Food & Dining",
+   "subcategory": "Snacks",
+   "source": "rule",
+   "special": null,
+   "ruleId": "office"
+  }
+ },
+ {
+  "description": "UPI/DR/512398765432/Sri Sai Stores/SBIN/srisai@okaxis/NA",
+  "type": "expense",
+  "rules": [
+   {
+    "id": "kirana",
+    "kind": "contains",
+    "patterns": [
+     "sai stores",
+     "ganesh stores"
+    ],
+    "name": "Kirana",
+    "type": null,
+    "category": "Food & Dining",
+    "subcategory": "Room Cooking / Groceries",
+    "hits": 0,
+    "updatedAt": "2026-12-01T00:00:00.000Z"
+   }
+  ],
+  "expect": {
+   "payee": "Kirana",
+   "cleaned": "Sri Sai Stores",
+   "vpa": "srisai@okaxis",
+   "category": "Food & Dining",
+   "subcategory": "Room Cooking / Groceries",
+   "source": "rule",
+   "special": null,
+   "ruleId": "kirana"
+  }
+ },
+ {
+  "description": "IMPS/P2A/412345678901/JOHN DSOUZA/Rent",
+  "type": "expense",
+  "rules": [
+   {
+    "id": "rent",
+    "kind": "payee",
+    "patterns": [
+     "john dsouza"
+    ],
+    "name": null,
+    "type": "expense",
+    "category": "Housing & Utilities",
+    "subcategory": "Rent",
+    "hits": 0,
+    "updatedAt": "2026-12-01T00:00:00.000Z"
+   },
+   {
+    "id": "wrongtype",
+    "kind": "payee",
+    "patterns": [
+     "john dsouza"
+    ],
+    "name": null,
+    "type": "income",
+    "category": "Rental",
+    "subcategory": null,
+    "hits": 0,
+    "updatedAt": "2026-12-01T00:00:00.000Z"
+   }
+  ],
+  "expect": {
+   "payee": "John Dsouza",
+   "cleaned": "John Dsouza",
+   "vpa": null,
+   "category": "Housing & Utilities",
+   "subcategory": "Rent",
+   "source": "rule",
+   "special": null,
+   "ruleId": "rent"
+  }
+ }
+]

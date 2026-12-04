@@ -1,10 +1,15 @@
 import 'package:finroot_mobile/core/money/money.dart';
+import 'package:finroot_mobile/core/providers/providers.dart';
 import 'package:finroot_mobile/design/design.dart';
+import 'package:finroot_mobile/domain/constants.dart';
+import 'package:finroot_mobile/features/categories/data/category_settings.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
+import 'package:finroot_mobile/features/merchants/domain/merchant_engine.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
+import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
 import 'package:finroot_mobile/features/quick_add/domain/quick_add_draft.dart';
 import 'package:finroot_mobile/features/upi_pay/application/upi_providers.dart';
-import 'package:finroot_mobile/features/upi_pay/data/shop_memory.dart';
 import 'package:finroot_mobile/features/upi_pay/data/upi_gateway.dart';
 import 'package:finroot_mobile/features/upi_pay/domain/upi_qr.dart';
 import 'package:finroot_mobile/features/upi_pay/presentation/scan_pay_screen.dart';
@@ -38,6 +43,30 @@ class _NoCustom extends CustomExpenseCategories {
   Future<List<String>> build() async => const [];
 }
 
+class _NoCustomSubs extends CustomSubcategories {
+  @override
+  Future<Map<String, List<String>>> build() async => const {};
+}
+
+/// The `merchant_rules` row in memory.
+class _FakeSettings implements CategorySettingsGateway {
+  final values = <String, Object?>{};
+
+  @override
+  Future<Object?> load(String tenantId, String key) async => values[key];
+
+  @override
+  Future<void> save(
+    String tenantId,
+    String? userId,
+    String key,
+    Object value,
+  ) async => values[key] = value;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _FakeQuickAdd implements QuickAddController {
   final saved = <({String category, Money amount, String? note})>[];
 
@@ -69,7 +98,9 @@ const _shop = QrScanned(
 Widget _host(
   _FakeUpi upi, {
   WorkspaceRole role = WorkspaceRole.owner,
-  ShopMemory? memory,
+  List<MerchantRule> rules = const [],
+  List<HistoryTxn> history = const [],
+  _FakeSettings? settings,
   _FakeQuickAdd? quickAdd,
 }) {
   final router = GoRouter(
@@ -98,7 +129,15 @@ Widget _host(
       currentRoleProvider.overrideWithValue(role),
       currentTenantIdProvider.overrideWithValue('t1'),
       customExpenseCategoriesProvider.overrideWith(_NoCustom.new),
-      shopMemoryProvider.overrideWithValue(memory ?? ShopMemory()),
+      customSubcategoriesProvider.overrideWith(_NoCustomSubs.new),
+      merchantRulesProvider.overrideWithValue(rules),
+      merchantHistoryProvider.overrideWithValue(history),
+      legacyShopRulesProvider.overrideWithValue(const []),
+      categorySettingsGatewayProvider.overrideWithValue(
+        settings ?? _FakeSettings(),
+      ),
+      isOnlineProvider.overrideWithValue(true),
+      currentUserIdProvider.overrideWithValue('u1'),
       quickAddControllerProvider.overrideWithValue(quickAdd ?? _FakeQuickAdd()),
     ],
     child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
@@ -109,14 +148,18 @@ Future<void> _open(
   WidgetTester tester,
   _FakeUpi upi, {
   WorkspaceRole? role,
-  ShopMemory? memory,
+  List<MerchantRule> rules = const [],
+  List<HistoryTxn> history = const [],
+  _FakeSettings? settings,
   _FakeQuickAdd? quickAdd,
 }) async {
   await tester.pumpWidget(
     _host(
       upi,
       role: role ?? WorkspaceRole.owner,
-      memory: memory,
+      rules: rules,
+      history: history,
+      settings: settings,
       quickAdd: quickAdd,
     ),
   );
@@ -232,10 +275,10 @@ void main() {
     expect(find.byType(ScanPayScreen), findsNothing);
   });
 
-  testWidgets('pick a category: paid and saved at once, shop remembered', (
+  testWidgets('pick a category: paid and saved at once, then "Always?"', (
     tester,
   ) async {
-    final memory = ShopMemory();
+    final settings = _FakeSettings();
     final quickAdd = _FakeQuickAdd();
     final upi = _FakeUpi(
       [_shop],
@@ -243,7 +286,22 @@ void main() {
         parseUpiResponse('Status=SUCCESS&ApprovalRefNo=4321'),
       ),
     );
-    await _open(tester, upi, memory: memory, quickAdd: quickAdd);
+    // Filed under Shopping before: with no suggestion, that is when it asks.
+    await _open(
+      tester,
+      upi,
+      settings: settings,
+      quickAdd: quickAdd,
+      history: const [
+        HistoryTxn(
+          description: 'Sri Sai Stores',
+          type: TxnType.expense,
+          amount: 120,
+          date: '2026-11-20',
+          category: 'Shopping & Personal',
+        ),
+      ],
+    );
 
     await tester.enterText(
       find.byKey(const ValueKey('scan-pay-amount')),
@@ -262,22 +320,71 @@ void main() {
     expect(s.category, 'Shopping');
     expect(s.amount.amount.toString(), '250');
     expect(s.note, 'Paid Sri Sai Stores · Ref 4321');
-    expect(memory.categoryFor('t1', 'srisai.stores@okaxis'), 'Shopping');
-    expect(find.textContaining('Paid and saved'), findsOneWidget);
     expect(find.byType(ScanPayScreen), findsNothing);
+    // No rule yet: it asks, and Always saves one for this UPI ID.
+    expect(
+      find.textContaining('Paid and saved', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Always put', findRichText: true),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('learn-rule-always')));
+    await tester.pumpAndSettle();
+    final rule = parseMerchantRules(settings.values[merchantRulesSettingKey])
+        .single;
+    expect(rule.kind, MerchantRuleKind.vpa);
+    expect(rule.patterns, ['srisai.stores@okaxis']);
+    expect(rule.category, 'Shopping & Personal');
+    expect(rule.type, TxnType.expense);
   });
 
-  testWidgets('a shop paid before comes back with its category picked', (
+  testWidgets('a shop with a rule comes back with its category picked', (
     tester,
   ) async {
-    final memory = ShopMemory();
-    await memory.remember('t1', 'SriSai.Stores@okaxis', 'Food & Dining');
-    await _open(tester, _FakeUpi([_shop]), memory: memory);
+    await _open(
+      tester,
+      _FakeUpi([_shop]),
+      rules: const [
+        MerchantRule(
+          id: 'r1',
+          kind: MerchantRuleKind.vpa,
+          patterns: ['srisai.stores@okaxis'],
+          category: 'Food & Dining',
+          updatedAt: '2026-12-01T00:00:00.000Z',
+        ),
+      ],
+    );
 
     final chip = tester.widget<ChoiceChip>(
       find.byKey(const ValueKey('scan-pay-category-Food & Dining')),
     );
     expect(chip.selected, isTrue);
     expect(find.textContaining('saved under Food & Dining'), findsOneWidget);
+  });
+
+  testWidgets('a built-in shop is suggested, with its subcategory', (
+    tester,
+  ) async {
+    final quickAdd = _FakeQuickAdd();
+    final upi = _FakeUpi([
+      const QrScanned('upi://pay?pa=swiggy@icici&pn=Swiggy'),
+    ], answer: PayAnswered(parseUpiResponse('Status=SUCCESS')));
+    await _open(tester, upi, quickAdd: quickAdd);
+
+    final chip = tester.widget<ChoiceChip>(
+      find.byKey(const ValueKey('scan-pay-category-Food & Dining')),
+    );
+    expect(chip.selected, isTrue);
+    await tester.enterText(find.byKey(const ValueKey('scan-pay-amount')), '99');
+    await tester.pump();
+    await tester.ensureVisible(find.textContaining('Pay ₹99'));
+    await tester.tap(find.textContaining('Pay ₹99'));
+    await tester.pumpAndSettle();
+
+    expect(quickAdd.saved.single.note, 'Outside Food · Paid Swiggy');
+    // Kept as suggested: nothing to learn.
+    expect(find.textContaining('Always put', findRichText: true), findsNothing);
   });
 }

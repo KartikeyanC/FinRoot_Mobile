@@ -2,6 +2,7 @@ import 'package:finroot_mobile/core/providers/providers.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/quick_add/domain/quick_add_draft.dart';
 import 'package:finroot_mobile/features/quick_add/presentation/quick_add_sheet.dart';
 import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
@@ -20,6 +21,7 @@ Widget _host({
 }) {
   return ProviderScope(
     overrides: [
+      merchantHistoryRowsProvider.overrideWith((ref) => Stream.value(const [])),
       currentRoleProvider.overrideWithValue(role),
       currentTenantIdProvider.overrideWithValue('t1'),
       currentUserIdProvider.overrideWithValue('u1'),

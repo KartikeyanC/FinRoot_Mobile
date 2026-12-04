@@ -106,3 +106,41 @@ class CategoryTile extends StatelessWidget {
     return IconTile(icon: s.icon, tint: s.tint, color: s.color, size: size);
   }
 }
+
+/// A round tile with the payee's first letter on the category's colour
+/// (R2 #14: letter tiles; logos are for later).
+class PayeeLetterTile extends StatelessWidget {
+  const PayeeLetterTile({
+    super.key,
+    required this.letter,
+    required this.category,
+    required this.type,
+    this.size = 44,
+  });
+
+  final String letter;
+  final String category;
+  final TxnType type;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = CategoryStyle.of(context, category, type);
+    return Container(
+      key: const Key('payee-letter-tile'),
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: s.tint, shape: BoxShape.circle),
+      child: Text(
+        letter,
+        style: TextStyle(
+          color: s.color,
+          fontSize: size * 0.42,
+          fontWeight: FontWeight.w700,
+          height: 1,
+        ),
+      ),
+    );
+  }
+}

@@ -16,6 +16,7 @@ const Map<String, Map<String, List<String>>> kNeedsWantsGuide = {
       'Shared Bills (Friends)',
       'Family Support',
       'Money Owed to Others',
+      'Bank Charges',
     ],
   },
   'Play': {

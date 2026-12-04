@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../design/design.dart';
 import '../../../../domain/constants.dart';
+import '../../../merchants/domain/phone_categories.dart';
 import '../../domain/transaction.dart';
 import 'category_style.dart';
 
@@ -40,7 +41,9 @@ List<String> txnFacts(TransactionEntity t) {
 }
 
 /// The category tile with a small corner badge saying which way the money
-/// went: ↙ in (income), ↗ out (expense), ⇄ transfer.
+/// went: ↙ in (income), ↗ out (expense), ⇄ transfer. A row with a payee in
+/// its note shows the payee's first letter on the category's colour instead
+/// of the category icon.
 class TxnLeading extends StatelessWidget {
   const TxnLeading(this.txn, {super.key, this.size = 40});
   final TransactionEntity txn;
@@ -61,7 +64,15 @@ class TxnLeading extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            CategoryTile(category: txn.category, type: txn.type, size: size),
+            if (payeeLetter(txn) case final letter?)
+              PayeeLetterTile(
+                letter: letter,
+                category: txn.category,
+                type: txn.type,
+                size: size,
+              )
+            else
+              CategoryTile(category: txn.category, type: txn.type, size: size),
             Positioned(
               right: -1,
               bottom: -1,

@@ -76,6 +76,7 @@ const List<ExpenseGroup> kExpenseGroups = [
     'Shared Bills (Friends)',
     'Family Support',
     'Money Owed to Others',
+    'Bank Charges',
   ]),
   ExpenseGroup('Social & Celebrations', [
     'Marriage Functions',

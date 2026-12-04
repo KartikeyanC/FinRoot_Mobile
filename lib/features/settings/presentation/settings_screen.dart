@@ -10,6 +10,7 @@ import '../../auth/application/sign_out.dart';
 import '../../categories/presentation/categories_screen.dart';
 import '../../home/presentation/home_layout_screen.dart';
 import '../../investments/presentation/private_accounts.dart';
+import '../../merchants/presentation/merchant_rules_screen.dart';
 import '../../more/presentation/workspace_row.dart';
 import '../../notifications/presentation/notification_settings_screen.dart';
 import '../../privacy/demo_numbers.dart';
@@ -112,6 +113,18 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: 'Add, rename, hide or delete, with subcategories',
             chevron: true,
             onTap: () => openCategories(context),
+          ),
+          ListRow(
+            key: const Key('settings-merchant-rules'),
+            icon: Icons.storefront_outlined,
+            title: 'Merchant rules',
+            subtitle: 'Which category each payee goes in',
+            chevron: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const MerchantRulesScreen(),
+              ),
+            ),
           ),
 
           const SectionTitle('Notifications'),

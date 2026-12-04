@@ -288,7 +288,8 @@ Future<void> addDetectedPayment(
 }
 
 /// Quick Add filled in from [p]: kind, amount, payee and reference as the
-/// note, payment mode and when it happened. True once saved.
+/// note, payment mode and when it happened, and a category suggested from
+/// the payee (never over one the person picks). True once saved.
 Future<bool?> openQuickAddForPayment(BuildContext context, DetectedPayment p) =>
     openQuickAdd(
       context,
@@ -311,6 +312,8 @@ Future<bool?> openQuickAddForPayment(BuildContext context, DetectedPayment p) =>
         paymentMode: p.paymentMode,
         occurredAt: p.occurredAt,
         category: p.dividend ? 'Dividend' : null,
+        // The merchant engine fills the category from who was paid.
+        payee: p.dividend ? null : p.counterparty,
       ),
     );
 

@@ -17,6 +17,7 @@ import 'package:finroot_mobile/features/insights/application/insights_providers.
 import 'package:finroot_mobile/features/insights/domain/insight.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/more/presentation/more_screen.dart';
 import 'package:finroot_mobile/features/profile/profile_providers.dart';
 import 'package:finroot_mobile/features/quick_add/presentation/quick_add_sheet.dart';
@@ -85,6 +86,15 @@ final _common = [
     (ref) => Stream.value([_txn('a'), _txn('p'), _txn('b', type: TxnType.income)]),
   ),
   recentActivityCountProvider.overrideWith((ref) => Stream.value(42)),
+  // The merchant engine's history, own-transfer offers and hidden charges.
+  merchantHistoryRowsProvider.overrideWith((ref) => Stream.value(const [])),
+  hiddenChargesProvider.overrideWith(
+    (ref) => Stream.value((
+      total: 0.0,
+      count: 0,
+      rows: const <TransactionEntity>[],
+    )),
+  ),
   ledgerProvider.overrideWith(
     (ref) => Stream.value([_txn('a'), _txn('p'), _txn('b', type: TxnType.income)]),
   ),

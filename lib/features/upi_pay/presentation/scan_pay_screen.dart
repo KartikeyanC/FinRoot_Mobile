@@ -14,21 +14,27 @@ import '../../../domain/constants.dart';
 import '../../../navigation/quick_add_entry.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
+import '../../merchants/application/merchant_providers.dart';
+import '../../merchants/domain/merchant_engine.dart';
+import '../../merchants/domain/phone_categories.dart';
+import '../../merchants/presentation/learn_rule_prompt.dart';
 import '../../quick_add/application/quick_add_controller.dart';
 import '../../quick_add/data/custom_categories.dart';
+import '../../quick_add/data/custom_subcategories.dart';
+import '../../quick_add/domain/expense_subcategories.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
 import '../../quick_add/presentation/quick_add_sheet.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/upi_providers.dart';
-import '../data/shop_memory.dart';
 import '../data/upi_gateway.dart';
 import '../domain/upi_qr.dart';
 
 /// Scan & pay: scan a shop's UPI QR, type the amount, and FinRoot hands the
 /// payment to the person's own UPI app (Google Pay, PhonePe, Paytm, BHIM…).
 /// Once it went through, the expense is saved straight away under the
-/// category picked here (remembered per shop, so a regular shop is one tap);
-/// with no category picked, Quick Add opens filled in instead. FinRoot never
+/// category picked here (suggested from the workspace's merchant rules and
+/// the built-in shops, so a regular shop is one tap); with no category
+/// picked, Quick Add opens filled in instead. FinRoot never
 /// moves money and never sees a UPI PIN. Opened from the home-screen widgets,
 /// the quick-settings tile, or More → Scan & pay.
 class ScanPayScreen extends ConsumerStatefulWidget {
@@ -50,11 +56,22 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
   UpiPayee? _payee;
   String? _category;
 
+  /// The subcategory the suggestion came with; dropped when the category
+  /// changes.
+  String? _sub;
+
+  /// What the merchant engine proposed for this shop, if anything.
+  Suggestion? _suggestion;
+
   @override
   void initState() {
     super.initState();
     _amount.addListener(() => setState(() {}));
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scan());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // The old per-phone shop memory becomes the workspace's rules, once.
+      unawaited(ref.read(shopMemoryMigratorProvider).run());
+      _scan();
+    });
   }
 
   @override
@@ -92,16 +109,40 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
           _phase = _Phase.form;
           _amount.text = payee.amount == null ? '' : _plain(payee.amount!);
           _note.text = '';
-          _category = _remembered(payee);
+          _suggest(payee);
         });
     }
   }
 
-  /// The category this shop was last paid under, in this workspace.
-  String? _remembered(UpiPayee payee) {
-    final tenantId = ref.read(currentTenantIdProvider);
-    if (tenantId == null) return null;
-    return ref.read(shopMemoryProvider).categoryFor(tenantId, payee.vpa);
+  /// The category for this shop from the workspace's rules (and, until they
+  /// became rules, this phone's old shop memory), then the built-in shops.
+  void _suggest(UpiPayee payee) {
+    final s = suggest(
+      description: payee.displayName,
+      vpa: payee.vpa,
+      type: TxnType.expense,
+      rules: [
+        ...ref.read(merchantRulesProvider),
+        ...ref.read(legacyShopRulesProvider),
+      ],
+    );
+    _suggestion = s;
+    _category = null;
+    _sub = null;
+    if (s == null) return;
+    final category = phoneCategoryFor(TxnType.expense, s.category, [
+      ...kExpenseCategories,
+      ...ref.read(customExpenseCategoriesProvider).value ?? const <String>[],
+    ]);
+    _category = category;
+    final sub = s.subcategory;
+    if (sub != null &&
+        subOptionsFor(
+          category,
+          ref.read(customSubcategoriesProvider).value ?? const {},
+        ).contains(sub)) {
+      _sub = sub;
+    }
   }
 
   void _leave() {
@@ -206,6 +247,7 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
     ].join(' · ');
     final category = _category;
     if (category != null) {
+      final sub = _sub;
       try {
         await ref
             .read(quickAddControllerProvider)
@@ -214,17 +256,34 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
               amount: Money(amount),
               occurredAt: DateTime.now(),
               category: category,
-              note: note,
+              note: composeDescription(sub, note),
               paymentMode: 'UPI',
             );
-        final tenantId = ref.read(currentTenantIdProvider);
-        if (tenantId != null) {
-          await ref
-              .read(shopMemoryProvider)
-              .remember(tenantId, payee.vpa, category);
-        }
         if (!mounted) return;
-        _say('Paid and saved: ${_money(amount)} under $category.');
+        final saved =
+            'Paid and saved: ${_money(amount)} under '
+            '${sub == null ? category : '$category › $sub'}.';
+        final offer = learnOfferFor(
+          description: payee.displayName,
+          vpa: payee.vpa,
+          type: TxnType.expense,
+          phoneCategory: category,
+          sub: sub,
+          suggestion: _suggestion,
+          canWrite: canWrite,
+          history: ref.read(merchantHistoryProvider),
+        );
+        final messenger = ScaffoldMessenger.maybeOf(context);
+        if (offer != null && messenger != null) {
+          showLearnSnackBar(
+            messenger,
+            ref.read(merchantRulesWriterProvider),
+            offer,
+            lead: saved,
+          );
+        } else {
+          _say(saved);
+        }
         _leave();
         return;
       } on Failure catch (f) {
@@ -381,7 +440,10 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
                 key: ValueKey('scan-pay-category-$c'),
                 label: Text(c),
                 selected: _category == c,
-                onSelected: (on) => setState(() => _category = on ? c : null),
+                onSelected: (on) => setState(() {
+                  _category = on ? c : null;
+                  _sub = null;
+                }),
               ),
           ],
         ),
@@ -403,8 +465,8 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
                     'paid; without one, Quick Add opens filled in.'
               : 'Your UPI app opens to finish the payment with your UPI PIN. '
                     'FinRoot never sees the PIN and moves no money itself. '
-                    'Once it goes through, it is saved under $_category, and '
-                    'this shop keeps that category next time.',
+                    'Once it goes through, it is saved under '
+                    '${_sub == null ? _category : '$_category › $_sub'}.',
           style: tt.bodySmall?.copyWith(color: palette.muted),
         ),
         const SizedBox(height: AppSpacing.sm),

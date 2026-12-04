@@ -1,6 +1,7 @@
 import 'package:finroot_mobile/core/providers/providers.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/payment_capture/application/payment_capture_controller.dart';
 import 'package:finroot_mobile/features/payment_capture/data/payment_capture_gateway.dart';
 import 'package:finroot_mobile/features/payment_capture/domain/detected_payment.dart';
@@ -96,6 +97,9 @@ Future<void> _pump(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        merchantHistoryRowsProvider.overrideWith(
+          (ref) => Stream.value(const []),
+        ),
         paymentCaptureGatewayProvider.overrideWithValue(gw),
         recentLedgerForMatchingProvider.overrideWith(
           (ref) => Stream.value(const []),

@@ -11,6 +11,14 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.45', '4 Dec 2026', [
+    'Payees are cleaned up: UPI and card codes become the shop\'s name.',
+    'Categories filled in for 300 common shops, and learnt from your edits.',
+    'Salary, interest and bank charges are spotted for you; see your hidden '
+        'charges for the year.',
+    'Moves between your own accounts can be turned into transfers.',
+    'Merchant rules in Settings, and an Only import from date for statements.',
+  ]),
   WhatsNewEntry('0.1.44', '4 Dec 2026', [
     'Free to spend on Home: your balance minus card dues and bills due this '
         'month.',

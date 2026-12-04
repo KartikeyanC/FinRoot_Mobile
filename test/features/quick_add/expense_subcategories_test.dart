@@ -3,6 +3,7 @@ import 'package:finroot_mobile/core/money/money.dart';
 import 'package:finroot_mobile/core/providers/providers.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
+import 'package:finroot_mobile/features/merchants/application/merchant_providers.dart';
 import 'package:finroot_mobile/features/quick_add/application/quick_add_controller.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_categories.dart';
 import 'package:finroot_mobile/features/quick_add/data/custom_subcategories.dart';
@@ -188,6 +189,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            merchantHistoryRowsProvider.overrideWith(
+              (ref) => Stream.value(const []),
+            ),
             currentRoleProvider.overrideWithValue(WorkspaceRole.owner),
             currentTenantIdProvider.overrideWithValue('t1'),
             currentUserIdProvider.overrideWithValue('u1'),
