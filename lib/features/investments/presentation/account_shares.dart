@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../design/design.dart';
+import '../../workspace/application/workspace_providers.dart';
 import '../domain/holding_accounts.dart';
 
 /// Blue, amber, magenta: told apart by colour-blind readers in any pairing
@@ -50,10 +53,16 @@ class AccountDot extends StatelessWidget {
   );
 }
 
+/// Import, already set to [broker]: the holdings file then goes into that
+/// demat account without picking the broker again.
+String importRouteFor(String broker) =>
+    Uri(path: '/import', queryParameters: {'broker': broker}).toString();
+
 /// How the money splits between demat accounts: one bar, and under it each
 /// account's name, share and value. A tap on either picks that account; a
-/// second tap, or All accounts, goes back.
-class AccountSharesChart extends StatelessWidget {
+/// second tap, or All accounts, goes back. A picked account has an Import
+/// button that brings its holdings file straight into it.
+class AccountSharesChart extends ConsumerWidget {
   const AccountSharesChart({
     super.key,
     required this.title,
@@ -70,8 +79,9 @@ class AccountSharesChart extends StatelessWidget {
   final ValueChanged<String?> onSelected;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
+    final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
     final label = AppTypography.label.copyWith(
       color: palette.muted,
       fontSize: 13,
@@ -92,6 +102,22 @@ class AccountSharesChart extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: Text(title, style: label)),
+              if (selected case final picked? when canWrite)
+                TextButton.icon(
+                  key: const Key('import-account'),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                    ),
+                  ),
+                  onPressed: () => context.push(importRouteFor(picked)),
+                  icon: const Icon(Icons.upload_file_rounded, size: 18),
+                  label: Text(
+                    'Import',
+                    semanticsLabel:
+                        'Import holdings into ${accountLabel(picked)}',
+                  ),
+                ),
               if (selected != null)
                 TextButton(
                   key: const Key('all-accounts'),

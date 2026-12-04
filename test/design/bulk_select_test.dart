@@ -20,6 +20,14 @@ void main() {
       expect(s.count, 0);
     });
 
+    test('a Select button starts with nothing ticked', () {
+      final s = BulkSelection()..begin();
+      expect(s.active, isTrue);
+      expect(s.count, 0);
+      s.toggleAll(['a', 'b']);
+      expect(s.ids, {'a', 'b'});
+    });
+
     test('select all ticks what is shown, and pressed again unticks it', () {
       final s = BulkSelection()..start('a');
       s.toggleAll(['a', 'b', 'c']);

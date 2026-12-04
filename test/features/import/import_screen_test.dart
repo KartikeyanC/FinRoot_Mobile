@@ -51,8 +51,9 @@ class _Holdings implements HoldingsImportGateway {
 Future<void> _pumpHoldings(
   WidgetTester tester,
   _Holdings holdings,
-  ImportFile file,
-) async {
+  ImportFile file, {
+  String? broker,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -67,7 +68,10 @@ Future<void> _pumpHoldings(
         holdingsImportGatewayProvider.overrideWithValue(holdings),
         importFilePickerProvider.overrideWithValue(() async => file),
       ],
-      child: MaterialApp(theme: AppTheme.light, home: const ImportScreen()),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        home: ImportScreen(broker: broker),
+      ),
     ),
   );
   await tester.pumpAndSettle();
@@ -379,5 +383,23 @@ void main() {
     expect(holdings.searched, ['INE002A01018']);
     expect(find.textContaining('NSE:RELIANCE'), findsOneWidget);
     expect(find.text('Broker: Other / Direct Holding'), findsOneWidget);
+  });
+
+  testWidgets('opened from a demat account, holdings go into that account', (
+    tester,
+  ) async {
+    final holdings = _Holdings();
+    // A Kite file would be guessed as Zerodha; the account it came from wins.
+    await _pumpHoldings(tester, holdings, (
+      name: 'holdings.csv',
+      bytes: utf8.encode(_kite),
+    ), broker: 'Groww');
+    expect(find.text('Broker: Groww'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('import-save-holdings')));
+    await tester.pumpAndSettle();
+    expect(
+      holdings.saved!.first['id'],
+      stableUuid('import|t1|Groww|NSE:TATASTEEL'),
+    );
   });
 }

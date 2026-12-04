@@ -10,7 +10,8 @@ import 'ledger_kit.dart' show SelectCheck;
 /// Ticking several rows and deleting them together — the phone half of the
 /// web's bulk delete. Every list uses the same three pieces:
 ///
-///   * [BulkSelection]  which rows are ticked; long-press a row to start
+///   * [BulkSelection]  which rows are ticked; long-press a row (or a
+///                      Select button, [BulkSelection.begin]) to start
 ///   * [SelectionBar]   "3 selected · Select all · Delete · ✕", shown in
 ///                      place of the list's header while selecting
 ///   * [deleteSelected] one confirm, then each delete in turn, then one
@@ -32,6 +33,14 @@ class BulkSelection extends ChangeNotifier {
   void start(String id) {
     _active = true;
     _ids.add(id);
+    notifyListeners();
+  }
+
+  /// A Select button: start selecting with nothing ticked yet, for anyone
+  /// who does not know the long-press.
+  void begin() {
+    if (_active) return;
+    _active = true;
     notifyListeners();
   }
 

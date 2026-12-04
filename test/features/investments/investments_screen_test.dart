@@ -17,28 +17,28 @@ InvestmentRecord _rec(
   String invested,
   String current, {
   String asset = 'stocks',
-}) =>
-    InvestmentRecord(
-      id: name,
-      asset: asset,
-      currency: 'INR',
-      fields: {
-        'name': name,
-        'invested': invested,
-        'current': current,
-        '_mobile': '1',
-      },
-      derived: const {},
-    );
+}) => InvestmentRecord(
+  id: name,
+  asset: asset,
+  currency: 'INR',
+  fields: {
+    'name': name,
+    'invested': invested,
+    'current': current,
+    '_mobile': '1',
+  },
+  derived: const {},
+);
 
 Widget _host({
   MenuStatus menu = MenuStatus.available,
   List<InvestmentRecord> records = const [],
   Map<String, DividendTotal> dividends = const {},
+  WorkspaceRole role = WorkspaceRole.owner,
 }) {
   return ProviderScope(
     overrides: [
-      currentRoleProvider.overrideWithValue(WorkspaceRole.owner),
+      currentRoleProvider.overrideWithValue(role),
       menuStatusProvider(FeatureMenu.investments).overrideWithValue(menu),
       investmentsProvider.overrideWith((ref) async => records),
       holdingPricesProvider.overrideWith((ref) async => const {}),
@@ -156,14 +156,24 @@ void main() {
             id: 'pfc',
             asset: 'stocks',
             currency: 'INR',
-            fields: {'name': 'PFC', 'ticker': 'NSE:PFC', 'qty': '18', 'buy': '85.61'},
+            fields: {
+              'name': 'PFC',
+              'ticker': 'NSE:PFC',
+              'qty': '18',
+              'buy': '85.61',
+            },
             derived: {'total': 1540.95},
           ),
           const InvestmentRecord(
             id: 'tmb',
             asset: 'stocks',
             currency: 'INR',
-            fields: {'name': 'TMB', 'ticker': 'NSE:TMB', 'qty': '24', 'buy': '453.22'},
+            fields: {
+              'name': 'TMB',
+              'ticker': 'NSE:TMB',
+              'qty': '24',
+              'buy': '453.22',
+            },
             derived: {'total': 10877.35},
           ),
         ],
@@ -174,8 +184,7 @@ void main() {
             last: DateTime(2026, 11, 30),
             entries: [
               (
-                description:
-                    'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
+                description: 'Power Finance Corporation · Tamilnad Mercantile Bank …6789',
                 amount: 73.8,
                 date: DateTime(2026, 11, 30),
                 accountId: null,
@@ -217,9 +226,7 @@ void main() {
     expect(find.byKey(const Key('dividend-chart')), findsOneWidget);
     expect(find.text('30 Nov 2026'), findsOneWidget);
     expect(
-      find.text(
-        '₹4.10 a share × 18 shares  •  Tamilnad Mercantile Bank …6789',
-      ),
+      find.text('₹4.10 a share × 18 shares  •  Tamilnad Mercantile Bank …6789'),
       findsOneWidget,
     );
     expect(find.byKey(const Key('dividend-add')), findsOneWidget);
@@ -277,7 +284,12 @@ void main() {
             id: 'tmb',
             asset: 'stocks',
             currency: 'INR',
-            fields: {'name': 'TMB', 'ticker': 'NSE:TMB', 'qty': '24', 'buy': '453.22'},
+            fields: {
+              'name': 'TMB',
+              'ticker': 'NSE:TMB',
+              'qty': '24',
+              'buy': '453.22',
+            },
             derived: {'total': 10877.35},
           ),
         ],
@@ -316,6 +328,9 @@ void main() {
   });
 
   testWidgets('stocks and mutual funds are split by type', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       _host(
         records: [
@@ -404,5 +419,44 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 10));
     expect(find.byKey(const Key('asset-tab-all')), findsNothing);
+  });
+
+  testWidgets('Select starts ticking without the long-press; Select all ticks '
+      'every holding shown', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        records: [
+          _rec('ITC', '100', '120'),
+          _rec('Gold ETF', '200', '190', asset: 'gold'),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+
+    await tester.tap(find.byKey(const Key('select-holdings')));
+    await tester.pump();
+    expect(find.text('0 selected'), findsOneWidget);
+    expect(find.byKey(const Key('select-holdings')), findsNothing);
+    final delete = find.widgetWithText(FilledButton, 'Delete');
+    expect(tester.widget<FilledButton>(delete).onPressed, isNull);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pump();
+    expect(find.text('2 selected'), findsOneWidget);
+    expect(tester.widget<FilledButton>(delete).onPressed, isNotNull);
+
+    await tester.tap(find.byTooltip('Stop selecting'));
+    await tester.pump();
+    expect(find.byKey(const Key('select-holdings')), findsOneWidget);
+  });
+
+  testWidgets('a viewer is not offered Select', (tester) async {
+    await tester.pumpWidget(
+      _host(records: [_rec('ITC', '100', '120')], role: WorkspaceRole.viewer),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(find.byKey(const Key('select-holdings')), findsNothing);
   });
 }

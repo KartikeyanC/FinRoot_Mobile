@@ -79,8 +79,13 @@ final importRefreshProvider = Provider<Future<void> Function()>(
 /// sheet typed by hand, a CDSL / NSDL / CAMS statement) is recognised by
 /// its columns, previewed as holdings and saved to Investments the way the
 /// web saves them, so importing it again updates them.
+///
+/// Opened from a demat account in Investments, [broker] is that account: a
+/// holdings file is filed under it instead of the broker guessed from the file.
 class ImportScreen extends ConsumerStatefulWidget {
-  const ImportScreen({super.key});
+  const ImportScreen({super.key, this.broker});
+
+  final String? broker;
 
   @override
   ConsumerState<ImportScreen> createState() => _ImportScreenState();
@@ -234,6 +239,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
           holdingRows,
           source: f.name,
           broker:
+              widget.broker ??
               brokerFromFileName(f.name) ??
               (holdingsTable == null
                   ? null
@@ -703,7 +709,9 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                   const SizedBox(height: AppSpacing.lg),
                   _SourceCard(
                     icon: Icons.pie_chart_outline,
-                    title: 'Holdings from your broker',
+                    title: widget.broker == null
+                        ? 'Holdings from your broker'
+                        : 'Holdings for ${widget.broker}',
                     body:
                         'Your broker\'s holdings download as it is (Zerodha, '
                         'Groww, Upstox, Angel One, ICICI Direct…), a CDSL / '

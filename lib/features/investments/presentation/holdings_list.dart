@@ -201,6 +201,10 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
       );
     }
 
+    // Long-press starts selecting too, but nothing on screen says so.
+    final showSelect =
+        widget.canWrite && !_selection.active && shown.isNotEmpty;
+
     // Tab 0 is All, then one per type, in the same order as the tab row.
     final index = asset == null
         ? 0
@@ -272,12 +276,27 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
                 const SizedBox(height: AppSpacing.md),
               ] else
                 ?widget.header,
-              if (types.length > 1) ...[
-                _TypeTabs(
-                  total: items.length,
-                  types: types,
-                  selected: asset,
-                  onSelected: (a) => setState(() => _asset = a),
+              if (types.length > 1 || showSelect) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: types.length > 1
+                          ? _TypeTabs(
+                              total: items.length,
+                              types: types,
+                              selected: asset,
+                              onSelected: (a) => setState(() => _asset = a),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    if (showSelect)
+                      TextButton.icon(
+                        key: const Key('select-holdings'),
+                        onPressed: _selection.begin,
+                        icon: const Icon(Icons.checklist_rounded, size: 20),
+                        label: const Text('Select'),
+                      ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],

@@ -396,7 +396,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: _Routes.import,
         parentNavigatorKey: _rootKey,
-        builder: (_, _) => const ImportScreen(),
+        builder: (_, state) =>
+            ImportScreen(broker: state.uri.queryParameters['broker']),
       ),
       GoRoute(
         path: _Routes.export,
