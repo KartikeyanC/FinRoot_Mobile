@@ -19,6 +19,7 @@ import '../domain/bond.dart';
 import '../domain/holding_fields.dart';
 import '../domain/investment.dart';
 import '../domain/live_price.dart';
+import '../domain/maturity_due.dart';
 import '../domain/symbol_search.dart';
 import 'bond_form.dart';
 
@@ -52,6 +53,13 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
   final _current = TextEditingController();
   final _ticker = TextEditingController();
   final _quantity = TextEditingController();
+
+  /// FD tenure in years / RD duration in months (the web's `tenure` and
+  /// `months` keys), and the day the deposit started (`start_date`): together
+  /// they give the maturity date the reminders use.
+  final _tenure = TextEditingController();
+  final _months = TextEditingController();
+  DateTime? _startDate;
   late final BondFormState _bond;
 
   /// Whether the user typed a current value themselves. Until then it
@@ -146,6 +154,9 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
       _broker = e.broker;
       _ticker.text = tickerTextOf(e);
       _quantity.text = quantityTextOf(e);
+      _startDate = depositStartDate(e);
+      _tenure.text = _fieldText(e.fields[fdTenureKey]);
+      _months.text = _fieldText(e.fields[rdMonthsKey]);
       _currentTouched = true;
       _investedTouched = true;
     }
@@ -249,6 +260,8 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
     _current.dispose();
     _ticker.dispose();
     _quantity.dispose();
+    _tenure.dispose();
+    _months.dispose();
     _bond.dispose();
     _searchTimer?.cancel();
     _priceTimer?.cancel();
@@ -289,7 +302,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
       goal: _goal,
       ticker: isPriceableAsset(_asset) ? _ticker.text : '',
       quantity: isPriceableAsset(_asset) ? _quantity.text : '',
-      baseFields: widget.editing?.fields ?? const {},
+      baseFields: _depositFields(widget.editing?.fields ?? const {}),
       bond: _isBond ? _bondTerms() : null,
       broker: _broker,
     );
@@ -315,6 +328,97 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
         _error = f;
       });
     }
+  }
+
+  bool get _isDeposit => _asset == 'fd' || _asset == 'rd';
+
+  static String _fieldText(Object? v) {
+    if (v == null) return '';
+    if (v is num) {
+      return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    }
+    return '$v'.trim();
+  }
+
+  /// [base] with the deposit keys set from the form (FD / RD only); a
+  /// cleared box removes its key.
+  Map<String, dynamic> _depositFields(Map<String, dynamic> base) {
+    if (!_isDeposit) return base;
+    final out = {...base};
+    void put(String key, String value) {
+      final t = value.trim();
+      if (t.isEmpty) {
+        out.remove(key);
+      } else {
+        out[key] = t;
+      }
+    }
+
+    put(fdStartDateKey, _startDate == null ? '' : isoDate(_startDate!));
+    if (_asset == 'fd') put(fdTenureKey, _tenure.text);
+    if (_asset == 'rd') put(rdMonthsKey, _months.text);
+    return out;
+  }
+
+  static String? _positive(String? v, String what) {
+    final t = (v ?? '').trim();
+    if (t.isEmpty) return null;
+    final n = double.tryParse(t);
+    if (n == null || !n.isFinite || n <= 0) return 'Enter $what above 0';
+    return null;
+  }
+
+  List<Widget> _depositFieldsUi(BuildContext context) {
+    final fd = _asset == 'fd';
+    return [
+      DatePickField(
+        key: const ValueKey('deposit-start-date'),
+        label: 'Start date (optional)',
+        value: _startDate,
+        firstDate: DateTime(1970),
+        lastDate: DateTime(_today.year + 1, 12, 31),
+        helper: 'With a start date we remind you 30 and 7 days before it '
+            'matures, and on the day.',
+        enabled: !_busy,
+        onChanged: (d) => setState(() => _startDate = d),
+      ),
+      if (_startDate != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            onPressed: _busy ? null : () => setState(() => _startDate = null),
+            child: const Text('Clear start date'),
+          ),
+        ),
+      if (fd)
+        LabeledField(
+          label: 'Tenure in years (optional)',
+          child: TextFormField(
+            key: const ValueKey('deposit-tenure'),
+            controller: _tenure,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(
+              hintText: '$kDefaultFdTenureYears',
+              prefixIcon: Icon(Icons.hourglass_bottom_rounded),
+            ),
+            validator: (v) => _positive(v, 'a tenure'),
+          ),
+        )
+      else
+        LabeledField(
+          label: 'Duration in months (optional)',
+          child: TextFormField(
+            key: const ValueKey('deposit-months'),
+            controller: _months,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              hintText: '$kDefaultRdMonths',
+              prefixIcon: Icon(Icons.hourglass_bottom_rounded),
+            ),
+            validator: (v) => _positive(v, 'a duration'),
+          ),
+        ),
+    ];
   }
 
   List<Widget> _liveFields(BuildContext context) {
@@ -532,6 +636,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
           ),
         ),
         if (isPriceableAsset(_asset)) ..._liveFields(context),
+        if (_isDeposit) ..._depositFieldsUi(context),
         if (_isBond) ...[
           ...bondPurchaseFields(context, _bond, today: _today),
           BondPurchaseCard(

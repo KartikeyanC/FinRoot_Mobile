@@ -663,10 +663,14 @@ class ListRow extends StatelessWidget {
     this.onTap,
     this.chevron = false,
     this.titleMaxLines = 1,
+    this.subtitleColor,
   });
 
   final String title;
   final String? subtitle;
+
+  /// Colours the subtitle (a warning line); muted when null.
+  final Color? subtitleColor;
   final Widget? leading;
   final IconData? icon;
   final Widget? trailing;
@@ -713,7 +717,7 @@ class ListRow extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label.copyWith(
-                        color: palette.muted,
+                        color: subtitleColor ?? palette.muted,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

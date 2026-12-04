@@ -12,8 +12,11 @@ import '../../home/presentation/home_layout_screen.dart';
 import '../../investments/presentation/private_accounts.dart';
 import '../../more/presentation/workspace_row.dart';
 import '../../notifications/presentation/notification_settings_screen.dart';
+import '../../privacy/demo_numbers.dart';
 import '../../profile/profile_providers.dart';
 import '../../recurring/presentation/pay_window_settings.dart';
+import '../../whats_new/presentation/whats_new_screen.dart';
+import 'your_data_screen.dart';
 
 /// Settings — profile, workspace, appearance, sign-out.
 ///
@@ -138,6 +141,33 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => openPrivateAccounts(context, ref),
           ),
 
+          const SectionTitle('Privacy'),
+          const _DemoNumbersSwitch(),
+
+          const SectionTitle('About'),
+          ListRow(
+            key: const Key('settings-whats-new'),
+            icon: Icons.auto_awesome_outlined,
+            title: "What's new",
+            subtitle: 'Recent changes to FinRoot',
+            trailing: const WhatsNewDot(),
+            chevron: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const WhatsNewScreen()),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          ListRow(
+            key: const Key('settings-your-data'),
+            icon: Icons.shield_outlined,
+            title: 'Your data',
+            subtitle: 'Where it lives and how to take it with you',
+            chevron: true,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const YourDataScreen()),
+            ),
+          ),
+
           const SectionTitle('Account'),
           ListRow(
             leading: IconTile(
@@ -233,6 +263,37 @@ class SettingsScreen extends ConsumerWidget {
         );
       }
     }
+  }
+}
+
+/// Settings → Privacy → Demo numbers: per device.
+class _DemoNumbersSwitch extends ConsumerWidget {
+  const _DemoNumbersSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final on = ref.watch(demoNumbersProvider.select((s) => s.on));
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.xs,
+      ),
+      child: SwitchListTile(
+        key: const ValueKey('settings-demo-numbers'),
+        contentPadding: EdgeInsets.zero,
+        title: Text(
+          'Demo numbers',
+          style: AppTypography.bodyStrong.copyWith(color: context.palette.ink),
+        ),
+        subtitle: const Text(
+          'Every amount is multiplied by the same random number, so '
+          "screenshots don't show your real money. Charts keep their shape. "
+          'Forms still show real amounts.',
+        ),
+        value: on,
+        onChanged: (v) => ref.read(demoNumbersProvider.notifier).setOn(v),
+      ),
+    );
   }
 }
 

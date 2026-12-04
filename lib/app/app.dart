@@ -5,6 +5,7 @@ import '../core/device/device_prefs.dart';
 import '../design/theme/app_theme.dart';
 import '../features/app_lock/app_lock_screen.dart';
 import '../features/notifications/application/notification_coordinator.dart';
+import '../features/privacy/demo_numbers.dart';
 import '../features/sync/application/sync_coordinator.dart';
 import 'display_scale.dart';
 import 'router.dart';
@@ -37,7 +38,11 @@ class FinRootApp extends ConsumerWidget {
         // Add engine — see AppLockGate).
         child: AppLockGate(
           child: SyncScope(
-            child: NotificationScope(child: child ?? const SizedBox.shrink()),
+            child: NotificationScope(
+              // "Demo numbers": the pill on top, and every screen redrawn
+              // when it is switched.
+              child: DemoNumbersScope(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

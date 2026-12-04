@@ -108,6 +108,24 @@ class _NotificationSettingsScreenState
                     selected: s.insuranceLeadDays,
                     onSelected: c.setInsuranceLead,
                   ),
+                _KindSwitch(
+                  key: const ValueKey('notify-low-balance'),
+                  title: 'Low balance',
+                  subtitle:
+                      'When an account drops below its "Warn me below" '
+                      'amount',
+                  value: s.lowBalance,
+                  onChanged: c.setLowBalance,
+                ),
+                _KindSwitch(
+                  key: const ValueKey('notify-maturity'),
+                  title: 'Deposit maturity',
+                  subtitle:
+                      '30 days and 7 days before a fixed or recurring '
+                      'deposit matures, and on the day',
+                  value: s.maturity,
+                  onChanged: c.setMaturity,
+                ),
               ],
             ),
           ),

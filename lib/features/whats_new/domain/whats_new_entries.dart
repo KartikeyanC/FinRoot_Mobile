@@ -1,0 +1,66 @@
+/// "What's new" — the same entries as the web's What's new and /changelog,
+/// kept in step by hand. Newest first. R1 spec §5.
+class WhatsNewEntry {
+  const WhatsNewEntry(this.version, this.date, this.points);
+
+  final String version;
+
+  /// As shown, e.g. "4 Dec 2026".
+  final String date;
+  final List<String> points;
+}
+
+const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.44', '4 Dec 2026', [
+    'Free to spend on Home: your balance minus card dues and bills due this '
+        'month.',
+    'Warn me below: an alert when an account drops under the amount you set.',
+    'Fixed and recurring deposits remind you before they mature (add a start '
+        'date).',
+    'Bank details on each account, ready to copy or share.',
+    'Demo numbers: hide your real amounts for screenshots.',
+    'A Your data page: where your money data lives and how to take it with '
+        'you.',
+  ]),
+  WhatsNewEntry('0.1.43', '4 Dec 2026', [
+    'Rename Needs, Wants and the other built-in budgets.',
+  ]),
+  WhatsNewEntry('0.1.42', '3 Dec 2026', [
+    'A budget you add shows straight away in the expense form.',
+  ]),
+  WhatsNewEntry('0.1.41', '3 Dec 2026', [
+    'Make budgets of your own.',
+    'Filter Quick Log by budget.',
+  ]),
+  WhatsNewEntry('0.1.40', '3 Dec 2026', [
+    'A Categories page on the phone.',
+    'Choose Needs or Wants for each subcategory.',
+  ]),
+  WhatsNewEntry('0.1.39', '3 Dec 2026', [
+    'Choose which budget each category counts in.',
+  ]),
+  WhatsNewEntry('0.1.38', '2 Dec 2026', [
+    'Private demat accounts on the phone.',
+    'New home-screen widgets.',
+  ]),
+  WhatsNewEntry('0.1.37', '2 Dec 2026', [
+    'The Freedom page: how much is enough, and how far along you are.',
+    'A new Home on the web.',
+  ]),
+];
+
+/// The newest entry's version.
+String get latestWhatsNewVersion => kWhatsNew.first.version;
+
+/// What to do on app start, given the device's stored "last seen" version:
+/// * nothing stored (first install) → store the newest silently, show nothing;
+/// * the newest → nothing;
+/// * anything else → show the newest entry.
+enum WhatsNewAction { storeSilently, none, show }
+
+WhatsNewAction whatsNewActionFor(String? lastSeen) {
+  if (lastSeen == null || lastSeen.isEmpty) return WhatsNewAction.storeSilently;
+  return lastSeen == latestWhatsNewVersion
+      ? WhatsNewAction.none
+      : WhatsNewAction.show;
+}

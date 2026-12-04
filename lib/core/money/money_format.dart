@@ -18,9 +18,21 @@ abstract final class MoneyFormat {
 
   static const String blank = '—';
 
+  /// "Demo numbers" (Settings → Privacy): while set, every amount these
+  /// formatters print is multiplied by it, so a screenshot doesn't show real
+  /// money. Formatting only — nothing stored or summed changes. Null = off.
+  /// Set by `DemoNumbersController` (features/privacy/demo_numbers.dart).
+  static double? demoFactor;
+
+  static double _shown(num amount) {
+    final n = amount.toDouble();
+    final f = demoFactor;
+    return f == null ? n : n * f;
+  }
+
   /// e.g. `₹18,600`, `-₹1,240.50`, `$1,20,000`.
   static String money(num amount, {String currency = 'INR'}) {
-    final n = amount.toDouble();
+    final n = _shown(amount);
     if (!n.isFinite) return blank;
     final sym = currencySymbol(currency);
     final sign = n < 0 ? '-' : '';
@@ -29,7 +41,7 @@ abstract final class MoneyFormat {
 
   /// Whole-rupee variant for dense contexts (chips, axis labels).
   static String compact(num amount, {String currency = 'INR'}) {
-    final n = amount.toDouble();
+    final n = _shown(amount);
     if (!n.isFinite) return blank;
     final sym = currencySymbol(currency);
     final sign = n < 0 ? '-' : '';
@@ -38,7 +50,7 @@ abstract final class MoneyFormat {
 
   /// Lakh/crore short form for hero figures, e.g. `₹2.84L`, `₹1.20Cr`.
   static String short(num amount, {String currency = 'INR'}) {
-    final n = amount.toDouble();
+    final n = _shown(amount);
     if (!n.isFinite) return blank;
     final sym = currencySymbol(currency);
     final sign = n < 0 ? '-' : '';

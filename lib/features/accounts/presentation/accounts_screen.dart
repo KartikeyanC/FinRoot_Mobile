@@ -4,14 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/error/failure.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/money_format.dart';
 import '../../../design/design.dart';
 import '../../../navigation/destinations.dart';
 import '../../summary/application/summary_providers.dart';
 import '../../transactions/application/transactions_providers.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/account_editor_controller.dart';
+import '../application/account_settings.dart';
 import '../application/accounts_providers.dart';
 import '../domain/account.dart';
+import 'account_details_screen.dart';
 import 'account_form_sheet.dart';
 import 'wealth_kit.dart';
 
@@ -205,6 +208,11 @@ class _AccountTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final finance = context.finance;
     final liability = _isLiability(account);
+    // "Warn me below": a red line while the balance is under it.
+    final warn = liability
+        ? null
+        : ref.watch(lowBalanceAlertsProvider)[account.id];
+    final low = warn != null && balance.amount.toDouble() < warn;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListRow(
@@ -214,7 +222,10 @@ class _AccountTile extends ConsumerWidget {
           tone: _toneFor(context, account.type),
         ),
         title: account.name,
-        subtitle: account.typeLabel,
+        subtitle: low
+            ? '${account.typeLabel} · Below ${MoneyFormat.compact(warn)}'
+            : account.typeLabel,
+        subtitleColor: low ? finance.expense : null,
         trailing: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: MediaQuery.sizeOf(context).width * 0.5,
@@ -229,27 +240,34 @@ class _AccountTile extends ConsumerWidget {
                 color: liability ? finance.expense : null,
               ),
             ),
-            if (canWrite)
-              RowMenu(
-                onSelected: (value) {
-                  switch (value) {
-                    case 'edit':
-                      openAccountForm(context, editing: account);
-                    case 'ledger':
-                      _openLedger(context, ref);
-                    case 'delete':
-                      _confirmDelete(context, ref);
-                  }
-                },
-                items: const [
-                  PopupMenuItem(
-                    value: 'ledger',
-                    child: Text('View transactions'),
-                  ),
+            RowMenu(
+              onSelected: (value) {
+                switch (value) {
+                  case 'details':
+                    openAccountDetails(context, account);
+                  case 'edit':
+                    openAccountForm(context, editing: account);
+                  case 'ledger':
+                    _openLedger(context, ref);
+                  case 'delete':
+                    _confirmDelete(context, ref);
+                }
+              },
+              items: [
+                const PopupMenuItem(
+                  value: 'ledger',
+                  child: Text('View transactions'),
+                ),
+                const PopupMenuItem(
+                  value: 'details',
+                  child: Text('Bank details'),
+                ),
+                if (canWrite) ...const [
                   PopupMenuItem(value: 'edit', child: Text('Edit')),
                   PopupMenuItem(value: 'delete', child: Text('Delete')),
                 ],
-              ),
+              ],
+            ),
           ],
         ),
         ),

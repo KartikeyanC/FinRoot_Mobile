@@ -140,7 +140,11 @@ class LocalNotificationService implements NotificationService {
     await init();
     if (!_ready) return;
     try {
-      await _plugin.cancelAll();
+      // Only what is still scheduled: cancelAll would also take down a price
+      // or low-balance alert already showing.
+      for (final p in await _plugin.pendingNotificationRequests()) {
+        await _plugin.cancel(id: p.id);
+      }
       const details = NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,

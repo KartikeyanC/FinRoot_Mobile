@@ -20,6 +20,8 @@ class NotificationSettings {
     this.reminders = true,
     this.subscriptions = true,
     this.insurance = true,
+    this.lowBalance = true,
+    this.maturity = true,
     this.subscriptionLeadDays = kDueNoticeDaysBefore,
     this.insuranceLeadDays = kDueNoticeDaysBefore,
     this.hour = kNotifyHour,
@@ -30,6 +32,12 @@ class NotificationSettings {
   final bool reminders;
   final bool subscriptions;
   final bool insurance;
+
+  /// An account dropping below its "Warn me below" amount.
+  final bool lowBalance;
+
+  /// A fixed or recurring deposit (or bond) about to mature.
+  final bool maturity;
 
   /// Days before a renewal / premium due date the heads-up fires, one of
   /// [kNotifyLeadOptions]. 0 means only on the day.
@@ -42,13 +50,21 @@ class NotificationSettings {
 
   TimeOfDay get time => TimeOfDay(hour: hour, minute: minute);
 
-  bool get anyOn => recurring || reminders || subscriptions || insurance;
+  bool get anyOn =>
+      recurring ||
+      reminders ||
+      subscriptions ||
+      insurance ||
+      lowBalance ||
+      maturity;
 
   NotificationSettings copyWith({
     bool? recurring,
     bool? reminders,
     bool? subscriptions,
     bool? insurance,
+    bool? lowBalance,
+    bool? maturity,
     int? subscriptionLeadDays,
     int? insuranceLeadDays,
     int? hour,
@@ -58,6 +74,8 @@ class NotificationSettings {
     reminders: reminders ?? this.reminders,
     subscriptions: subscriptions ?? this.subscriptions,
     insurance: insurance ?? this.insurance,
+    lowBalance: lowBalance ?? this.lowBalance,
+    maturity: maturity ?? this.maturity,
     subscriptionLeadDays: subscriptionLeadDays ?? this.subscriptionLeadDays,
     insuranceLeadDays: insuranceLeadDays ?? this.insuranceLeadDays,
     hour: hour ?? this.hour,
@@ -71,6 +89,8 @@ class NotificationSettings {
       other.reminders == reminders &&
       other.subscriptions == subscriptions &&
       other.insurance == insurance &&
+      other.lowBalance == lowBalance &&
+      other.maturity == maturity &&
       other.subscriptionLeadDays == subscriptionLeadDays &&
       other.insuranceLeadDays == insuranceLeadDays &&
       other.hour == hour &&
@@ -82,6 +102,8 @@ class NotificationSettings {
     reminders,
     subscriptions,
     insurance,
+    lowBalance,
+    maturity,
     subscriptionLeadDays,
     insuranceLeadDays,
     hour,
@@ -108,6 +130,8 @@ const _kRecurring = 'finroot.notify.recurring';
 const _kReminders = 'finroot.notify.reminders';
 const _kSubscriptions = 'finroot.notify.subscriptions';
 const _kInsurance = 'finroot.notify.insurance';
+const _kLowBalance = 'finroot.notify.low_balance';
+const _kMaturity = 'finroot.notify.maturity';
 const _kSubscriptionLead = 'finroot.notify.subscription_lead';
 const _kInsuranceLead = 'finroot.notify.insurance_lead';
 const _kTime = 'finroot.notify.time'; // minutes after midnight
@@ -124,6 +148,8 @@ class NotificationSettingsController extends Notifier<NotificationSettings> {
       reminders: p.getBool(_kReminders) ?? true,
       subscriptions: p.getBool(_kSubscriptions) ?? true,
       insurance: p.getBool(_kInsurance) ?? true,
+      lowBalance: p.getBool(_kLowBalance) ?? true,
+      maturity: p.getBool(_kMaturity) ?? true,
       subscriptionLeadDays: _lead(p.getInt(_kSubscriptionLead)),
       insuranceLeadDays: _lead(p.getInt(_kInsuranceLead)),
       hour: validTime ? time ~/ 60 : kNotifyHour,
@@ -159,6 +185,16 @@ class NotificationSettingsController extends Notifier<NotificationSettings> {
   Future<void> setInsurance(bool on) async {
     state = state.copyWith(insurance: on);
     await _prefs()?.setBool(_kInsurance, on);
+  }
+
+  Future<void> setLowBalance(bool on) async {
+    state = state.copyWith(lowBalance: on);
+    await _prefs()?.setBool(_kLowBalance, on);
+  }
+
+  Future<void> setMaturity(bool on) async {
+    state = state.copyWith(maturity: on);
+    await _prefs()?.setBool(_kMaturity, on);
   }
 
   Future<void> setSubscriptionLead(int days) async {

@@ -10,14 +10,17 @@ import '../../../../design/design.dart';
 import '../../../../domain/constants.dart';
 import '../../../../navigation/quick_add_entry.dart';
 import '../../../insights/domain/insight.dart';
+import '../../../investments/domain/maturity_due.dart';
 import '../../../menus/application/menu_providers.dart';
 import '../../../privacy/income_privacy.dart';
 import '../../../privacy/investment_privacy.dart';
 import '../../../recurring/domain/recurring_item.dart';
 import '../../../summary/domain/workspace_summary.dart';
+import '../../application/free_to_spend_provider.dart';
 import '../../application/home_wealth.dart';
 import '../../domain/home_layout.dart';
 import '../../domain/wealth_figures.dart';
+import 'free_to_spend_card.dart';
 import 'home_parts.dart';
 import 'wealth_charts.dart';
 
@@ -47,26 +50,41 @@ class WealthBlock extends ConsumerWidget {
           insight: w.topInsight,
         );
       case HomeBlock.netWorth:
+        // Free to spend sits under the net worth headline.
+        Widget withFreeToSpend(Widget card) => FreeToSpendCard.shows(ref)
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  card,
+                  const SizedBox(height: AppSpacing.lg),
+                  const FreeToSpendCard(),
+                ],
+              )
+            : card;
         if (!can(FeatureMenu.netWorth)) {
-          return const HomeSection(
-            title: 'Net worth',
-            child: HomeEmpty(
-              icon: Icons.lock_outline_rounded,
-              title: 'Not available',
-              message: 'Net worth is not available on your plan.',
+          return withFreeToSpend(
+            const HomeSection(
+              title: 'Net worth',
+              child: HomeEmpty(
+                icon: Icons.lock_outline_rounded,
+                title: 'Not available',
+                message: 'Net worth is not available on your plan.',
+              ),
             ),
           );
         }
-        return _NetWorthCard(
-          netWorth: w.netWorth,
-          assets: w.assets,
-          liabilities: w.liabilities,
-          savings: w.savings,
-          maskSavings: ref.watch(incomePrivacyProvider).masked,
-          maskWorth: ref.watch(amountsHiddenProvider),
-          hasActivity: w.hasActivity,
-          hasAccounts: w.hasAccounts,
-          canBudget: can(FeatureMenu.budget),
+        return withFreeToSpend(
+          _NetWorthCard(
+            netWorth: w.netWorth,
+            assets: w.assets,
+            liabilities: w.liabilities,
+            savings: w.savings,
+            maskSavings: ref.watch(incomePrivacyProvider).masked,
+            maskWorth: ref.watch(amountsHiddenProvider),
+            hasActivity: w.hasActivity,
+            hasAccounts: w.hasAccounts,
+            canBudget: can(FeatureMenu.budget),
+          ),
         );
       case HomeBlock.monthStats:
         return _MonthStats([
@@ -111,7 +129,10 @@ class WealthBlock extends ConsumerWidget {
         return _SpendingDonut(w.summary.categorySpend);
       case HomeBlock.bills:
         if (!can(FeatureMenu.reminders)) return const SizedBox.shrink();
-        return _UpcomingBills(w.upcoming.take(4).toList());
+        return _UpcomingBills(
+          w.upcoming.take(4).toList(),
+          maturities: ref.watch(homeMaturitiesProvider),
+        );
       case HomeBlock.investments:
         if (!can(FeatureMenu.investments)) return const SizedBox.shrink();
         return InvestmentsByTypeCard(
@@ -725,8 +746,12 @@ class _DonutPainter extends CustomPainter {
 // ─────────────────────────── upcoming bills ───────────────────────────
 
 class _UpcomingBills extends StatelessWidget {
-  const _UpcomingBills(this.items);
+  const _UpcomingBills(this.items, {this.maturities = const []});
   final List<RecurringItem> items;
+
+  /// Deposits and bonds maturing within 30 days: money coming in, shown
+  /// after the bills in green.
+  final List<MaturityItem> maturities;
 
   @override
   Widget build(BuildContext context) {
@@ -738,7 +763,7 @@ class _UpcomingBills extends StatelessWidget {
         label: 'All bills',
         onPressed: () => context.push('/recurring'),
       ),
-      child: items.isEmpty
+      child: items.isEmpty && maturities.isEmpty
           ? const HomeEmpty(
               icon: Icons.event_outlined,
               title: 'No upcoming bills',
@@ -794,8 +819,66 @@ class _UpcomingBills extends StatelessWidget {
                     ],
                   ),
                 ],
+                for (var i = 0; i < maturities.length; i++) ...[
+                  if (items.isNotEmpty || i > 0)
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      child: HomeDivider(),
+                    ),
+                  _MaturityRow(maturities[i]),
+                ],
               ],
             ),
+    );
+  }
+}
+
+/// A deposit or bond about to mature, in the upcoming list.
+class _MaturityRow extends StatelessWidget {
+  const _MaturityRow(this.item);
+  final MaturityItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return InkWell(
+      key: ValueKey('maturity-${item.id}'),
+      onTap: () => context.push('/investments'),
+      child: Row(
+        children: [
+          const IconTile(icon: Icons.lock_clock_outlined),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyStrong.copyWith(
+                    color: palette.ink,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  DateFormat('d MMM').format(item.date),
+                  style: AppTypography.label.copyWith(
+                    color: palette.muted,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Text(
+            '+${MoneyFormat.money(item.amount)}',
+            style: _num(context, 15, color: context.finance.income),
+          ),
+        ],
+      ),
     );
   }
 }

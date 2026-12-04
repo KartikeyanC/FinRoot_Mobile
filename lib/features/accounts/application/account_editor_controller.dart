@@ -17,13 +17,18 @@ class AccountEditorController {
 
   final Ref _ref;
 
-  Future<void> create(AccountDraft draft) =>
-      _write((tenantId, userId, repo) async {
-        final row = await _ref
-            .read(accountWriteGatewayProvider)
-            .create(tenantId, userId, draft);
-        await repo.cacheServerRow(row);
-      });
+  /// Returns the new account's id (null if the server sent none back).
+  Future<String?> create(AccountDraft draft) async {
+    String? id;
+    await _write((tenantId, userId, repo) async {
+      final row = await _ref
+          .read(accountWriteGatewayProvider)
+          .create(tenantId, userId, draft);
+      await repo.cacheServerRow(row);
+      id = row['id'] as String?;
+    });
+    return id;
+  }
 
   Future<void> update(String id, AccountDraft draft) =>
       _write((tenantId, userId, repo) async {

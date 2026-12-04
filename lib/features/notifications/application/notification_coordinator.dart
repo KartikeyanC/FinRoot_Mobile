@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/logging/app_logger.dart';
 import '../../../core/providers/providers.dart';
 import '../../insurance/insurance.dart';
+import '../../investments/application/investments_providers.dart';
+import '../../investments/domain/investment.dart';
+import '../../investments/domain/maturity_due.dart';
 import '../../recurring/application/recurring_providers.dart';
 import '../../recurring/domain/recurring_item.dart';
 import '../../recurring/domain/reminder_setting.dart';
@@ -15,6 +18,7 @@ import '../../subscriptions/subscriptions.dart';
 import '../data/notification_service.dart';
 import '../domain/due_notifications.dart';
 import '../domain/planned_notification.dart';
+import 'low_balance_watch.dart';
 import 'notification_settings.dart';
 
 /// Keeps the OS's scheduled notifications in step with recurring items, their
@@ -52,6 +56,7 @@ class NotificationCoordinator extends Notifier<void> {
       (_, _) => _schedule('subscriptions'),
     );
     ref.listen(insuranceProvider, (_, _) => _schedule('insurance'));
+    ref.listen(investmentsProvider, (_, _) => _schedule('maturity'));
     ref.listen(notificationSettingsProvider, (_, _) => _schedule('settings'));
 
     ref.listen(isSignedInProvider, (_, signedIn) {
@@ -92,6 +97,14 @@ class NotificationCoordinator extends Notifier<void> {
     final policies = settings.insurance
         ? ref.read(insuranceProvider).value ?? const <InsurancePolicy>[]
         : const <InsurancePolicy>[];
+    final deposits = settings.maturity
+        ? ref.read(investmentsProvider).value ?? const <InvestmentRecord>[]
+        : const <InvestmentRecord>[];
+    final maturities = planMaturityNotifications(
+      deposits,
+      hour: settings.hour,
+      minute: settings.minute,
+    );
 
     // Nothing to schedule and nothing pending → skip the platform round-trip.
     final anyBell = bells.values.any((s) => s.enabled);
@@ -100,6 +113,7 @@ class NotificationCoordinator extends Notifier<void> {
         reminders.isEmpty &&
         subscriptions.isEmpty &&
         policies.isEmpty &&
+        maturities.isEmpty &&
         !_initialised) {
       return;
     }
@@ -131,6 +145,7 @@ class NotificationCoordinator extends Notifier<void> {
         hour: settings.hour,
         minute: settings.minute,
       ),
+      ...maturities,
     ]..sort((a, b) => a.fireAt.compareTo(b.fireAt));
     _log.info('reconcile ($reason): ${plan.length} scheduled');
     await service.reconcile(plan);
@@ -145,6 +160,7 @@ class NotificationScope extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(notificationCoordinatorProvider);
+    ref.watch(lowBalanceWatchProvider);
     return child;
   }
 }

@@ -16,6 +16,7 @@ import '../domain/bond.dart';
 import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
+import '../domain/maturity_due.dart';
 import '../domain/stock_lots.dart';
 import 'account_shares.dart';
 import 'dividend_history_sheet.dart';
@@ -90,8 +91,14 @@ class HoldingRow extends ConsumerWidget {
     );
 
     final bond = h.record.bond;
+    // An FD or RD with a start date: when it matures.
+    final matures = h.record.asset == 'fd' || h.record.asset == 'rd'
+        ? maturityDateOf(h.record)
+        : null;
     final top = [
       if (bond != null) ...bondCardLine(bond, invested: h.invested),
+      if (matures != null)
+        'Matures ${DateFormat('d MMM yyyy').format(matures)}',
       if (h.qty > 0) 'Qty. ${m(qtyLabel(h.qty))}',
       if (h.avgPrice > 0) 'Avg. ${m(plainAmount(h.avgPrice, h.currency))}',
       if (h.isGroup) '${h.lots.length} buys',

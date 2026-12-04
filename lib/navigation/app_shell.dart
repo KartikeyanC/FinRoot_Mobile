@@ -12,6 +12,7 @@ import '../features/payment_capture/presentation/payment_popup_opener.dart';
 import '../features/price_alerts/presentation/price_alert_watcher.dart';
 import '../features/sync/presentation/live_data_refresher.dart';
 import '../features/sync/presentation/sync_status_widgets.dart';
+import '../features/whats_new/presentation/whats_new_screen.dart';
 import '../features/workspace/application/workspace_providers.dart';
 import '../features/workspace/domain/membership.dart';
 import '../features/workspace/presentation/workspace_switcher_sheet.dart';
@@ -47,7 +48,10 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) => LiveDataRefresher(
     child: PriceAlertWatcher(
       child: PaymentPopupOpener(
-        child: HomeWidgetBridge(child: _layout(context)),
+        child: HomeWidgetBridge(
+          // After an update: "What's new in FinRoot …", once.
+          child: WhatsNewPrompt(child: _layout(context)),
+        ),
       ),
     ),
   );
@@ -174,11 +178,22 @@ class _BottomBar extends StatelessWidget {
     );
   }
 
-  Widget _tab(int i) => _DockItem(
-    destination: destinations[i],
-    selected: i == currentIndex,
-    onTap: () => onSelected(i),
-  );
+  Widget _tab(int i) {
+    final item = _DockItem(
+      destination: destinations[i],
+      selected: i == currentIndex,
+      onTap: () => onSelected(i),
+    );
+    if (destinations[i] != AppDestination.more) return item;
+    // Settings lives under More: a dot while What's new is unread.
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        item,
+        const Positioned(top: 2, right: 2, child: WhatsNewDot()),
+      ],
+    );
+  }
 }
 
 class _AddSlot extends StatelessWidget {
