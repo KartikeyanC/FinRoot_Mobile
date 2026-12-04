@@ -23,19 +23,27 @@ List<String> parseCustomBudgets(Object? value) {
   final seen = {..._taken};
   return [
     for (final v in value)
-      if (v is String && v.trim().isNotEmpty && seen.add(v.trim().toLowerCase()))
+      if (v is String &&
+          v.trim().isNotEmpty &&
+          seen.add(v.trim().toLowerCase()))
         v.trim(),
   ];
 }
 
 /// Why [name] cannot be a new budget, or null (web `budgetNameProblem`).
-String? budgetNameProblem(String name, List<String> customs) {
+/// [names]: what the built-in budgets are called now.
+String? budgetNameProblem(
+  String name,
+  List<String> customs, [
+  Map<String, String> names = const {},
+]) {
   final n = name.trim().toLowerCase();
   if (n.isEmpty) return 'Type a name.';
   if (name.trim().length > maxBudgetName) {
     return 'Use $maxBudgetName letters or fewer.';
   }
-  if (_taken.contains(n) || customs.any((c) => c.toLowerCase() == n)) {
+  if (_taken.contains(n) ||
+      [...customs, ...names.values].any((c) => c.toLowerCase() == n)) {
     return 'There is already a budget with that name.';
   }
   return null;

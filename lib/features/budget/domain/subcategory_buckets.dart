@@ -4,6 +4,7 @@ import '../../../domain/constants.dart';
 import '../../quick_add/domain/expense_subcategories.dart';
 import '../../transactions/domain/transaction.dart';
 import 'budget_buckets.dart';
+import 'budget_names.dart';
 import 'budget_spend.dart';
 
 /// Subcategories that count in a jar of their own choosing, ported from the
@@ -78,9 +79,9 @@ String bucketForSub(
 /// are real (web `leadingSub`).
 String leadingSub(String? description) {
   // `[UPI] ` is an old payment mark; `[Name|id]` is already off the note.
-  final text = TxnNote.parse(
-    description,
-  ).text.replaceFirst(RegExp(r'^\[[^\]|]+\] '), '').trim();
+  final text = TxnNote.parse(description).text
+      .replaceFirst(RegExp(r'^\[[^\]|]+\] '), '')
+      .trim();
   final i = text.indexOf(' · ');
   return i > -1 ? text.substring(0, i) : text;
 }
@@ -144,10 +145,11 @@ List<BudgetSpendRow> splitSubcategories(
   ];
 }
 
-/// How a jar is named where Needs and Wants are the question (web
-/// `bucketLabel`). `Play` is the stored name.
-String bucketLabel(String bucket) =>
-    bucket == 'Play' ? 'Wants (Play)' : bucket;
+/// The name people see for a jar (web `bucketLabel`). `Play` is the stored
+/// name of Wants; [names] are the workspace's names for the built-in budgets
+/// (budget_names.dart).
+String bucketLabel(String bucket, [Map<String, String> names = const {}]) =>
+    budgetLabel(bucket, names);
 
 /// Needs, then Wants, then the rest, then the workspace's own: the order people
 /// sort their spending in.

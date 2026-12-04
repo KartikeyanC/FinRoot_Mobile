@@ -3,6 +3,7 @@ import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/domain/constants.dart';
 import 'package:finroot_mobile/features/budget/application/budget_providers.dart';
 import 'package:finroot_mobile/features/budget/domain/budget_spend.dart';
+import 'package:finroot_mobile/features/budget/domain/subcategory_buckets.dart';
 import 'package:finroot_mobile/features/budget/presentation/budget_screen.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
 import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
@@ -45,7 +46,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 10));
 
     for (final bucket in kBudgetBuckets) {
-      expect(find.text(bucket), findsOneWidget);
+      // Play is shown as Wants, as everywhere else.
+      expect(find.text(bucketLabel(bucket)), findsOneWidget);
     }
     // no allocations yet
     expect(find.text('Set a budget'), findsWidgets);

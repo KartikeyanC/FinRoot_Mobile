@@ -8,6 +8,7 @@ import '../../accounts/presentation/wealth_kit.dart';
 import '../application/budget_editor_controller.dart';
 import '../application/budget_providers.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/budget_draft.dart';
@@ -89,7 +90,7 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
 
     return SheetFrame(
       formKey: _formKey,
-      title: bucket,
+      title: ref.bucketName(bucket),
       subtitle: 'Monthly allocation',
       primaryLabel: 'Save allocation',
       busy: _busy,

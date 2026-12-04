@@ -144,7 +144,7 @@ class _NewCategoryDialogState extends ConsumerState<NewCategoryDialog> {
                   ])
                     ChoiceChip(
                       key: Key('new-category-bucket-$b'),
-                      label: Text(b),
+                      label: Text(ref.bucketName(b)),
                       selected: _bucket == b,
                       onSelected: _busy
                           ? null

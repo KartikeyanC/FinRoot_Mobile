@@ -35,10 +35,7 @@ class BudgetScreen extends ConsumerWidget {
     if (locked) {
       return const AppPage(
         title: 'Budget',
-        body: MenuLockedView(
-          feature: 'Budgets',
-          icon: Icons.pie_chart_outline,
-        ),
+        body: MenuLockedView(feature: 'Budgets', icon: Icons.pie_chart_outline),
       );
     }
 
@@ -162,22 +159,31 @@ List<({String name, double total})> _categoriesFor(
   return list.take(3).toList();
 }
 
-class _Headline extends StatelessWidget {
+class _Headline extends ConsumerWidget {
   const _Headline({required this.list, required this.period});
   final List<BudgetWithSpend> list;
   final DateTime period;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final finance = context.finance;
 
     // "Budget" for pace purposes is the spendable jars; savings jars are money
     // set aside, so they never show tracked spend.
-    final spendable = [for (final b in list) if (!b.isNonExpense) b];
-    final allocated = spendable.fold(Money.zero(), (s, b) => s + b.budget.allocated);
+    final spendable = [
+      for (final b in list)
+        if (!b.isNonExpense) b,
+    ];
+    final allocated = spendable.fold(
+      Money.zero(),
+      (s, b) => s + b.budget.allocated,
+    );
     final spent = spendable.fold(Money.zero(), (s, b) => s + b.spent);
-    final totalAllocated = list.fold(Money.zero(), (s, b) => s + b.budget.allocated);
+    final totalAllocated = list.fold(
+      Money.zero(),
+      (s, b) => s + b.budget.allocated,
+    );
 
     String status;
     Color color;
@@ -207,7 +213,9 @@ class _Headline extends StatelessWidget {
     return MetricCard(
       eyebrow: 'Spent this month',
       figure: spent.formatShort(),
-      figureSuffix: allocated.isPositive ? 'of ${allocated.formatShort()}' : null,
+      figureSuffix: allocated.isPositive
+          ? 'of ${allocated.formatShort()}'
+          : null,
       status: status,
       statusColor: color,
       child: totalAllocated.isPositive
@@ -215,7 +223,7 @@ class _Headline extends StatelessWidget {
               for (var i = 0; i < list.length; i++)
                 if (list[i].budget.allocated.isPositive)
                   BarSegment(
-                    list[i].budget.bucket,
+                    ref.bucketName(list[i].budget.bucket),
                     list[i].budget.allocated.amount.toDouble(),
                     _toneForBucket(context, list[i].budget.bucket, i).fg,
                     amountLabel: list[i].budget.allocated.formatShort(),
@@ -226,7 +234,7 @@ class _Headline extends StatelessWidget {
   }
 }
 
-class _BucketCard extends StatelessWidget {
+class _BucketCard extends ConsumerWidget {
   const _BucketCard({
     required this.b,
     required this.tone,
@@ -239,7 +247,7 @@ class _BucketCard extends StatelessWidget {
   final bool canWrite;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final finance = context.finance;
     final allocated = b.budget.allocated;
@@ -271,14 +279,18 @@ class _BucketCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                ToneTile(icon: _iconForBucket(b.budget.bucket), tone: tone, size: 40),
+                ToneTile(
+                  icon: _iconForBucket(b.budget.bucket),
+                  tone: tone,
+                  size: 40,
+                ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        b.budget.bucket,
+                        ref.bucketName(b.budget.bucket),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.bodyStrong.copyWith(

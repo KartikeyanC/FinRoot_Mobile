@@ -349,7 +349,9 @@ class _FloatingQuickAddScreenState
     };
     // What is picked stays, whatever the filter.
     bool shows(String category) =>
-        only == null || only.containsKey(category) || category == pickedCategory;
+        only == null ||
+        only.containsKey(category) ||
+        category == pickedCategory;
     final onlySubs = only?[pickedCategory];
     final subs = [
       if (pickedCategory != null)
@@ -373,7 +375,7 @@ class _FloatingQuickAddScreenState
     // Wants for its one subcategory there, but on its own counts in Needs.
     final summary = _bucket == null
         ? filedUnder
-        : '$filedUnder · ${bucketLabel(bucketForSub(pickedCategory ?? uncategorised, _sub, choices, subChoices))}';
+        : '$filedUnder · ${ref.bucketName(bucketForSub(pickedCategory ?? uncategorised, _sub, choices, subChoices))}';
 
     return Material(
       type: MaterialType.transparency,
@@ -418,54 +420,54 @@ class _FloatingQuickAddScreenState
                           HitSlop(
                             margin: const EdgeInsets.all(4),
                             child: Row(
-                            children: [
-                              ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 150,
-                                ),
-                                child: Text(
-                                  'Quick log',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.title.copyWith(
-                                    color: palette.ink,
+                              children: [
+                                ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 150,
+                                  ),
+                                  child: Text(
+                                    'Quick log',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTypography.title.copyWith(
+                                      color: palette.ink,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              Expanded(
-                                child: Align(
-                                  alignment: Alignment.centerRight,
-                                  heightFactor: 1,
-                                  child: _BudgetFilter(
-                                    selected: _bucket,
-                                    options: [
-                                      ...offeredBuckets(
-                                        customBudgets,
-                                        (b) =>
-                                            b == _bucket ||
-                                            inBucket(b).isNotEmpty,
-                                      ),
-                                    ],
-                                    onSelected: _saving
-                                        ? null
-                                        : (b) {
-                                            setState(() => _bucket = b);
-                                            if (_categoryScroll.hasClients) {
-                                              _categoryScroll.jumpTo(0);
-                                            }
-                                          },
+                                const SizedBox(width: AppSpacing.sm),
+                                Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    heightFactor: 1,
+                                    child: _BudgetFilter(
+                                      selected: _bucket,
+                                      options: [
+                                        ...offeredBuckets(
+                                          customBudgets,
+                                          (b) =>
+                                              b == _bucket ||
+                                              inBucket(b).isNotEmpty,
+                                        ),
+                                      ],
+                                      onSelected: _saving
+                                          ? null
+                                          : (b) {
+                                              setState(() => _bucket = b);
+                                              if (_categoryScroll.hasClients) {
+                                                _categoryScroll.jumpTo(0);
+                                              }
+                                            },
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: AppSpacing.sm),
-                              RoundIconButton(
-                                icon: Icons.close_rounded,
-                                tooltip: 'Close',
-                                onPressed: _saving ? null : _close,
-                              ),
-                            ],
-                          ),
+                                const SizedBox(width: AppSpacing.sm),
+                                RoundIconButton(
+                                  icon: Icons.close_rounded,
+                                  tooltip: 'Close',
+                                  onPressed: _saving ? null : _close,
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           _CategoryRow(
@@ -721,7 +723,7 @@ class _Panel extends StatelessWidget {
 
 /// Narrows the card to one budget. A menu in the title row rather than a row
 /// of pills: the card has no height to spare on a small phone.
-class _BudgetFilter extends StatelessWidget {
+class _BudgetFilter extends ConsumerWidget {
   const _BudgetFilter({
     required this.selected,
     required this.options,
@@ -738,7 +740,7 @@ class _BudgetFilter extends StatelessWidget {
   static const _all = '';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final on = selected != null;
     final ink = on ? palette.accentText : palette.ink;
@@ -751,7 +753,7 @@ class _BudgetFilter extends StatelessWidget {
       itemBuilder: (_) => [
         const PopupMenuItem(value: _all, child: Text('All budgets')),
         for (final b in options)
-          PopupMenuItem(value: b, child: Text(bucketLabel(b))),
+          PopupMenuItem(value: b, child: Text(ref.bucketName(b))),
       ],
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44, maxWidth: 170),
@@ -777,7 +779,7 @@ class _BudgetFilter extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      on ? bucketLabel(selected!) : 'All budgets',
+                      on ? ref.bucketName(selected!) : 'All budgets',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.label.copyWith(
@@ -1254,4 +1256,3 @@ class _AddSubDialogState extends ConsumerState<_AddSubDialog> {
     );
   }
 }
-

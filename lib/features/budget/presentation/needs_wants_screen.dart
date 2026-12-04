@@ -66,7 +66,8 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
     final lists = ref.watch(bucketListsProvider);
     final canEdit = ref.watch(currentRoleProvider)?.canWrite ?? false;
     final muted = AppTypography.body.copyWith(color: context.palette.muted);
-    final label = bucketLabel(bucket);
+    final names = ref.watch(budgetNamesProvider);
+    final label = bucketLabel(bucket, names);
 
     final sections = [
       for (final s in lists.sections)
@@ -87,7 +88,7 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
       padBody: false,
       header: FilterPills<String>(
         options: [
-          for (final b in buckets) FilterPill(b, bucketLabel(b)),
+          for (final b in buckets) FilterPill(b, bucketLabel(b, names)),
         ],
         selected: bucket,
         onSelected: (b) => setState(() => _shown = b),
@@ -130,6 +131,20 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
                     icon: const Icon(Icons.add_rounded),
                     label: const Text('New budget'),
                   ),
+                  if (!customs.contains(bucket)) ...[
+                    TextButton(
+                      key: const Key('rename-budget'),
+                      onPressed: () =>
+                          showRenameBuiltInDialog(context, ref, bucket),
+                      child: const Text('Rename'),
+                    ),
+                    if (names.containsKey(bucket))
+                      TextButton(
+                        key: const Key('reset-budget-name'),
+                        onPressed: () => resetBudgetName(context, ref, bucket),
+                        child: const Text('Reset name'),
+                      ),
+                  ],
                   if (customs.contains(bucket)) ...[
                     TextButton(
                       key: const Key('rename-budget'),
@@ -279,7 +294,7 @@ class CategoryBucketScreen extends ConsumerWidget {
           ListRow(
             key: const Key('whole-category-bucket'),
             title: 'The whole category',
-            subtitle: 'Counts in ${bucketLabel(bucket)}',
+            subtitle: 'Counts in ${ref.bucketName(bucket)}',
             chevron: canEdit,
             onTap: canEdit
                 ? () => openBucketPicker(
@@ -307,7 +322,7 @@ class CategoryBucketScreen extends ConsumerWidget {
                 title: s,
                 subtitle: own[s] == null
                     ? 'Same as $category'
-                    : 'Counts in ${bucketLabel(own[s]!)}',
+                    : 'Counts in ${ref.bucketName(own[s]!)}',
                 chevron: canEdit,
                 onTap: canEdit
                     ? () => openSubBucketPicker(

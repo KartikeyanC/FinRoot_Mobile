@@ -10,6 +10,7 @@ import '../data/category_buckets.dart';
 import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
+import '../domain/budget_names.dart';
 import '../domain/custom_budgets.dart';
 import '../domain/subcategory_buckets.dart';
 import 'budget_providers.dart';
@@ -41,8 +42,12 @@ class CustomBudgetEditor {
     return tenantId;
   }
 
-  Future<List<String>> _customs(String tenantId) async =>
-      parseCustomBudgets(await _gateway.load(tenantId, customBudgetsSettingKey));
+  Future<List<String>> _customs(String tenantId) async => parseCustomBudgets(
+    await _gateway.load(tenantId, customBudgetsSettingKey),
+  );
+
+  Future<Map<String, String>> _names(String tenantId) async =>
+      parseBudgetNames(await _gateway.load(tenantId, budgetNamesSettingKey));
 
   Future<void> _save(String tenantId, String key, Object value) =>
       _gateway.save(tenantId, _ref.read(currentUserIdProvider), key, value);
@@ -86,7 +91,7 @@ class CustomBudgetEditor {
   Future<String> add(String raw) async {
     final tenantId = _tenant();
     final customs = await _customs(tenantId);
-    final problem = budgetNameProblem(raw, customs);
+    final problem = budgetNameProblem(raw, customs, await _names(tenantId));
     if (problem != null) throw ValidationFailure(problem);
     final name = raw.trim();
     await _save(tenantId, customBudgetsSettingKey, [...customs, name]);
@@ -101,7 +106,7 @@ class CustomBudgetEditor {
     final customs = await _customs(tenantId);
     final amounts = _ref.read(budgetAmountsGatewayProvider);
     if (_halfDone != (tenantId, from, to)) {
-      final problem = budgetNameProblem(to, customs);
+      final problem = budgetNameProblem(to, customs, await _names(tenantId));
       if (problem != null) throw ValidationFailure(problem);
       // Amounts left under the new name would clash with those moving there.
       if (await amounts.any(tenantId, to)) {
@@ -150,6 +155,28 @@ class CustomBudgetEditor {
     } finally {
       await _reload();
     }
+  }
+
+  /// A built-in budget gets a new name to show; nothing stored moves (web
+  /// `renameBuiltIn`). Null, or its own name, puts the usual name back.
+  /// Returns the name now shown.
+  Future<String> renameBuiltIn(String bucket, String? raw) async {
+    final tenantId = _tenant();
+    final names = await _names(tenantId);
+    if (raw != null) {
+      final problem = builtInNameProblem(
+        bucket,
+        raw,
+        names,
+        await _customs(tenantId),
+      );
+      if (problem != null) throw ValidationFailure(problem);
+    }
+    final next = withBudgetName(names, bucket, raw);
+    await _save(tenantId, budgetNamesSettingKey, next);
+    _ref.invalidate(categorySettingProvider(budgetNamesSettingKey));
+    await _ref.read(categorySettingProvider(budgetNamesSettingKey).future);
+    return budgetLabel(bucket, next);
   }
 }
 

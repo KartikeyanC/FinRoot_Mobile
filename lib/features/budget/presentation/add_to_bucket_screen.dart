@@ -5,6 +5,7 @@ import '../../../core/error/failure.dart';
 import '../../../design/design.dart';
 import '../application/bucket_lists.dart';
 import '../data/category_buckets.dart';
+import '../data/custom_budgets.dart';
 import '../data/subcategory_buckets.dart';
 import '../domain/budget_buckets.dart';
 import '../domain/needs_wants_guide.dart';
@@ -35,7 +36,8 @@ class _AddToBucketScreenState extends ConsumerState<AddToBucketScreen> {
   Future<void> _add(String category, String? sub) async {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
-    var said = '${sub ?? category} now counts in ${bucketLabel(widget.bucket)}';
+    var said =
+        '${sub ?? category} now counts in ${ref.bucketName(widget.bucket)}';
     try {
       if (sub != null) {
         await ref
@@ -62,7 +64,7 @@ class _AddToBucketScreenState extends ConsumerState<AddToBucketScreen> {
     final subChoices = ref.watch(subcategoryBucketsProvider).value ?? const {};
     final lists = ref.watch(bucketListsProvider);
     final palette = context.palette;
-    final label = bucketLabel(widget.bucket);
+    final label = ref.bucketName(widget.bucket);
     final q = _search.text.trim().toLowerCase();
 
     // Transport and Travel share one list, so each subcategory shows once.
@@ -173,7 +175,7 @@ class _AddToBucketScreenState extends ConsumerState<AddToBucketScreen> {
   }
 }
 
-class _PickRow extends StatelessWidget {
+class _PickRow extends ConsumerWidget {
   const _PickRow({
     super.key,
     required this.title,
@@ -192,7 +194,7 @@ class _PickRow extends StatelessWidget {
   final bool usual;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     return ListTile(
       title: Text(
@@ -211,7 +213,7 @@ class _PickRow extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-            TextSpan(text: 'Now in ${bucketLabel(from)}'),
+            TextSpan(text: 'Now in ${ref.bucketName(from)}'),
           ],
         ),
         style: AppTypography.label.copyWith(

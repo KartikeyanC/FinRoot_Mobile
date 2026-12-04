@@ -147,7 +147,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     final e = widget.editing;
     if (e == null || _kind != QuickAddKind.expense || _sub != null) return;
     if (_note.text != (e.description ?? '').trim()) return;
-    final split = splitDescription(e.description, subOptionsFor(e.category, store));
+    final split = splitDescription(
+      e.description,
+      subOptionsFor(e.category, store),
+    );
     if (split.sub == null) return;
     setState(() {
       _sub = split.sub;
@@ -295,7 +298,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       if (store != null) _rehydrateSub(store);
     });
     final subStore = _kind == QuickAddKind.expense
-        ? ref.watch(customSubcategoriesProvider).value ?? const <String, List<String>>{}
+        ? ref.watch(customSubcategoriesProvider).value ??
+              const <String, List<String>>{}
         : const <String, List<String>>{};
 
     return Padding(
@@ -320,10 +324,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             _ViewOnlyNote()
           else ...[
             if (!widget.isEditing) ...[
-              _KindSwitch(
-                kind: _kind,
-                onChanged: _busy ? null : _selectKind,
-              ),
+              _KindSwitch(kind: _kind, onChanged: _busy ? null : _selectKind),
               const SizedBox(height: AppSpacing.xl),
             ],
             Flexible(
@@ -348,7 +349,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                           note: _note,
                           category: _category,
                           customCategories: _kind == QuickAddKind.expense
-                              ? ref.watch(customExpenseCategoriesProvider).value ?? const []
+                              ? ref
+                                        .watch(customExpenseCategoriesProvider)
+                                        .value ??
+                                    const []
                               : ref.watch(customIncomeCategoriesProvider),
                           hidden: ref.watch(
                             hiddenCategoriesProvider(
@@ -545,7 +549,7 @@ class _EntryForm extends ConsumerWidget {
                 customBudgets,
                 (b) => b == bucket || inBucket(b).isNotEmpty,
               ))
-                FilterPill(b, bucketLabel(b)),
+                FilterPill(b, ref.bucketName(b)),
             ],
             selected: bucket,
             onSelected: onBucket,
@@ -554,7 +558,7 @@ class _EntryForm extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.sm),
               child: Text(
-                'Nothing counts in ${bucketLabel(bucket!)} yet. Pick a '
+                'Nothing counts in ${ref.bucketName(bucket!)} yet. Pick a '
                 'category, then tap Change to count it there.',
                 style: AppTypography.label.copyWith(
                   color: context.palette.muted,
@@ -566,10 +570,8 @@ class _EntryForm extends ConsumerWidget {
         const _Label('Category'),
         FormField<String>(
           initialValue: category,
-          validator: (v) => QuickAddValidators.category(
-            category,
-            required: true,
-          ),
+          validator: (v) =>
+              QuickAddValidators.category(category, required: true),
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -639,10 +641,10 @@ class _EntryForm extends ConsumerWidget {
                 Expanded(
                   child: Text(
                     countsIn != bucket && (only?[category]?.isNotEmpty ?? false)
-                        ? 'Counts in ${bucketLabel(countsIn)}. Pick a '
+                        ? 'Counts in ${ref.bucketName(countsIn)}. Pick a '
                               'subcategory to count it in '
-                              '${bucketLabel(bucket!)}.'
-                        : 'Counts in ${bucketLabel(countsIn)}',
+                              '${ref.bucketName(bucket!)}.'
+                        : 'Counts in ${ref.bucketName(countsIn)}',
                     style: AppTypography.label.copyWith(
                       color: context.palette.muted,
                     ),
@@ -992,7 +994,9 @@ class _PillWrap extends StatelessWidget {
                     : null,
                 child: InkWell(
                   onTap: () => onSelected(o),
-                  onLongPress: onLongPress == null ? null : () => onLongPress!(o),
+                  onLongPress: onLongPress == null
+                      ? null
+                      : () => onLongPress!(o),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.lg,
@@ -1086,7 +1090,11 @@ class _SubcategorySection extends ConsumerWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.add_rounded, size: 16, color: palette.accent),
+                        Icon(
+                          Icons.add_rounded,
+                          size: 16,
+                          color: palette.accent,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           'Add',
@@ -1172,10 +1180,7 @@ class _AddSubDialogState extends ConsumerState<_AddSubDialog> {
           onPressed: _busy ? null : () => Navigator.pop(context),
           child: const Text('Cancel'),
         ),
-        FilledButton(
-          onPressed: _busy ? null : _save,
-          child: const Text('Add'),
-        ),
+        FilledButton(onPressed: _busy ? null : _save, child: const Text('Add')),
       ],
     );
   }

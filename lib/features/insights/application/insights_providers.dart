@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/constants.dart';
 import '../../budget/application/budget_providers.dart';
+import '../../budget/data/custom_budgets.dart';
 import '../../budget/domain/budget_spend.dart';
 import '../../goals/application/goals_providers.dart';
 import '../../goals/domain/goal.dart';
@@ -35,6 +36,7 @@ final insightsProvider = Provider<List<Insight>>((ref) {
     budgets: budgets,
     goals: goals,
     recurring: recurring,
+    budgetNames: ref.watch(budgetNamesProvider),
   );
 }, name: 'insights');
 

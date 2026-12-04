@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design/design.dart';
+import '../data/custom_budgets.dart';
 import '../domain/needs_wants_guide.dart';
-import '../domain/subcategory_buckets.dart';
 
 const _hints = {
   'Needs':
@@ -17,11 +18,11 @@ const _hints = {
 
 /// The reference list: what is usually a need, and what is usually a want. The
 /// same words as the web's `NeedsWantsGuide`.
-class NeedsWantsGuideScreen extends StatelessWidget {
+class NeedsWantsGuideScreen extends ConsumerWidget {
   const NeedsWantsGuideScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final muted = AppTypography.body.copyWith(color: palette.muted);
     return AppPage(
@@ -42,7 +43,7 @@ class NeedsWantsGuideScreen extends StatelessWidget {
           ),
           for (final MapEntry(key: bucket, value: groups)
               in kNeedsWantsGuide.entries) ...[
-            SectionTitle(bucketLabel(bucket)),
+            SectionTitle(ref.bucketName(bucket)),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

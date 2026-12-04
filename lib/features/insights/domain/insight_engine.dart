@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 
 import '../../../core/money/money.dart';
 import '../../budget/domain/budget_spend.dart';
+import '../../budget/domain/subcategory_buckets.dart' show bucketLabel;
 import '../../goals/domain/goal.dart';
 import '../../recurring/domain/recurring_item.dart';
 import '../../summary/domain/workspace_summary.dart';
@@ -14,6 +15,7 @@ List<Insight> buildInsights({
   List<BudgetWithSpend> budgets = const [],
   List<GoalEntity> goals = const [],
   List<RecurringItem> recurring = const [],
+  Map<String, String> budgetNames = const {},
   DateTime? now,
 }) {
   final ref = now ?? DateTime.now();
@@ -23,19 +25,21 @@ List<Insight> buildInsights({
   out.addAll(_spendVsLastMonth(summary, ref));
   out.addAll(_topCategory(summary));
   out.addAll(_concentration(summary));
-  out.addAll(_budgetPressure(budgets, ref));
+  out.addAll(_budgetPressure(budgets, ref, budgetNames));
   out.addAll(_goalProgress(goals));
   out.addAll(_upcomingRecurring(recurring, ref));
 
   if (out.isEmpty) {
-    out.add(const Insight(
-      id: 'onboarding',
-      kind: InsightKind.neutral,
-      title: 'Insights build as you log',
-      detail:
-          'Record a few weeks of income and expenses and patterns — your '
-          'savings rate, category trends, budget pressure — show up here.',
-    ));
+    out.add(
+      const Insight(
+        id: 'onboarding',
+        kind: InsightKind.neutral,
+        title: 'Insights build as you log',
+        detail:
+            'Record a few weeks of income and expenses and patterns — your '
+            'savings rate, category trends, budget pressure — show up here.',
+      ),
+    );
   }
 
   out.sort((a, b) {
@@ -69,10 +73,9 @@ int _pctChange(Money from, Money to) {
 
 List<Insight> _savingsRate(WorkspaceSummary s, DateTime now) {
   if (!s.monthIncome.isPositive) return const [];
-  final rate = (s.monthSavings.amount.toDouble() /
-          s.monthIncome.amount.toDouble() *
-          100)
-      .round();
+  final rate =
+      (s.monthSavings.amount.toDouble() / s.monthIncome.amount.toDouble() * 100)
+          .round();
 
   if (rate < 0) {
     return [
@@ -98,7 +101,8 @@ List<Insight> _savingsRate(WorkspaceSummary s, DateTime now) {
   }
 
   if (priorRates.isNotEmpty) {
-    final avg = (priorRates.reduce((a, b) => a + b) / priorRates.length).round();
+    final avg = (priorRates.reduce((a, b) => a + b) / priorRates.length)
+        .round();
     final gap = rate - avg;
     if (gap.abs() >= 5) {
       return [
@@ -198,7 +202,12 @@ List<Insight> _concentration(WorkspaceSummary s) {
   ];
 }
 
-List<Insight> _budgetPressure(List<BudgetWithSpend> budgets, DateTime now) {
+List<Insight> _budgetPressure(
+  List<BudgetWithSpend> budgets,
+  DateTime now,
+  Map<String, String> names,
+) {
+  String name(BudgetWithSpend b) => bucketLabel(b.budget.bucket, names);
   final relevant = budgets
       .where((b) => !b.isNonExpense && b.budget.allocated.amount > Decimal.zero)
       .toList();
@@ -211,8 +220,8 @@ List<Insight> _budgetPressure(List<BudgetWithSpend> budgets, DateTime now) {
         id: 'budget-over-many',
         kind: InsightKind.alert,
         title: '${over.length} budget jars are over for this month',
-        detail: over.map((b) => b.budget.bucket).take(3).join(', ') +
-            (over.length > 3 ? '…' : '.'),
+        detail:
+            over.map(name).take(3).join(', ') + (over.length > 3 ? '…' : '.'),
         route: '/budget',
         priority: 35,
       ),
@@ -224,7 +233,7 @@ List<Insight> _budgetPressure(List<BudgetWithSpend> budgets, DateTime now) {
       Insight(
         id: 'budget-over-one',
         kind: InsightKind.alert,
-        title: 'Your ${b.budget.bucket} jar is over budget',
+        title: 'Your ${name(b)} jar is over budget',
         detail:
             '${b.spent.formatShort()} spent of ${b.budget.allocated.formatShort()} '
             'allocated.',
@@ -245,7 +254,7 @@ List<Insight> _budgetPressure(List<BudgetWithSpend> budgets, DateTime now) {
       id: 'budget-tight',
       kind: InsightKind.watch,
       title:
-          'Your ${b.budget.bucket} jar is at ${b.utilization}% with '
+          'Your ${name(b)} jar is at ${b.utilization}% with '
           '$daysLeft days left',
       detail: '${b.remaining.formatShort()} left for the rest of the month.',
       route: '/budget',
@@ -273,8 +282,9 @@ List<Insight> _goalProgress(List<GoalEntity> goals) {
     ];
   }
 
-  final inProgress = active.where((g) => g.progress > 0 && g.progress < 1).toList()
-    ..sort((a, b) => b.progress.compareTo(a.progress));
+  final inProgress =
+      active.where((g) => g.progress > 0 && g.progress < 1).toList()
+        ..sort((a, b) => b.progress.compareTo(a.progress));
   if (inProgress.isEmpty) return const [];
   final g = inProgress.first;
   if (g.progressPercent < 50) return const [];
@@ -306,7 +316,8 @@ List<Insight> _upcomingRecurring(List<RecurringItem> items, DateTime now) {
       id: 'recurring-due-week',
       kind: InsightKind.watch,
       title: '${total.formatShort()} in recurring bills due this week',
-      detail: '$count ${count == 1 ? 'item' : 'items'} coming up in the next 7 days.',
+      detail:
+          '$count ${count == 1 ? 'item' : 'items'} coming up in the next 7 days.',
       route: '/recurring',
       priority: 24,
     ),

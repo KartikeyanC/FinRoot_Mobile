@@ -4,8 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/error/error_mapper.dart';
 import '../../../core/providers/providers.dart';
 import '../../categories/data/category_settings.dart';
+import '../domain/budget_names.dart';
 import '../domain/custom_budgets.dart';
+import '../domain/subcategory_buckets.dart' show bucketLabel;
 
+export '../domain/budget_names.dart' show budgetNamesSettingKey;
 export '../domain/custom_budgets.dart' show customBudgetsSettingKey;
 
 /// The workspace's own budgets, beside the built-in seven: the same
@@ -16,6 +19,21 @@ final customBudgetsProvider = Provider<List<String>>(
   ),
   name: 'customBudgets',
 );
+
+/// What the workspace calls the built-in budgets ("Needs" shown as "Food"): the
+/// same `tenant_settings` row the web reads and writes.
+final budgetNamesProvider = Provider<Map<String, String>>(
+  (ref) => parseBudgetNames(
+    ref.watch(categorySettingProvider(budgetNamesSettingKey)).value,
+  ),
+  name: 'budgetNames',
+);
+
+extension BudgetNameOf on WidgetRef {
+  /// The name to show for [bucket], in a build: rebuilds when names change.
+  String bucketName(String bucket) =>
+      bucketLabel(bucket, watch(budgetNamesProvider));
+}
 
 /// The saved amounts of one budget, every month of them. RLS: an admin or owner
 /// writes.

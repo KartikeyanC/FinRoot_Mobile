@@ -89,7 +89,7 @@ class _BucketSheetState extends ConsumerState<_BucketSheet> {
         SnackBar(
           content: Text(
             '${sub ?? widget.category} now counts in '
-            '${bucketLabel(bucket ?? widget.categoryBucket!)}',
+            '${ref.bucketName(bucket ?? widget.categoryBucket!)}',
           ),
         ),
       );
@@ -128,13 +128,13 @@ class _BucketSheetState extends ConsumerState<_BucketSheet> {
                 if (from != null)
                   _option(
                     const Key('pick-bucket-follow'),
-                    'Same as ${widget.category} (${bucketLabel(from)})',
+                    'Same as ${widget.category} (${ref.bucketName(from)})',
                     null,
                   ),
                 for (final b in bucketsNeedsFirst(
                   ref.watch(customBudgetsProvider),
                 ))
-                  _option(Key('pick-bucket-$b'), bucketLabel(b), b),
+                  _option(Key('pick-bucket-$b'), ref.bucketName(b), b),
               ],
             ),
           ),

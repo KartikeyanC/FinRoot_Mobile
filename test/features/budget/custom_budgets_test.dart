@@ -203,7 +203,12 @@ void main() {
         ]),
         ['Responsibility', 'Pets'],
       );
-      for (final bad in [null, 'x', 4, {'a': 1}]) {
+      for (final bad in [
+        null,
+        'x',
+        4,
+        {'a': 1},
+      ]) {
         expect(parseCustomBudgets(bad), isEmpty);
       }
     });
@@ -343,24 +348,28 @@ void main() {
       expect(server.log, isEmpty);
     });
 
-    test('deletes it, its amounts here too, and gives categories back', () async {
-      final server = _Server();
-      final cache = _Cache();
-      final c = container(server, cache: cache);
-      await c.read(customBudgetEditorProvider).delete('Responsibility');
-      expect(server.settings[customBudgetsSettingKey], isEmpty);
-      expect(server.settings[categoryBucketsSettingKey], {'Other': 'Play'});
-      expect(server.settings[subcategoryBucketsSettingKey], isEmpty);
-      expect(server.amounts, {'a2': 'Needs'});
-      expect(cache.removed, ['a1']);
-    });
+    test(
+      'deletes it, its amounts here too, and gives categories back',
+      () async {
+        final server = _Server();
+        final cache = _Cache();
+        final c = container(server, cache: cache);
+        await c.read(customBudgetEditorProvider).delete('Responsibility');
+        expect(server.settings[customBudgetsSettingKey], isEmpty);
+        expect(server.settings[categoryBucketsSettingKey], {'Other': 'Play'});
+        expect(server.settings[subcategoryBucketsSettingKey], isEmpty);
+        expect(server.amounts, {'a2': 'Needs'});
+        expect(cache.removed, ['a1']);
+      },
+    );
 
     test('needs a connection', () async {
       final server = _Server();
       await expectLater(
-        container(server, online: false)
-            .read(customBudgetEditorProvider)
-            .add('Parents'),
+        container(
+          server,
+          online: false,
+        ).read(customBudgetEditorProvider).add('Parents'),
         throwsA(isA<ValidationFailure>()),
       );
       expect(server.log, isEmpty);
@@ -409,6 +418,26 @@ void main() {
     );
     expect(find.byKey(const Key('new-budget')), findsNothing);
     expect(find.byKey(const Key('delete-budget')), findsNothing);
+  });
+
+  testWidgets('Needs can be renamed: only its name changes, and back', (
+    tester,
+  ) async {
+    final server = _Server();
+    await _pump(tester, server, const NeedsWantsScreen());
+    expect(find.byKey(const Key('reset-budget-name')), findsNothing);
+    await _tap(tester, find.byKey(const Key('rename-budget')));
+    await _name(tester, 'Responsibility', 'Save');
+    expect(find.textContaining('already a budget'), findsOneWidget);
+    await _name(tester, 'Food', 'Save');
+    expect(server.settings[budgetNamesSettingKey], {'Needs': 'Food'});
+    // Nothing else was written: the amounts and choices keep "Needs".
+    expect(server.log, [budgetNamesSettingKey]);
+    expect(server.amounts['a2'], 'Needs');
+    expect(find.text('Add to Food'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('reset-budget-name')));
+    expect(server.settings[budgetNamesSettingKey], isEmpty);
+    expect(find.text('Add to Needs'), findsOneWidget);
   });
 
   testWidgets('a new category can count in a budget made on the spot', (

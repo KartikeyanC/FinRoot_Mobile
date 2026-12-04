@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../../../core/money/money_format.dart';
 import '../../../../design/design.dart';
 import '../../../budget/application/budget_providers.dart';
+import '../../../budget/data/custom_budgets.dart';
 import '../../../budget/domain/budget_spend.dart';
 import '../../../privacy/income_privacy.dart';
 import '../../domain/home_charts.dart';
@@ -88,7 +89,8 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
   @override
   Widget build(BuildContext context) {
     final groups = widget.groups;
-    String money(double v) => widget.masked ? kIncomeMask : MoneyFormat.money(v);
+    String money(double v) =>
+        widget.masked ? kIncomeMask : MoneyFormat.money(v);
     final gain = widget.current - widget.invested;
     final up = gain >= 0;
     final sel = groups.isEmpty
@@ -130,8 +132,7 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
               ],
               selected: sel,
               onSelect: (i) => setState(() => _picked = i),
-              bubble: (i) =>
-                  (money(groups[i].now), share(groups[i])),
+              bubble: (i) => (money(groups[i].now), share(groups[i])),
               semanticsLabel:
                   'Investments by type: ${[for (final g in groups) '${g.group.label} ${money(g.now)}'].join(', ')}',
               height: 150,
@@ -537,7 +538,7 @@ class BudgetRingsCard extends ConsumerWidget {
   }
 }
 
-class _BudgetRing extends StatelessWidget {
+class _BudgetRing extends ConsumerWidget {
   const _BudgetRing(this.b, {required this.pace, required this.color});
 
   final BudgetWithSpend b;
@@ -545,7 +546,7 @@ class _BudgetRing extends StatelessWidget {
   final Color? Function(BudgetPace) color;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final limit = b.budget.allocated.amount.toDouble();
     final spent = b.spent.amount.toDouble();
@@ -558,7 +559,7 @@ class _BudgetRing extends StatelessWidget {
     final statusColor = color(pace);
     return Semantics(
       label:
-          '${b.budget.bucket}: ${MoneyFormat.compact(spent)} of ${MoneyFormat.compact(limit)}, $status',
+          '${ref.bucketName(b.budget.bucket)}: ${MoneyFormat.compact(spent)} of ${MoneyFormat.compact(limit)}, $status',
       excludeSemantics: true,
       child: Column(
         children: [
@@ -580,7 +581,7 @@ class _BudgetRing extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
-            b.budget.bucket,
+            ref.bucketName(b.budget.bucket),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTypography.label.copyWith(color: palette.ink),
