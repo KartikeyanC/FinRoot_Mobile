@@ -52,7 +52,7 @@ class AppDatabase extends _$AppDatabase {
       AppDatabase._(executor ?? inMemoryExecutor());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   /// Dates are stored as ISO-8601 text, not unix seconds — it round-trips
   /// cleanly with the server's `timestamptz` values.
@@ -66,8 +66,17 @@ class AppDatabase extends _$AppDatabase {
       await m.createAll();
     },
     onUpgrade: (m, from, to) async {
-      // v1 is the first schema. Future versions add `if (from < N) { ... }`
-      // steps here, each with a matching snapshot under drift_schemas/.
+      // Each step has a matching snapshot under drift_schemas/.
+      if (from < 2) {
+        // v2: transactions.review_status (the R3 review inbox).
+        await m.addColumn(localTransactions, localTransactions.reviewStatus);
+        // Rows cached before v2 never carried the column, and a delta pull
+        // only fetches rows changed since the cursor; forget the transaction
+        // cursors so the next sync pulls every row once with its status.
+        await customStatement(
+          "UPDATE sync_states SET cursor = NULL WHERE entity = 'transaction'",
+        );
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

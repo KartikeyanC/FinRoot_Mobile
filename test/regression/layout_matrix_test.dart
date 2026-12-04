@@ -25,6 +25,7 @@ import 'package:finroot_mobile/features/recurring/application/recurring_provider
 import 'package:finroot_mobile/features/recurring/domain/recurring_item.dart';
 import 'package:finroot_mobile/features/reminders/application/reminders_providers.dart';
 import 'package:finroot_mobile/features/reminders/domain/reminder.dart';
+import 'package:finroot_mobile/features/review/application/review_providers.dart';
 import 'package:finroot_mobile/features/summary/application/summary_providers.dart';
 import 'package:finroot_mobile/features/summary/domain/workspace_summary.dart';
 import 'package:finroot_mobile/features/sync/application/sync_status.dart';
@@ -86,6 +87,8 @@ final _common = [
     (ref) => Stream.value([_txn('a'), _txn('p'), _txn('b', type: TxnType.income)]),
   ),
   recentActivityCountProvider.overrideWith((ref) => Stream.value(42)),
+  // The To review pill's imported rows.
+  needsReviewProvider.overrideWith((ref) => Stream.value(const [])),
   // The merchant engine's history, own-transfer offers and hidden charges.
   merchantHistoryRowsProvider.overrideWith((ref) => Stream.value(const [])),
   hiddenChargesProvider.overrideWith(

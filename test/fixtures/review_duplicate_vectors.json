@@ -1,0 +1,65 @@
+{
+  "rule": "Two rows look like duplicates when they are different rows of the same type, the same amount to the paisa, on the same calendar day, on the same account when both have one, and their payees are similar: cleanPayee() of each description, lowercased, split into words of letters and digits; words shorter than 3 letters are dropped; similar when either side has no words left, when the two share a word, or when both have the same UPI ID.",
+  "cases": [
+    {
+      "why": "import of a payment already typed by hand",
+      "a": { "id": "p1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "UPI/DR/412345678901/UBER INDIA/YESB/uber@ybl" },
+      "b": { "id": "m1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": "acc-1", "description": "Uber" },
+      "duplicate": true
+    },
+    {
+      "why": "same row is never its own duplicate",
+      "a": { "id": "p1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "b": { "id": "p1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "duplicate": false
+    },
+    {
+      "why": "a paisa apart is a different amount",
+      "a": { "id": "p1", "type": "expense", "amount": 385.5, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "b": { "id": "m1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "duplicate": false
+    },
+    {
+      "why": "the next day is not the same day",
+      "a": { "id": "p1", "type": "expense", "amount": 385, "day": "2026-12-04", "account": null, "description": "Uber" },
+      "b": { "id": "m1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "duplicate": false
+    },
+    {
+      "why": "money in and money out never match",
+      "a": { "id": "p1", "type": "income", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "b": { "id": "m1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": null, "description": "Uber" },
+      "duplicate": false
+    },
+    {
+      "why": "two different accounts",
+      "a": { "id": "p1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": "acc-2", "description": "Uber" },
+      "b": { "id": "m1", "type": "expense", "amount": 385, "day": "2026-12-03", "account": "acc-1", "description": "Uber" },
+      "duplicate": false
+    },
+    {
+      "why": "same account",
+      "a": { "id": "p1", "type": "expense", "amount": 1200, "day": "2026-12-01", "account": "acc-1", "description": "BigBasket order" },
+      "b": { "id": "m1", "type": "expense", "amount": 1200, "day": "2026-12-01", "account": "acc-1", "description": "bigbasket" },
+      "duplicate": true
+    },
+    {
+      "why": "different shops with the same amount on the same day",
+      "a": { "id": "p1", "type": "expense", "amount": 250, "day": "2026-12-03", "account": null, "description": "Swiggy" },
+      "b": { "id": "m1", "type": "expense", "amount": 250, "day": "2026-12-03", "account": null, "description": "Zomato" },
+      "duplicate": false
+    },
+    {
+      "why": "a row with no note matches on amount and day alone",
+      "a": { "id": "p1", "type": "expense", "amount": 99, "day": "2026-12-03", "account": null, "description": "" },
+      "b": { "id": "m1", "type": "expense", "amount": 99, "day": "2026-12-03", "account": null, "description": "Netflix" },
+      "duplicate": true
+    },
+    {
+      "why": "short words such as 'to' or 'pa' do not make payees similar",
+      "a": { "id": "p1", "type": "expense", "amount": 500, "day": "2026-12-03", "account": null, "description": "Paid to Ravi" },
+      "b": { "id": "m1", "type": "expense", "amount": 500, "day": "2026-12-03", "account": null, "description": "Sent to Anil" },
+      "duplicate": false
+    }
+  ]
+}

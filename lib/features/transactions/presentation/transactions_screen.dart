@@ -11,6 +11,7 @@ import '../../../navigation/pane_selection.dart';
 import '../../../navigation/two_pane.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../merchants/presentation/ledger_merchant_cards.dart';
+import '../../payment_capture/presentation/detected_payments_banner.dart';
 import '../../privacy/income_privacy.dart';
 import '../../quick_add/application/quick_add_controller.dart';
 import '../../sync/application/sync_engine.dart';
@@ -94,6 +95,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // "N to review": imports and detected payments (R3).
+                  const DetectedPaymentsBanner(),
                   _SearchField(
                     controller: _search,
                     onChanged: (v) =>
@@ -442,6 +445,8 @@ class _TxnRow extends ConsumerWidget {
       valueLabel: '$said $money',
       detailTag: txn.isPending || txn.hasFailedSync
           ? TxnSyncPill(failed: txn.hasFailedSync)
+          : txn.needsReview
+          ? const TxnReviewDot()
           : null,
       selecting: selecting,
       selected: selecting ? ticked : open,

@@ -34,6 +34,7 @@ import '../features/price_alerts/presentation/price_alerts_screen.dart';
 import '../features/quick_add/presentation/floating_quick_add_screen.dart';
 import '../features/recurring/presentation/recurring_screen.dart';
 import '../features/reminders/presentation/reminders_screen.dart';
+import '../features/review/presentation/review_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/split/presentation/split_with_friends_screen.dart';
@@ -73,6 +74,7 @@ class _Routes {
   static const voice = '/voice';
   static const insights = '/insights';
   static const detectedPayments = '/detected-payments';
+  static const review = ReviewScreen.route;
   static const search = '/search';
   static const debts = '/debts';
   static const subscriptions = '/subscriptions';
@@ -107,6 +109,7 @@ class _Routes {
     voice,
     insights,
     detectedPayments,
+    review,
     search,
     debts,
     subscriptions,
@@ -420,6 +423,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => DetectedPaymentsScreen(
           addNoticeId: state.uri.queryParameters['add'],
         ),
+      ),
+      GoRoute(
+        path: _Routes.review,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const ReviewScreen(),
       ),
       GoRoute(
         path: _Routes.insights,

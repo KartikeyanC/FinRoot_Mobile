@@ -15,6 +15,7 @@ class PaymentNotice {
     required this.title,
     required this.text,
     required this.postedAt,
+    this.confirmed = false,
   });
 
   factory PaymentNotice.fromJson(Map<String, dynamic> j) => PaymentNotice(
@@ -25,6 +26,7 @@ class PaymentNotice {
     postedAt: DateTime.fromMillisecondsSinceEpoch(
       (j['postedAt'] as num).toInt(),
     ),
+    confirmed: j['confirmed'] == true,
   );
 
   final String id;
@@ -32,6 +34,10 @@ class PaymentNotice {
   final String title;
   final String text;
   final DateTime postedAt;
+
+  /// Confirmed from its notification's Confirm button (PaymentPopup.kt):
+  /// save it with the guessed category the next time FinRoot opens.
+  final bool confirmed;
 }
 
 enum PaymentDirection { paid, received }

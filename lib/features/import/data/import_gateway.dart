@@ -48,22 +48,45 @@ class SupabaseImportGateway implements ImportGateway {
           'description': r.description.isEmpty ? null : r.description,
           'occurred_at': r.occurredAt,
           'import_hash': r.importHash,
+          // Imported rows wait in To review (R3).
+          'review_status': 'pending',
         },
     ];
     try {
-      final written = await _client
-          .from('transactions')
-          .upsert(
-            payload,
-            onConflict: 'tenant_id,import_hash',
-            ignoreDuplicates: true,
-          )
-          .select('id');
+      List<dynamic> written;
+      try {
+        written = await _upsert(payload);
+      } on PostgrestException catch (e) {
+        if (!isMissingReviewColumn(e)) rethrow;
+        // Migration 20261205120000 not applied yet: save them confirmed.
+        written = await _upsert([
+          for (final row in payload) {...row}..remove('review_status'),
+        ]);
+      }
       return ImportOutcome(inserted: written.length, attempted: rows.length);
     } catch (error, stack) {
       throw mapError(error, stack);
     }
   }
+
+  Future<List<dynamic>> _upsert(List<Map<String, Object?>> payload) => _client
+      .from('transactions')
+      .upsert(
+        payload,
+        onConflict: 'tenant_id,import_hash',
+        ignoreDuplicates: true,
+      )
+      .select('id');
+}
+
+/// The server refused a write because `review_status` does not exist on
+/// `transactions` yet: PostgREST's PGRST204 or Postgres's 42703, or any
+/// message naming the column (the web's `isMissingArchivedColumn` pattern).
+bool isMissingReviewColumn(PostgrestException e) {
+  final text = '${e.message} ${e.details ?? ''} ${e.hint ?? ''}';
+  if (text.toLowerCase().contains('review_status')) return true;
+  return (e.code == 'PGRST204' || e.code == '42703') &&
+      text.toLowerCase().contains('review');
 }
 
 final importGatewayProvider = Provider<ImportGateway>(

@@ -14,12 +14,16 @@ class PaymentCaptureState {
   const PaymentCaptureState({
     this.status = const PaymentCaptureStatus(),
     this.payments = const [],
+    this.confirmedNoticeIds = const {},
   });
 
   final PaymentCaptureStatus status;
 
   /// Waiting for the user to add or ignore, newest first.
   final List<DetectedPayment> payments;
+
+  /// Notices whose notification's Confirm button was pressed.
+  final Set<String> confirmedNoticeIds;
 }
 
 final paymentCaptureProvider =
@@ -51,7 +55,14 @@ class PaymentCaptureController extends AsyncNotifier<PaymentCaptureState> {
         if (!kept.contains(n.id)) n.id,
     ];
     if (junk.isNotEmpty) await _gateway.remove(junk);
-    return PaymentCaptureState(status: status, payments: payments);
+    return PaymentCaptureState(
+      status: status,
+      payments: payments,
+      confirmedNoticeIds: {
+        for (final n in notices)
+          if (n.confirmed && kept.contains(n.id)) n.id,
+      },
+    );
   }
 
   Future<void> refresh() async => state = await AsyncValue.guard(_load);
@@ -99,6 +110,9 @@ class PaymentCaptureController extends AsyncNotifier<PaymentCaptureState> {
             for (final q in current.payments)
               if (q.id != p.id) q,
           ],
+          confirmedNoticeIds: current.confirmedNoticeIds.difference(
+            p.noticeIds.toSet(),
+          ),
         ),
       );
     }

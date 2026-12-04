@@ -36,6 +36,10 @@ abstract final class RowMappers {
       trackerId: Value(r['tracker_id'] as String?),
       serverCreatedAt: Value(_dtn(r['created_at'])),
       serverUpdatedAt: Value(_dt(r['updated_at'])),
+      // Absent until migration 20261205120000 is applied: confirmed.
+      reviewStatus: Value(
+        r['review_status'] == 'pending' ? 'pending' : 'confirmed',
+      ),
       syncStatus: const Value(LocalSyncStatus.synced),
       pendingMutationId: const Value(null),
       cachedAt: Value(DateTime.now().toUtc()),

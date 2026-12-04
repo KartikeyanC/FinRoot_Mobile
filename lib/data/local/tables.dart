@@ -52,6 +52,11 @@ class LocalTransactions extends Table with _SyncMeta {
   TextColumn get trackerId => text().nullable()();
   DateTimeColumn get serverCreatedAt => dateTime().nullable()();
 
+  /// `transactions.review_status`: 'pending' (waits in To review) or
+  /// 'confirmed'. Added in schema v2.
+  TextColumn get reviewStatus =>
+      text().withDefault(const Constant('confirmed'))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

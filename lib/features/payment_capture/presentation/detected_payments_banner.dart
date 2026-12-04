@@ -3,11 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../design/design.dart';
+import '../../review/application/review_providers.dart';
+import '../../review/presentation/review_screen.dart';
 import '../application/payment_capture_controller.dart';
 
-/// "3 payments to review" on Home, above the cards — shown only while
-/// detection is on and something is waiting. Not one of the movable cards: it
-/// asks for action, so it stays at the top.
+/// "3 to review" on Home, above the cards: imported rows waiting in To review
+/// plus payments detected on this phone, shown only while something is
+/// waiting. Not one of the movable cards: it asks for action, so it stays at
+/// the top. [route] is still the detection set-up page and the pop-up's
+/// target; the pill opens To review.
 class DetectedPaymentsBanner extends ConsumerStatefulWidget {
   const DetectedPaymentsBanner({super.key});
 
@@ -39,19 +43,17 @@ class _DetectedPaymentsBannerState
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(paymentCaptureProvider).value;
-    final count = state?.payments.length ?? 0;
-    if (state == null || !state.status.active || count == 0) {
-      return const SizedBox.shrink();
-    }
+    final count = ref.watch(reviewCountProvider);
+    if (count == 0) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: InfoPill(
-        icon: Icons.bolt_rounded,
-        text: count == 1 ? '1 payment to review' : '$count payments to review',
-        detail: 'Add in one tap',
-        onTap: () => context.push(DetectedPaymentsBanner.route),
+        key: const Key('review-pill'),
+        icon: Icons.inbox_rounded,
+        text: '$count to review',
+        detail: 'Confirm in one tap',
+        onTap: () => context.push(ReviewScreen.route),
       ),
     );
   }

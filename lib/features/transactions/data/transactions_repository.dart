@@ -42,6 +42,36 @@ class TransactionsRepository {
     );
   }
 
+  /// Rows waiting in To review (`review_status = 'pending'`), newest first.
+  /// Pending deletes are left out.
+  Stream<List<TransactionEntity>> watchNeedsReview(String tenantId) {
+    final query = _db.select(_db.localTransactions)
+      ..where(
+        (t) =>
+            t.tenantId.equals(tenantId) &
+            t.reviewStatus.equals('pending') &
+            t.syncStatus.equalsValue(LocalSyncStatus.pendingDelete).not(),
+      )
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.occurredAt),
+        (t) => OrderingTerm.desc(t.cachedAt),
+      ]);
+    return query.watch().map(
+      (rows) => rows.map(_toEntity).toList(growable: false),
+    );
+  }
+
+  /// Marks [ids] confirmed in the cache, once the server has them confirmed.
+  Future<void> markConfirmed(Iterable<String> ids) async {
+    final list = ids.toList();
+    if (list.isEmpty) return;
+    await (_db.update(
+      _db.localTransactions,
+    )..where((t) => t.id.isIn(list))).write(
+      const LocalTransactionsCompanion(reviewStatus: Value('confirmed')),
+    );
+  }
+
   /// Every cached [type] row for [tenantId] on or after [since], live and
   /// uncapped — the home-screen widget's "this month" needs all of them, which
   /// the ledger's 300-row page can't promise. Pending deletes are left out.
@@ -257,6 +287,7 @@ class TransactionsRepository {
       transferToAccountId: r.transferToAccountId,
       paymentMode: r.paymentMode,
       syncState: r.syncStatus,
+      needsReview: r.reviewStatus == 'pending',
     );
   }
 }

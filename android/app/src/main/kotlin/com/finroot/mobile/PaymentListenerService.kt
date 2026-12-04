@@ -170,6 +170,25 @@ object PaymentCaptureStore {
     @Synchronized
     fun pending(ctx: Context): String = read(ctx).toString()
 
+    /**
+     * The pop-up's Confirm button: the notice stays queued, marked confirmed,
+     * and FinRoot saves it the next time it opens. False when it is gone.
+     */
+    @Synchronized
+    fun markConfirmed(ctx: Context, id: String): Boolean {
+        val items = read(ctx)
+        var found = false
+        for (i in 0 until items.length()) {
+            val o = items.getJSONObject(i)
+            if (o.optString("id") == id) {
+                o.put("confirmed", true)
+                found = true
+            }
+        }
+        if (found) write(ctx, items)
+        return found
+    }
+
     @Synchronized
     fun remove(ctx: Context, ids: Collection<String>) {
         val items = read(ctx)

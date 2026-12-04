@@ -18,6 +18,7 @@ class TransactionEntity {
     this.transferToAccountId,
     this.paymentMode,
     this.syncState = LocalSyncStatus.synced,
+    this.needsReview = false,
   });
 
   final String id;
@@ -38,6 +39,12 @@ class TransactionEntity {
   /// Where this row stands relative to the server — drives the pending / failed
   /// affordance on the row (M6 surfaces it; M7 creates the pending rows).
   final LocalSyncStatus syncState;
+
+  /// Arrived by import (or, later, email / bank sync) and waits in To review
+  /// for a Confirm, an edit or a delete (`transactions.review_status =
+  /// 'pending'`). Not to be confused with [isPending], which is sync state.
+  /// It still counts in totals: the money really moved.
+  final bool needsReview;
 
   bool get isPending =>
       syncState == LocalSyncStatus.pendingCreate ||

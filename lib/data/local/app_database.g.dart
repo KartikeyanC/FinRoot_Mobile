@@ -206,6 +206,18 @@ class $LocalTransactionsTable extends LocalTransactions
         type: DriftSqlType.dateTime,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _reviewStatusMeta = const VerificationMeta(
+    'reviewStatus',
+  );
+  @override
+  late final GeneratedColumn<String> reviewStatus = GeneratedColumn<String>(
+    'review_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('confirmed'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -226,6 +238,7 @@ class $LocalTransactionsTable extends LocalTransactions
     transferToAccountId,
     trackerId,
     serverCreatedAt,
+    reviewStatus,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -360,6 +373,15 @@ class $LocalTransactionsTable extends LocalTransactions
         ),
       );
     }
+    if (data.containsKey('review_status')) {
+      context.handle(
+        _reviewStatusMeta,
+        reviewStatus.isAcceptableOrUnknown(
+          data['review_status']!,
+          _reviewStatusMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -445,6 +467,10 @@ class $LocalTransactionsTable extends LocalTransactions
         DriftSqlType.dateTime,
         data['${effectivePrefix}server_created_at'],
       ),
+      reviewStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_status'],
+      )!,
     );
   }
 
@@ -490,6 +516,10 @@ class LocalTransactionRow extends DataClass
   final String? transferToAccountId;
   final String? trackerId;
   final DateTime? serverCreatedAt;
+
+  /// `transactions.review_status`: 'pending' (waits in To review) or
+  /// 'confirmed'. Added in schema v2.
+  final String reviewStatus;
   const LocalTransactionRow({
     required this.id,
     required this.tenantId,
@@ -509,6 +539,7 @@ class LocalTransactionRow extends DataClass
     this.transferToAccountId,
     this.trackerId,
     this.serverCreatedAt,
+    required this.reviewStatus,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -557,6 +588,7 @@ class LocalTransactionRow extends DataClass
     if (!nullToAbsent || serverCreatedAt != null) {
       map['server_created_at'] = Variable<DateTime>(serverCreatedAt);
     }
+    map['review_status'] = Variable<String>(reviewStatus);
     return map;
   }
 
@@ -598,6 +630,7 @@ class LocalTransactionRow extends DataClass
       serverCreatedAt: serverCreatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(serverCreatedAt),
+      reviewStatus: Value(reviewStatus),
     );
   }
 
@@ -631,6 +664,7 @@ class LocalTransactionRow extends DataClass
       ),
       trackerId: serializer.fromJson<String?>(json['trackerId']),
       serverCreatedAt: serializer.fromJson<DateTime?>(json['serverCreatedAt']),
+      reviewStatus: serializer.fromJson<String>(json['reviewStatus']),
     );
   }
   @override
@@ -657,6 +691,7 @@ class LocalTransactionRow extends DataClass
       'transferToAccountId': serializer.toJson<String?>(transferToAccountId),
       'trackerId': serializer.toJson<String?>(trackerId),
       'serverCreatedAt': serializer.toJson<DateTime?>(serverCreatedAt),
+      'reviewStatus': serializer.toJson<String>(reviewStatus),
     };
   }
 
@@ -679,6 +714,7 @@ class LocalTransactionRow extends DataClass
     Value<String?> transferToAccountId = const Value.absent(),
     Value<String?> trackerId = const Value.absent(),
     Value<DateTime?> serverCreatedAt = const Value.absent(),
+    String? reviewStatus,
   }) => LocalTransactionRow(
     id: id ?? this.id,
     tenantId: tenantId ?? this.tenantId,
@@ -706,6 +742,7 @@ class LocalTransactionRow extends DataClass
     serverCreatedAt: serverCreatedAt.present
         ? serverCreatedAt.value
         : this.serverCreatedAt,
+    reviewStatus: reviewStatus ?? this.reviewStatus,
   );
   LocalTransactionRow copyWithCompanion(LocalTransactionsCompanion data) {
     return LocalTransactionRow(
@@ -743,6 +780,9 @@ class LocalTransactionRow extends DataClass
       serverCreatedAt: data.serverCreatedAt.present
           ? data.serverCreatedAt.value
           : this.serverCreatedAt,
+      reviewStatus: data.reviewStatus.present
+          ? data.reviewStatus.value
+          : this.reviewStatus,
     );
   }
 
@@ -766,7 +806,8 @@ class LocalTransactionRow extends DataClass
           ..write('paymentMode: $paymentMode, ')
           ..write('transferToAccountId: $transferToAccountId, ')
           ..write('trackerId: $trackerId, ')
-          ..write('serverCreatedAt: $serverCreatedAt')
+          ..write('serverCreatedAt: $serverCreatedAt, ')
+          ..write('reviewStatus: $reviewStatus')
           ..write(')'))
         .toString();
   }
@@ -791,6 +832,7 @@ class LocalTransactionRow extends DataClass
     transferToAccountId,
     trackerId,
     serverCreatedAt,
+    reviewStatus,
   );
   @override
   bool operator ==(Object other) =>
@@ -813,7 +855,8 @@ class LocalTransactionRow extends DataClass
           other.paymentMode == this.paymentMode &&
           other.transferToAccountId == this.transferToAccountId &&
           other.trackerId == this.trackerId &&
-          other.serverCreatedAt == this.serverCreatedAt);
+          other.serverCreatedAt == this.serverCreatedAt &&
+          other.reviewStatus == this.reviewStatus);
 }
 
 class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
@@ -835,6 +878,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
   final Value<String?> transferToAccountId;
   final Value<String?> trackerId;
   final Value<DateTime?> serverCreatedAt;
+  final Value<String> reviewStatus;
   final Value<int> rowid;
   const LocalTransactionsCompanion({
     this.id = const Value.absent(),
@@ -855,6 +899,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
     this.transferToAccountId = const Value.absent(),
     this.trackerId = const Value.absent(),
     this.serverCreatedAt = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalTransactionsCompanion.insert({
@@ -876,6 +921,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
     this.transferToAccountId = const Value.absent(),
     this.trackerId = const Value.absent(),
     this.serverCreatedAt = const Value.absent(),
+    this.reviewStatus = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        tenantId = Value(tenantId),
@@ -902,6 +948,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
     Expression<String>? transferToAccountId,
     Expression<String>? trackerId,
     Expression<DateTime>? serverCreatedAt,
+    Expression<String>? reviewStatus,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -924,6 +971,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
         'transfer_to_account_id': transferToAccountId,
       if (trackerId != null) 'tracker_id': trackerId,
       if (serverCreatedAt != null) 'server_created_at': serverCreatedAt,
+      if (reviewStatus != null) 'review_status': reviewStatus,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -947,6 +995,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
     Value<String?>? transferToAccountId,
     Value<String?>? trackerId,
     Value<DateTime?>? serverCreatedAt,
+    Value<String>? reviewStatus,
     Value<int>? rowid,
   }) {
     return LocalTransactionsCompanion(
@@ -968,6 +1017,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
       transferToAccountId: transferToAccountId ?? this.transferToAccountId,
       trackerId: trackerId ?? this.trackerId,
       serverCreatedAt: serverCreatedAt ?? this.serverCreatedAt,
+      reviewStatus: reviewStatus ?? this.reviewStatus,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1035,6 +1085,9 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
     if (serverCreatedAt.present) {
       map['server_created_at'] = Variable<DateTime>(serverCreatedAt.value);
     }
+    if (reviewStatus.present) {
+      map['review_status'] = Variable<String>(reviewStatus.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1062,6 +1115,7 @@ class LocalTransactionsCompanion extends UpdateCompanion<LocalTransactionRow> {
           ..write('transferToAccountId: $transferToAccountId, ')
           ..write('trackerId: $trackerId, ')
           ..write('serverCreatedAt: $serverCreatedAt, ')
+          ..write('reviewStatus: $reviewStatus, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5492,6 +5546,7 @@ typedef $$LocalTransactionsTableCreateCompanionBuilder =
       Value<String?> transferToAccountId,
       Value<String?> trackerId,
       Value<DateTime?> serverCreatedAt,
+      Value<String> reviewStatus,
       Value<int> rowid,
     });
 typedef $$LocalTransactionsTableUpdateCompanionBuilder =
@@ -5514,6 +5569,7 @@ typedef $$LocalTransactionsTableUpdateCompanionBuilder =
       Value<String?> transferToAccountId,
       Value<String?> trackerId,
       Value<DateTime?> serverCreatedAt,
+      Value<String> reviewStatus,
       Value<int> rowid,
     });
 
@@ -5617,6 +5673,11 @@ class $$LocalTransactionsTableFilterComposer
     column: $table.serverCreatedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalTransactionsTableOrderingComposer
@@ -5717,6 +5778,11 @@ class $$LocalTransactionsTableOrderingComposer
     column: $table.serverCreatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalTransactionsTableAnnotationComposer
@@ -5798,6 +5864,11 @@ class $$LocalTransactionsTableAnnotationComposer
     column: $table.serverCreatedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get reviewStatus => $composableBuilder(
+    column: $table.reviewStatus,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalTransactionsTableTableManager
@@ -5858,6 +5929,7 @@ class $$LocalTransactionsTableTableManager
                 Value<String?> transferToAccountId = const Value.absent(),
                 Value<String?> trackerId = const Value.absent(),
                 Value<DateTime?> serverCreatedAt = const Value.absent(),
+                Value<String> reviewStatus = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalTransactionsCompanion(
                 id: id,
@@ -5878,6 +5950,7 @@ class $$LocalTransactionsTableTableManager
                 transferToAccountId: transferToAccountId,
                 trackerId: trackerId,
                 serverCreatedAt: serverCreatedAt,
+                reviewStatus: reviewStatus,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5900,6 +5973,7 @@ class $$LocalTransactionsTableTableManager
                 Value<String?> transferToAccountId = const Value.absent(),
                 Value<String?> trackerId = const Value.absent(),
                 Value<DateTime?> serverCreatedAt = const Value.absent(),
+                Value<String> reviewStatus = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalTransactionsCompanion.insert(
                 id: id,
@@ -5920,6 +5994,7 @@ class $$LocalTransactionsTableTableManager
                 transferToAccountId: transferToAccountId,
                 trackerId: trackerId,
                 serverCreatedAt: serverCreatedAt,
+                reviewStatus: reviewStatus,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

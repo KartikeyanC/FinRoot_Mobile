@@ -12,8 +12,10 @@ import android.os.Build
 
 /**
  * The "₹500 paid — add to FinRoot?" pop-up posted the moment a payment is
- * detected. Tapping it (or its Add button) opens FinRoot straight into Quick
- * Add for that payment; MainActivity hands the notice id to Flutter.
+ * detected. Confirm saves it as it is, with the category FinRoot guesses
+ * from who was paid (PaymentActionReceiver marks it; the app saves it when
+ * next opened). Change, or tapping the pop-up, opens FinRoot straight into
+ * Quick Add for that payment; MainActivity hands the notice id to Flutter.
  *
  * It only reads the amount and paid/received from the text to word the
  * pop-up — the Dart parser still decides what the payment really is.
@@ -87,7 +89,18 @@ object PaymentPopup {
             "$amount paid — add to FinRoot?"
         }
         val body = text.ifBlank { title }
-        val action = if (received) "Add income" else "Add expense"
+        // Keyed by amount: the UPI app and the bank SMS for one payment
+        // replace each other instead of popping up twice.
+        val tag = "payment:$amount:${if (received) "in" else "out"}".hashCode()
+        val confirm = PendingIntent.getBroadcast(
+            ctx,
+            noticeId.hashCode(),
+            Intent(ctx, PaymentActionReceiver::class.java)
+                .setAction(PaymentActionReceiver.ACTION_CONFIRM)
+                .putExtra(EXTRA_NOTICE_ID, noticeId)
+                .putExtra(PaymentActionReceiver.EXTRA_NOTIFICATION_ID, tag),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
 
         @Suppress("DEPRECATION")
         val builder = if (Build.VERSION.SDK_INT >= 26) {
@@ -103,11 +116,10 @@ object PaymentPopup {
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, action, open).build())
+            .addAction(Notification.Action.Builder(null, "Confirm", confirm).build())
+            .addAction(Notification.Action.Builder(null, "Change", open).build())
             .build()
-        // Keyed by amount: the UPI app and the bank SMS for one payment
-        // replace each other instead of popping up twice.
-        nm.notify("payment:$amount:${if (received) "in" else "out"}".hashCode(), n)
+        nm.notify(tag, n)
     }
 
     private fun amountIn(text: String): String? {

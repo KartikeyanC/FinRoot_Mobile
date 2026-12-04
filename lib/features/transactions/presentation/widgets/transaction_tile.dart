@@ -60,6 +60,9 @@ class TransactionTile extends StatelessWidget {
         if (txn.isPending || txn.hasFailedSync) ...[
           const SizedBox(height: 4),
           TxnSyncPill(failed: txn.hasFailedSync),
+        ] else if (txn.needsReview) ...[
+          const SizedBox(height: 6),
+          const TxnReviewDot(),
         ],
       ],
     );
@@ -143,6 +146,28 @@ class TransactionTile extends StatelessWidget {
     ];
     return parts.isEmpty ? txn.type.name : parts.join(' · ');
   }
+}
+
+/// The small dot on a row waiting in To review (imported, not checked yet).
+class TxnReviewDot extends StatelessWidget {
+  const TxnReviewDot({super.key});
+
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: 'To review',
+    child: Semantics(
+      label: 'To review',
+      child: Container(
+        key: const Key('review-dot'),
+        width: 8,
+        height: 8,
+        decoration: BoxDecoration(
+          color: context.palette.accent,
+          shape: BoxShape.circle,
+        ),
+      ),
+    ),
+  );
 }
 
 /// "Pending" / "Not synced" — shown on a row whose change has not reached

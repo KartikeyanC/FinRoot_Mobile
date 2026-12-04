@@ -11,6 +11,14 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.46', '5 Dec 2026', [
+    'Imported transactions wait in To review: confirm, edit or delete each '
+        'one, or confirm them all.',
+    'Possible duplicates are flagged before you keep both.',
+    "On Android, a detected payment's notification has Confirm and Change "
+        'buttons.',
+    'A dot marks transactions still to review.',
+  ]),
   WhatsNewEntry('0.1.45', '4 Dec 2026', [
     'Payees are cleaned up: UPI and card codes become the shop\'s name.',
     'Categories filled in for 300 common shops, and learnt from your edits.',
