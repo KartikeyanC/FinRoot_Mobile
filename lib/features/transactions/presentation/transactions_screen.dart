@@ -21,15 +21,17 @@ import '../domain/day_group.dart';
 import '../domain/ledger_range.dart';
 import '../domain/transaction.dart';
 import 'transaction_detail_sheet.dart';
+import 'widgets/ledger_card_extras.dart';
 import 'widgets/ledger_filters.dart';
 import 'widgets/transaction_tile.dart';
 import 'widgets/txn_words.dart';
 
 /// The transactions ledger (M8) — grouped by day, filterable by type, text
-/// search, date range, category and (from an account) by account. Reads the local cache; pull to
-/// refresh forces a sync. Tap a row for detail / edit / delete; long-press to
-/// tick several and delete them together. Flat rows from ledger_kit, the
-/// same layout as Investments.
+/// search, date range, category, bookmarks and (from an account) by account,
+/// with a credit card's cycle. Reads the local cache; pull to refresh forces
+/// a sync. Tap a row for detail / edit / delete; long-press to tick several
+/// and delete, recategorise or bookmark them together. Flat rows from
+/// ledger_kit, the same layout as Investments.
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
@@ -87,10 +89,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       header: ListenableBuilder(
         listenable: _selection,
         builder: (context, _) => _selection.active
-            ? SelectionBar(
-                selection: _selection,
-                shown: shown,
-                onDelete: () => _deleteSelected(selectedId),
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // "Select all" ticks every row the filters show.
+                  SelectionBar(
+                    selection: _selection,
+                    shown: shown,
+                    onDelete: () => _deleteSelected(selectedId),
+                  ),
+                  LedgerBulkActions(
+                    selection: _selection,
+                    txns: ledger.value ?? const <TransactionEntity>[],
+                  ),
+                ],
               )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -319,11 +331,14 @@ class _LedgerList extends ConsumerWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: 96),
       children: [
-        if (filter.accountId != null)
+        if (filter.accountId != null) ...[
           Padding(
             padding: gutter.copyWith(bottom: AppSpacing.md),
             child: _AccountFilterBanner(accountId: filter.accountId!),
           ),
+          // A credit card with a statement day: pick its cycle (R4).
+          LedgerCardCycleChoice(accountId: filter.accountId!),
+        ],
         if (pastCache)
           Padding(
             padding: gutter.copyWith(bottom: AppSpacing.md),
@@ -334,7 +349,10 @@ class _LedgerList extends ConsumerWidget {
         if (txns.isEmpty)
           Padding(
             padding: gutter,
-            child: _EmptyLedger(filtered: filter.isActive),
+            child: _EmptyLedger(
+              filtered: filter.isActive,
+              bookmarked: filter.bookmarked,
+            ),
           )
         else ...[
           Padding(
@@ -457,11 +475,23 @@ class _TxnRow extends ConsumerWidget {
 }
 
 class _EmptyLedger extends StatelessWidget {
-  const _EmptyLedger({required this.filtered});
+  const _EmptyLedger({required this.filtered, required this.bookmarked});
   final bool filtered;
+  final bool bookmarked;
 
   @override
   Widget build(BuildContext context) {
+    if (bookmarked) {
+      return const Padding(
+        padding: EdgeInsets.only(top: AppSpacing.xl),
+        child: CardEmpty(
+          icon: Icons.bookmark_border_rounded,
+          title: 'No bookmarks here',
+          message:
+              'Open a transaction and tap Bookmark to find it here again.',
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: CardEmpty(

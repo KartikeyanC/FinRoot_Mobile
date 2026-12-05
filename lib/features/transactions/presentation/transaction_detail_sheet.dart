@@ -22,6 +22,7 @@ import '../../workspace/application/workspace_providers.dart';
 import '../application/transactions_providers.dart';
 import '../domain/transaction.dart';
 import 'widgets/category_style.dart';
+import 'widgets/txn_bookmark_cycle.dart';
 
 /// Opens the transaction detail the right way for the window size (M1 audit
 /// §11): a bottom sheet on a phone, a centred dialog on a tablet. The
@@ -146,6 +147,7 @@ class TransactionDetailView extends ConsumerWidget {
                   ],
                 ),
               ),
+              TxnBookmarkButton(txnId: txn.id, canWrite: canWrite),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -226,8 +228,10 @@ class TransactionDetailView extends ConsumerWidget {
                 if (isTransfer) ...[
                   _AccountRow(label: 'From', accountId: txn.accountId),
                   _AccountRow(label: 'To', accountId: txn.transferToAccountId),
-                ] else
+                ] else ...[
                   _AccountRow(label: 'Account', accountId: txn.accountId),
+                  TxnCycleRow(txn: txn, canWrite: canWrite),
+                ],
                 if (!isTransfer) _TrackerRow(txn: txn, canWrite: canWrite),
                 if (split.sub != null)
                   _Row(label: 'Subcategory', value: split.sub!),

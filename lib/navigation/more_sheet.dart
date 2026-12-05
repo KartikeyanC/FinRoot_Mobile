@@ -30,13 +30,14 @@ Future<void> showMoreSheet(BuildContext context) {
   );
 }
 
-class _MoreSheet extends StatelessWidget {
+class _MoreSheet extends ConsumerWidget {
   const _MoreSheet({required this.onOpen});
 
   final void Function(MoreEntry entry, bool locked) onOpen;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final entries = shownMoreEntries(ref);
     final maxHeight = MediaQuery.sizeOf(context).height * 0.8;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
@@ -62,7 +63,7 @@ class _MoreSheet extends StatelessWidget {
                   );
                   return GridView.builder(
                     shrinkWrap: true,
-                    itemCount: kMoreEntries.length,
+                    itemCount: entries.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       mainAxisExtent: 80,
@@ -70,7 +71,7 @@ class _MoreSheet extends StatelessWidget {
                       crossAxisSpacing: AppSpacing.sm,
                     ),
                     itemBuilder: (_, i) =>
-                        _MoreTile(entry: kMoreEntries[i], onOpen: onOpen),
+                        _MoreTile(entry: entries[i], onOpen: onOpen),
                   );
                 },
               ),

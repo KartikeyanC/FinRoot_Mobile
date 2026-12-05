@@ -13,6 +13,7 @@ import '../application/account_settings.dart';
 import '../application/accounts_providers.dart';
 import '../domain/account.dart';
 import '../domain/bank_details.dart';
+import 'account_closed_section.dart';
 import 'wealth_kit.dart';
 
 /// The web-only columns of an account the bank-details text uses: holder,
@@ -115,6 +116,11 @@ class AccountDetailsScreen extends ConsumerWidget {
           ),
           const SectionTitle('Bank details'),
           BankDetailsSection(account: account),
+          const SectionTitle('Closed'),
+          AccountClosedSection(
+            account: account,
+            balance: balance.amount.toDouble(),
+          ),
         ],
       ),
     );

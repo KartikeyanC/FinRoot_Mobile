@@ -9,12 +9,14 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../accounts/domain/account_closed.dart';
 import '../../budget/data/category_buckets.dart';
 import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
 import '../../budget/domain/subcategory_buckets.dart';
 import '../../budget/presentation/bucket_picker_sheet.dart';
+import '../../cards/application/card_settings.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
 import '../../merchants/application/merchant_providers.dart';
@@ -133,6 +135,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         _note.text = p.note ?? '';
         _paymentMode = p.paymentMode;
         _occurredAt = p.occurredAt ?? _occurredAt;
+        _toAccountId = p.toAccountId;
         _category = p.category;
         _picked = p.category != null;
       }
@@ -438,7 +441,14 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   @override
   Widget build(BuildContext context) {
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
-    final accounts = ref.watch(workspaceAccountsProvider).value ?? const [];
+    // A closed account (R4, #34) is offered only when this entry already
+    // uses it.
+    final accounts = openForPicking(
+      ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[],
+      (a) => a.id,
+      ref.watch(closedAccountsProvider),
+      keep: [widget.editing?.accountId, widget.editing?.transferToAccountId],
+    );
     final palette = context.palette;
     ref.listen(customSubcategoriesProvider, (_, next) {
       final store = next.value;
@@ -599,6 +609,7 @@ class QuickAddPrefill {
     this.occurredAt,
     this.category,
     this.payee,
+    this.toAccountId,
   });
 
   final Money? amount;
@@ -614,6 +625,9 @@ class QuickAddPrefill {
 
   /// A category of the entry's kind ("Dividend" for a dividend credit).
   final String? category;
+
+  /// Where a transfer goes: the card, for Pay bill on the Cards screen.
+  final String? toAccountId;
 }
 
 // ---------------------------------------------------------------------------

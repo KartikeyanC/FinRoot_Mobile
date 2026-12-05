@@ -44,9 +44,14 @@ class LedgerFilterBar extends ConsumerWidget {
                 onTap: () => pickLedgerCategories(context, ref),
               ),
             ),
+            const SizedBox(width: AppSpacing.sm),
+            _BookmarkToggle(
+              on: filter.bookmarked,
+              onTap: () => notifier.setBookmarked(!filter.bookmarked),
+            ),
           ],
         ),
-        if (filter.hasRangeOrCategory) ...[
+        if (filter.hasChips) ...[
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
@@ -61,6 +66,14 @@ class LedgerFilterBar extends ConsumerWidget {
                   onDeleted: () => notifier.setRange(null),
                   deleteButtonTooltipMessage: 'Remove date filter',
                 ),
+              if (filter.bookmarked)
+                InputChip(
+                  key: const ValueKey('ledger-bookmarked-chip'),
+                  avatar: const Icon(Icons.bookmark_rounded, size: 16),
+                  label: const Text('Bookmarked'),
+                  onDeleted: () => notifier.setBookmarked(false),
+                  deleteButtonTooltipMessage: 'Show every transaction',
+                ),
               for (final c in cats)
                 InputChip(
                   key: ValueKey('ledger-category-chip-$c'),
@@ -72,6 +85,7 @@ class LedgerFilterBar extends ConsumerWidget {
                 onPressed: () {
                   notifier.setRange(null);
                   notifier.setCategories(const {});
+                  notifier.setBookmarked(false);
                 },
                 child: const Text('Clear'),
               ),
@@ -79,6 +93,48 @@ class LedgerFilterBar extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Only the bookmarked transactions (R4, #23), on and off.
+class _BookmarkToggle extends StatelessWidget {
+  const _BookmarkToggle({required this.on, required this.onTap});
+
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: 'Bookmarked only',
+      excludeSemantics: true,
+      child: Tooltip(
+        message: on ? 'Show every transaction' : 'Show bookmarked only',
+        child: Material(
+          key: const ValueKey('ledger-bookmarked-toggle'),
+          color: on ? palette.accent.withValues(alpha: 0.12) : palette.card,
+          shape: CircleBorder(
+            side: BorderSide(color: on ? palette.accent : palette.line),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(
+                on ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                size: 20,
+                color: on ? palette.accent : palette.muted,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

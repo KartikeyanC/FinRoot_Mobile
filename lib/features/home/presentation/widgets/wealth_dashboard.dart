@@ -20,6 +20,7 @@ import '../../application/free_to_spend_provider.dart';
 import '../../application/home_wealth.dart';
 import '../../domain/home_layout.dart';
 import '../../domain/wealth_figures.dart';
+import 'cash_flow_card.dart';
 import 'free_to_spend_card.dart';
 import 'home_parts.dart';
 import 'wealth_charts.dart';
@@ -115,9 +116,17 @@ class WealthBlock extends ConsumerWidget {
             Stat('${w.summary.transactionCount}', 'Entries'),
         ]);
       case HomeBlock.cashFlow:
-        return CashFlowMonthsCard(
-          months: w.flowMonths,
-          masked: ref.watch(incomePrivacyProvider).masked,
+        // The period and accounts card (R4, #31), then month by month.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const CashFlowCard(),
+            const SizedBox(height: AppSpacing.lg),
+            CashFlowMonthsCard(
+              months: w.flowMonths,
+              masked: ref.watch(incomePrivacyProvider).masked,
+            ),
+          ],
         );
       case HomeBlock.budgets:
         if (!can(FeatureMenu.budget)) return const SizedBox.shrink();

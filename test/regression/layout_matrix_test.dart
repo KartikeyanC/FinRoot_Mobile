@@ -10,6 +10,7 @@ import 'package:finroot_mobile/features/accounts/presentation/accounts_screen.da
 import 'package:finroot_mobile/features/auth/presentation/auth_screen.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
+import 'package:finroot_mobile/features/home/application/cash_flow_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
 import 'package:finroot_mobile/features/home/presentation/home_screen.dart';
 import 'package:finroot_mobile/features/home/presentation/widgets/wealth_charts.dart';
@@ -190,6 +191,17 @@ final _common = [
   investmentsProvider.overrideWith((ref) async => const []),
   homeBudgetsProvider.overrideWithValue(const []),
   goalsProvider.overrideWith((ref) => Stream.value(const [])),
+  // Big figures in the Cash flow card too (R4), without opening the database.
+  cashFlowTransactionsProvider.overrideWith((ref, period) {
+    final now = DateTime.now();
+    final day = '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    return Stream.value([
+      (type: 'income', amount: 98765432.10, day: day, category: 'Salary', accountId: null, transferToAccountId: null),
+      (type: 'expense', amount: 12345678.90, day: day, category: 'Food & Dining', accountId: null, transferToAccountId: null),
+      (type: 'expense', amount: 99999999.00, day: day, category: 'Shopping', accountId: null, transferToAccountId: null),
+    ]);
+  }),
 ];
 
 Future<void> _pump(

@@ -119,7 +119,8 @@ class TransactionsRepository {
   /// The ledger (M8): all cached transactions for [tenantId], newest first,
   /// optionally narrowed by [type], a text [search] over note + category, and
   /// an [accountId] (either side of a transfer), an `occurred_at` window
-  /// `[from, toExclusive)` and a set of [categories] (any of them). Capped at
+  /// `[from, toExclusive)`, a set of [categories] (any of them) and a set of
+  /// [ids] (the bookmarked rows). Capped at
   /// [limit] — the cache itself is bounded to ~180 days (M5 `DeltaPuller`).
   Stream<List<TransactionEntity>> watchLedger(
     String tenantId, {
@@ -130,8 +131,13 @@ class TransactionsRepository {
     DateTime? from,
     DateTime? toExclusive,
     Iterable<String>? categories,
+    Iterable<String>? ids,
     int limit = 300,
   }) {
+    // Only these rows (the bookmarked ones, R4): none asked, none shown.
+    if (ids != null && ids.isEmpty) {
+      return Stream.value(const <TransactionEntity>[]);
+    }
     final q = search?.trim().toLowerCase();
     final query = _db.select(_db.localTransactions)
       ..where((t) {
@@ -157,6 +163,9 @@ class TransactionsRepository {
         }
         if (categories != null && categories.isNotEmpty) {
           cond = cond & t.category.isIn(categories);
+        }
+        if (ids != null) {
+          cond = cond & t.id.isIn(ids);
         }
         if (q != null && q.isNotEmpty) {
           final like = '%$q%';

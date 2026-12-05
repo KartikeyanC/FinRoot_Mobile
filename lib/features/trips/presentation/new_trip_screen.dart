@@ -7,6 +7,7 @@ import '../../../core/money/money_format.dart';
 import '../../../design/design.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../cards/application/card_settings.dart';
 import '../application/trips_providers.dart';
 import '../domain/trip.dart';
 import 'trip_list_screen.dart';
@@ -115,12 +116,14 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
+    final closed = ref.watch(closedAccountsProvider);
     final accounts = [
       for (final a
           in ref.watch(workspaceAccountsProvider).value ??
               const <AccountEntity>[])
-        // The virtual Physical Cash below stands for every cash account (web).
-        if (a.type != 'cash') a,
+        // The virtual Physical Cash below stands for every cash account (web);
+        // a closed account (R4, #34) is not offered for a new trip.
+        if (a.type != 'cash' && !closed.containsKey(a.id)) a,
     ];
     final symbol = currencySymbol(_currency);
     final prefix = symbol.isEmpty ? '$_currency ' : '$symbol ';

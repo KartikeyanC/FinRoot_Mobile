@@ -11,6 +11,7 @@ import '../../bill_scan/presentation/bill_scan_screen.dart';
 import '../../billing/presentation/billing_screen.dart';
 import '../../budget/presentation/budget_screen.dart';
 import '../../calculator/presentation/calculator_screen.dart';
+import '../../cards/presentation/cards_screen.dart';
 import '../../export/presentation/export_screen.dart';
 import '../../freedom/presentation/freedom_screen.dart';
 import '../../goals/presentation/goals_screen.dart';
@@ -21,6 +22,8 @@ import '../../investments/presentation/investments_screen.dart';
 import '../../investments/presentation/live_prices_screen.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../net_worth/presentation/net_worth_screen.dart';
+import '../../qr_login/data/qr_login_gateway.dart';
+import '../../qr_login/presentation/qr_login_screen.dart';
 import '../../recurring/presentation/recurring_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
@@ -99,6 +102,7 @@ const _kMoreGroups = <(String, List<String>)>[
     'Money',
     [
       '/accounts',
+      CardsScreen.route,
       '/budget',
       '/goals',
       '/investments',
@@ -128,10 +132,30 @@ const _kMoreGroups = <(String, List<String>)>[
       '/export',
     ],
   ),
-  ('App', ['/workspace', '/billing', '/backup', '/settings']),
+  (
+    'App',
+    [
+      '/workspace',
+      QrLoginScreen.route,
+      '/billing',
+      '/backup',
+      '/settings',
+    ],
+  ),
 ];
 
-class _MoreList extends StatelessWidget {
+/// The More entries to show: all of them, less "Sign in on a computer" until
+/// the server side of QR sign-in is switched on ([qrLoginAvailableProvider]).
+List<MoreEntry> shownMoreEntries(WidgetRef ref) {
+  final qr = ref.watch(qrLoginAvailableProvider);
+  final qrOn = qr is AsyncData<bool> && qr.value;
+  return [
+    for (final e in kMoreEntries)
+      if (qrOn || e.route != QrLoginScreen.route) e,
+  ];
+}
+
+class _MoreList extends ConsumerWidget {
   const _MoreList({
     required this.selectedRoute,
     required this.onOpen,
@@ -143,10 +167,11 @@ class _MoreList extends StatelessWidget {
   final bool showTitle;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = shownMoreEntries(ref);
     final grouped = <String>{for (final g in _kMoreGroups) ...g.$2};
     final others = [
-      for (final e in kMoreEntries)
+      for (final e in shown)
         if (!grouped.contains(e.route)) e,
     ];
     return ListView(
@@ -176,7 +201,7 @@ class _MoreList extends StatelessWidget {
           _MoreGroupCard(
             entries: [
               for (final route in g.$2)
-                for (final e in kMoreEntries)
+                for (final e in shown)
                   if (e.route == route) e,
             ],
             selectedRoute: selectedRoute,
@@ -246,6 +271,10 @@ class _MorePaneDetail extends StatelessWidget {
     switch (route) {
       case '/accounts':
         return const AccountsScreen();
+      case CardsScreen.route:
+        return const CardsScreen();
+      case QrLoginScreen.route:
+        return const QrLoginScreen();
       case '/income':
         return const IncomeScreen();
       case '/budget':

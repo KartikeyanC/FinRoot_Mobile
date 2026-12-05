@@ -15,6 +15,7 @@ import '../features/billing/presentation/billing_screen.dart';
 import '../features/budget/presentation/budget_screen.dart';
 import '../features/calculator/presentation/calculator_screen.dart';
 import '../features/calendar/calendar_screen.dart';
+import '../features/cards/presentation/cards_screen.dart';
 import '../features/debts/debts_screen.dart';
 import '../features/export/presentation/export_screen.dart';
 import '../features/freedom/presentation/freedom_screen.dart';
@@ -31,6 +32,7 @@ import '../features/more/presentation/more_screen.dart';
 import '../features/net_worth/presentation/net_worth_screen.dart';
 import '../features/payment_capture/presentation/detected_payments_screen.dart';
 import '../features/price_alerts/presentation/price_alerts_screen.dart';
+import '../features/qr_login/presentation/qr_login_screen.dart';
 import '../features/quick_add/presentation/floating_quick_add_screen.dart';
 import '../features/recurring/presentation/recurring_screen.dart';
 import '../features/reminders/presentation/reminders_screen.dart';
@@ -61,6 +63,8 @@ class _Routes {
   static const noWorkspace = '/no-workspace';
   static const settings = '/settings';
   static const accounts = '/accounts';
+  static const cards = CardsScreen.route;
+  static const qrLogin = QrLoginScreen.route;
   static const income = '/income';
   static const budget = '/budget';
   static const goals = '/goals';
@@ -94,6 +98,8 @@ class _Routes {
   static const realScreens = {
     settings,
     accounts,
+    cards,
+    qrLogin,
     income,
     budget,
     goals,
@@ -345,6 +351,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.debts,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const DebtsScreen(),
+      ),
+      GoRoute(
+        path: _Routes.cards,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const CardsScreen(),
+      ),
+      GoRoute(
+        path: _Routes.qrLogin,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const QrLoginScreen(),
       ),
       GoRoute(
         path: _Routes.subscriptions,

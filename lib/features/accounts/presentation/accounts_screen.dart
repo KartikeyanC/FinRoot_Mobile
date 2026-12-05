@@ -7,6 +7,7 @@ import '../../../core/money/money.dart';
 import '../../../core/money/money_format.dart';
 import '../../../design/design.dart';
 import '../../../navigation/destinations.dart';
+import '../../cards/application/card_settings.dart';
 import '../../summary/application/summary_providers.dart';
 import '../../transactions/application/transactions_providers.dart';
 import '../../workspace/application/workspace_providers.dart';
@@ -213,6 +214,8 @@ class _AccountTile extends ConsumerWidget {
         ? null
         : ref.watch(lowBalanceAlertsProvider)[account.id];
     final low = warn != null && balance.amount.toDouble() < warn;
+    // Marked closed (R4): kept in the list, labelled, out of the pickers.
+    final closed = ref.watch(closedAccountsProvider).containsKey(account.id);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListRow(
@@ -222,10 +225,12 @@ class _AccountTile extends ConsumerWidget {
           tone: _toneFor(context, account.type),
         ),
         title: account.name,
-        subtitle: low
+        subtitle: closed
+            ? '${account.typeLabel} · Closed'
+            : low
             ? '${account.typeLabel} · Below ${MoneyFormat.compact(warn)}'
             : account.typeLabel,
-        subtitleColor: low ? finance.expense : null,
+        subtitleColor: low && !closed ? finance.expense : null,
         trailing: ConstrainedBox(
           constraints: BoxConstraints(
             maxWidth: MediaQuery.sizeOf(context).width * 0.5,

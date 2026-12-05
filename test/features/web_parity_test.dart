@@ -207,7 +207,7 @@ void main() {
           ])),
       goalsProvider.overrideWith((ref) => Stream.value(const [])),
       searchTrackersProvider.overrideWith((ref) => Stream.value(const [])),
-      searchTransactionsProvider('hdfc').overrideWith((ref) => Stream.value([
+      searchableTransactionsProvider.overrideWith((ref) => Stream.value([
             _txn('t', TxnType.expense, DateTime(2026, 10, 3), category: 'HDFC card fee'),
           ])),
     ]);

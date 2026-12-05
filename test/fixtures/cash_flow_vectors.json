@@ -1,0 +1,266 @@
+{
+  "about": "Cash flow card cases, byte-identical in the web (src/lib/cashFlowVectors.json) and the phone (test/fixtures/cash_flow_vectors.json).",
+  "today": "2026-12-05",
+  "accountTypes": {
+    "bank": "bank",
+    "card": "credit",
+    "zerodha": "investment",
+    "wallet": "wallet"
+  },
+  "txns": [
+    {
+      "type": "income",
+      "amount": 85000,
+      "day": "2026-12-01",
+      "category": "Salary",
+      "account_id": "bank"
+    },
+    {
+      "type": "expense",
+      "amount": 1200.5,
+      "day": "2026-12-02",
+      "category": "Food & Dining",
+      "account_id": "card"
+    },
+    {
+      "type": "expense",
+      "amount": 5000,
+      "day": "2026-12-03",
+      "category": "Investment",
+      "account_id": "bank"
+    },
+    {
+      "type": "transfer",
+      "amount": 10000,
+      "day": "2026-12-04",
+      "category": "Transfer",
+      "account_id": "bank",
+      "transfer_to_account_id": "zerodha"
+    },
+    {
+      "type": "transfer",
+      "amount": 3000,
+      "day": "2026-12-04",
+      "category": "Transfer",
+      "account_id": "bank",
+      "transfer_to_account_id": "card"
+    },
+    {
+      "type": "transfer",
+      "amount": 2000,
+      "day": "2026-12-04",
+      "category": "Transfer",
+      "account_id": "zerodha",
+      "transfer_to_account_id": "zerodha"
+    },
+    {
+      "type": "expense",
+      "amount": 400,
+      "day": "2026-11-20",
+      "category": "Transport",
+      "account_id": "wallet"
+    },
+    {
+      "type": "income",
+      "amount": 80000,
+      "day": "2026-11-01",
+      "category": "Salary",
+      "account_id": "bank"
+    },
+    {
+      "type": "expense",
+      "amount": 999,
+      "day": "2026-10-15",
+      "category": "Shopping",
+      "account_id": null
+    },
+    {
+      "type": "expense",
+      "amount": 250,
+      "day": "2025-12-31",
+      "category": "Food & Dining",
+      "account_id": "card"
+    }
+  ],
+  "cases": [
+    {
+      "view": {
+        "period": "month",
+        "accounts": []
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 85000,
+        "moneyOut": 1200.5,
+        "invested": 15000,
+        "left": 68799.5
+      }
+    },
+    {
+      "view": {
+        "period": "month",
+        "accounts": [
+          "card"
+        ]
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 0,
+        "moneyOut": 1200.5,
+        "invested": 0,
+        "left": -1200.5
+      }
+    },
+    {
+      "view": {
+        "period": "month",
+        "accounts": [
+          "bank"
+        ]
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 85000,
+        "moneyOut": 0,
+        "invested": 15000,
+        "left": 70000
+      }
+    },
+    {
+      "view": {
+        "period": "last-month",
+        "accounts": []
+      },
+      "result": {
+        "from": "2026-11-01",
+        "to": "2026-11-30",
+        "moneyIn": 80000,
+        "moneyOut": 400,
+        "invested": 0,
+        "left": 79600
+      }
+    },
+    {
+      "view": {
+        "period": "3months",
+        "accounts": []
+      },
+      "result": {
+        "from": "2026-10-01",
+        "to": "2026-12-31",
+        "moneyIn": 165000,
+        "moneyOut": 2599.5,
+        "invested": 15000,
+        "left": 147400.5
+      }
+    },
+    {
+      "view": {
+        "period": "3months",
+        "accounts": [
+          "wallet",
+          "card"
+        ]
+      },
+      "result": {
+        "from": "2026-10-01",
+        "to": "2026-12-31",
+        "moneyIn": 0,
+        "moneyOut": 1600.5,
+        "invested": 0,
+        "left": -1600.5
+      }
+    },
+    {
+      "view": {
+        "period": "year",
+        "accounts": []
+      },
+      "result": {
+        "from": "2026-01-01",
+        "to": "2026-12-31",
+        "moneyIn": 165000,
+        "moneyOut": 2599.5,
+        "invested": 15000,
+        "left": 147400.5
+      }
+    }
+  ],
+  "ranges": [
+    {
+      "period": "month",
+      "today": "2026-12-05",
+      "from": "2026-12-01",
+      "to": "2026-12-31"
+    },
+    {
+      "period": "month",
+      "today": "2026-01-31",
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+    },
+    {
+      "period": "month",
+      "today": "2026-02-10",
+      "from": "2026-02-01",
+      "to": "2026-02-28"
+    },
+    {
+      "period": "last-month",
+      "today": "2026-12-05",
+      "from": "2026-11-01",
+      "to": "2026-11-30"
+    },
+    {
+      "period": "last-month",
+      "today": "2026-01-31",
+      "from": "2025-12-01",
+      "to": "2025-12-31"
+    },
+    {
+      "period": "last-month",
+      "today": "2026-02-10",
+      "from": "2026-01-01",
+      "to": "2026-01-31"
+    },
+    {
+      "period": "3months",
+      "today": "2026-12-05",
+      "from": "2026-10-01",
+      "to": "2026-12-31"
+    },
+    {
+      "period": "3months",
+      "today": "2026-01-31",
+      "from": "2025-11-01",
+      "to": "2026-01-31"
+    },
+    {
+      "period": "3months",
+      "today": "2026-02-10",
+      "from": "2025-12-01",
+      "to": "2026-02-28"
+    },
+    {
+      "period": "year",
+      "today": "2026-12-05",
+      "from": "2026-01-01",
+      "to": "2026-12-31"
+    },
+    {
+      "period": "year",
+      "today": "2026-01-31",
+      "from": "2026-01-01",
+      "to": "2026-12-31"
+    },
+    {
+      "period": "year",
+      "today": "2026-02-10",
+      "from": "2026-01-01",
+      "to": "2026-12-31"
+    }
+  ]
+}

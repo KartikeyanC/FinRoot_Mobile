@@ -9,11 +9,13 @@ import '../../../design/design.dart';
 import '../../../domain/constants.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
+import '../../accounts/domain/account_closed.dart';
 import '../../budget/data/category_buckets.dart';
 import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
 import '../../budget/domain/budget_buckets.dart';
 import '../../budget/domain/subcategory_buckets.dart';
+import '../../cards/application/card_settings.dart';
 import '../../categories/data/category_settings.dart';
 import '../../categories/domain/category_lists.dart';
 import '../../categories/presentation/category_dialogs.dart';
@@ -358,8 +360,12 @@ class _FloatingQuickAddScreenState
         for (final s in subsOf(pickedCategory))
           if (onlySubs == null || onlySubs.contains(s) || s == _sub) s,
     ];
-    final accounts =
-        ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[];
+    // Closed accounts (R4, #34) are not offered for a new entry.
+    final accounts = openForPicking(
+      ref.watch(workspaceAccountsProvider).value ?? const <AccountEntity>[],
+      (a) => a.id,
+      ref.watch(closedAccountsProvider),
+    );
     final how = _paidFrom;
     final payable = how?.accountsIn(accounts) ?? const <AccountEntity>[];
     final account = payable.where((a) => a.id == _accountId).firstOrNull;

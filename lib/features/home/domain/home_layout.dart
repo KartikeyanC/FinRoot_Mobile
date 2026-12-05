@@ -28,7 +28,7 @@ enum HomeBlock {
   ),
   cashFlow(
     'Cash flow',
-    'Income and spending, month by month',
+    'Money in, out and invested, and month by month',
     Icons.swap_vert_rounded,
   ),
   budgets(

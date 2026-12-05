@@ -11,6 +11,22 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.47', '5 Dec 2026', [
+    "A Cards page: each credit card's spending this cycle and last, its "
+        'limit and the next due date, with Pay bill.',
+    "Add a card's limit and statement day, and see a card's spending for "
+        'this cycle or the last.',
+    'Move a card spend into another cycle when the bank billed it later.',
+    'Mark a card or account closed: it leaves the pickers and its history '
+        'stays.',
+    'Bookmark transactions and find them again.',
+    'Search in plain words, like "swiggy over 500 last month", with the '
+        'total of what it finds.',
+    'Select every transaction a filter shows, then change their category or '
+        'bookmark them together.',
+    'A Cash flow card on Home: money in, out and invested, for the period '
+        'and accounts you pick.',
+  ]),
   WhatsNewEntry('0.1.46', '5 Dec 2026', [
     'Imported transactions wait in To review: confirm, edit or delete each '
         'one, or confirm them all.',

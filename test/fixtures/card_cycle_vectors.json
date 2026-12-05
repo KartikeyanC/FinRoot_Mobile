@@ -1,0 +1,53 @@
+{
+  "about": "Credit-card cycle cases, byte-identical in the web (src/lib/cards/cardCycleVectors.json) and the phone (test/fixtures/card_cycle_vectors.json). A cycle is named by the month its statement is made in.",
+  "cycleOf": [
+    { "day": "2026-11-10", "statementDay": 15, "cycle": "2026-11", "why": "before the statement day" },
+    { "day": "2026-11-15", "statementDay": 15, "cycle": "2026-11", "why": "the statement day itself is in that cycle" },
+    { "day": "2026-11-16", "statementDay": 15, "cycle": "2026-12", "why": "the day after the statement starts the next cycle" },
+    { "day": "2026-12-20", "statementDay": 15, "cycle": "2027-01", "why": "late December runs into January's statement" },
+    { "day": "2026-02-28", "statementDay": 31, "cycle": "2026-02", "why": "31 falls on the 28th in February" },
+    { "day": "2026-03-01", "statementDay": 31, "cycle": "2026-03", "why": "the day after February's short statement" },
+    { "day": "2026-04-30", "statementDay": 31, "cycle": "2026-04", "why": "31 falls on the 30th in April" },
+    { "day": "2028-02-29", "statementDay": 30, "cycle": "2028-02", "why": "a leap February ends on the 29th" },
+    { "day": "2026-01-31", "statementDay": 30, "cycle": "2026-02", "why": "the 31st is after a statement on the 30th" },
+    { "day": "2026-12-31", "statementDay": 31, "cycle": "2026-12", "why": "the year's last day" },
+    { "day": "2026-01-01", "statementDay": 1, "cycle": "2026-01", "why": "statement on the 1st" },
+    { "day": "2026-01-02", "statementDay": 1, "cycle": "2026-02", "why": "the 2nd waits for next month's 1st" }
+  ],
+  "cycleRange": [
+    { "cycle": "2026-12", "statementDay": 15, "start": "2026-11-16", "end": "2026-12-15" },
+    { "cycle": "2026-03", "statementDay": 31, "start": "2026-03-01", "end": "2026-03-31" },
+    { "cycle": "2026-03", "statementDay": 30, "start": "2026-03-01", "end": "2026-03-30" },
+    { "cycle": "2026-01", "statementDay": 5, "start": "2025-12-06", "end": "2026-01-05" },
+    { "cycle": "2028-03", "statementDay": 30, "start": "2028-03-01", "end": "2028-03-30" },
+    { "cycle": "2026-05", "statementDay": 31, "start": "2026-05-01", "end": "2026-05-31" },
+    { "cycle": "2026-02", "statementDay": 1, "start": "2026-01-02", "end": "2026-02-01" }
+  ],
+  "dueDate": [
+    { "cycle": "2026-11", "statementDay": 15, "dueDay": 5, "due": "2026-12-05", "why": "due early the next month" },
+    { "cycle": "2026-11", "statementDay": 1, "dueDay": 20, "due": "2026-11-20", "why": "due later the same month" },
+    { "cycle": "2026-12", "statementDay": 20, "dueDay": 10, "due": "2027-01-10", "why": "into the next year" },
+    { "cycle": "2026-01", "statementDay": 31, "dueDay": 31, "due": "2026-02-28", "why": "31 in February is the 28th" },
+    { "cycle": "2026-11", "statementDay": 15, "dueDay": 15, "due": "2026-12-15", "why": "never due on the statement day itself" }
+  ],
+  "txnCycle": [
+    { "id": "a", "day": "2026-11-16", "statementDay": 15, "moves": {}, "cycle": "2026-12", "why": "by date" },
+    { "id": "a", "day": "2026-11-16", "statementDay": 15, "moves": { "a": "2026-11" }, "cycle": "2026-11", "why": "moved back a cycle" },
+    { "id": "a", "day": "2026-11-16", "statementDay": 15, "moves": { "b": "2026-11" }, "cycle": "2026-12", "why": "another spend's move" },
+    { "id": "a", "day": "2026-11-16", "statementDay": 15, "moves": { "a": "Nov" }, "cycle": "2026-12", "why": "a broken move is ignored" }
+  ],
+  "withMove": [
+    { "moves": {}, "id": "a", "day": "2026-11-16", "statementDay": 15, "to": "2026-11", "result": { "a": "2026-11" }, "why": "a move is stored" },
+    { "moves": { "a": "2026-11" }, "id": "a", "day": "2026-11-16", "statementDay": 15, "to": "2026-12", "result": {}, "why": "back to its own cycle removes the move" },
+    { "moves": { "a": "2026-11", "b": "2027-01" }, "id": "a", "day": "2026-11-16", "statementDay": 15, "to": null, "result": { "b": "2027-01" }, "why": "clearing keeps the others" }
+  ],
+  "choices": [
+    { "day": "2026-11-16", "statementDay": 15, "cycles": ["2026-11", "2026-12", "2027-01"] },
+    { "day": "2026-01-03", "statementDay": 5, "cycles": ["2025-12", "2026-01", "2026-02"] }
+  ],
+  "shift": [
+    { "cycle": "2026-01", "by": -1, "cycle2": "2025-12" },
+    { "cycle": "2026-12", "by": 1, "cycle2": "2027-01" },
+    { "cycle": "2026-05", "by": -13, "cycle2": "2025-04" }
+  ]
+}

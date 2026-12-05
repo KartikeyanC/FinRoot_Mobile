@@ -1,0 +1,619 @@
+{
+  "about": "Plain-language search cases, byte-identical in the web (src/lib/search/plainQueryVectors.json) and the phone (test/fixtures/plain_query_vectors.json). Today is a Saturday.",
+  "today": "2026-12-05",
+  "parse": [
+    {
+      "q": "swiggy over 500 last month",
+      "words": [
+        "swiggy"
+      ],
+      "min": 500,
+      "max": null,
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹500 or more",
+        "Last month"
+      ]
+    },
+    {
+      "q": "about 385 uber",
+      "words": [
+        "uber"
+      ],
+      "min": 346.5,
+      "max": 423.5,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "About ₹385"
+      ]
+    },
+    {
+      "q": "fuel in nov",
+      "words": [
+        "fuel"
+      ],
+      "min": null,
+      "max": null,
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Nov 2026"
+      ]
+    },
+    {
+      "q": "bookmarked",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": true,
+      "labels": [
+        "Bookmarked"
+      ]
+    },
+    {
+      "q": "spent on food this week",
+      "words": [
+        "food"
+      ],
+      "min": null,
+      "max": null,
+      "from": "2026-11-30",
+      "to": "2026-12-06",
+      "type": "expense",
+      "bookmarked": false,
+      "labels": [
+        "Money out",
+        "This week"
+      ]
+    },
+    {
+      "q": "income last month",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "type": "income",
+      "bookmarked": false,
+      "labels": [
+        "Money in",
+        "Last month"
+      ]
+    },
+    {
+      "q": "₹1,200",
+      "words": [],
+      "min": 1200,
+      "max": 1200,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹1,200"
+      ]
+    },
+    {
+      "q": "rs 5k to 10k",
+      "words": [],
+      "min": 5000,
+      "max": 10000,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹5,000 to ₹10,000"
+      ]
+    },
+    {
+      "q": "between 200 and 500 amazon",
+      "words": [
+        "amazon"
+      ],
+      "min": 200,
+      "max": 500,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹200 to ₹500"
+      ]
+    },
+    {
+      "q": "200-500",
+      "words": [],
+      "min": 200,
+      "max": 500,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹200 to ₹500"
+      ]
+    },
+    {
+      "q": "under 1.5 lakh",
+      "words": [],
+      "min": null,
+      "max": 150000,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Up to ₹1,50,000"
+      ]
+    },
+    {
+      "q": "more than 2k yesterday",
+      "words": [],
+      "min": 2000,
+      "max": null,
+      "from": "2026-12-04",
+      "to": "2026-12-04",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹2,000 or more",
+        "Yesterday"
+      ]
+    },
+    {
+      "q": "3 dec",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-12-03",
+      "to": "2026-12-03",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "3 Dec 2026"
+      ]
+    },
+    {
+      "q": "dec 3",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-12-03",
+      "to": "2026-12-03",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "3 Dec 2026"
+      ]
+    },
+    {
+      "q": "25th dec",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2025-12-25",
+      "to": "2025-12-25",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "25 Dec 2025"
+      ]
+    },
+    {
+      "q": "jan",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-01-01",
+      "to": "2026-01-31",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Jan 2026"
+      ]
+    },
+    {
+      "q": "dec 2025",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2025-12-01",
+      "to": "2025-12-31",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Dec 2025"
+      ]
+    },
+    {
+      "q": "in 2025 rent",
+      "words": [
+        "rent"
+      ],
+      "min": null,
+      "max": null,
+      "from": "2025-01-01",
+      "to": "2025-12-31",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "2025"
+      ]
+    },
+    {
+      "q": "last 7 days",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-11-29",
+      "to": "2026-12-05",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Last 7 days"
+      ]
+    },
+    {
+      "q": "past 3 months",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-09-06",
+      "to": "2026-12-05",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Last 3 months"
+      ]
+    },
+    {
+      "q": "last week",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-11-23",
+      "to": "2026-11-29",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Last week"
+      ]
+    },
+    {
+      "q": "this year transfers",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "type": "transfer",
+      "bookmarked": false,
+      "labels": [
+        "Transfers",
+        "This year"
+      ]
+    },
+    {
+      "q": "uber 300",
+      "words": [
+        "uber"
+      ],
+      "min": 300,
+      "max": 300,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹300"
+      ]
+    },
+    {
+      "q": "e-commerce",
+      "words": [
+        "e-commerce"
+      ],
+      "min": null,
+      "max": null,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": []
+    },
+    {
+      "q": "Show me all transactions at Zomato!",
+      "words": [
+        "zomato"
+      ],
+      "min": null,
+      "max": null,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": []
+    },
+    {
+      "q": "starred over 10000",
+      "words": [],
+      "min": 10000,
+      "max": null,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": true,
+      "labels": [
+        "₹10,000 or more",
+        "Bookmarked"
+      ]
+    },
+    {
+      "q": "exactly 99.5",
+      "words": [],
+      "min": 99.5,
+      "max": 99.5,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹99.50"
+      ]
+    },
+    {
+      "q": "~250",
+      "words": [],
+      "min": 225,
+      "max": 275,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "About ₹250"
+      ]
+    },
+    {
+      "q": "credit card bill",
+      "words": [
+        "credit",
+        "card",
+        "bill"
+      ],
+      "min": null,
+      "max": null,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": []
+    },
+    {
+      "q": "29 feb",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2024-02-29",
+      "to": "2024-02-29",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "29 Feb 2024"
+      ]
+    },
+    {
+      "q": "500rs petrol",
+      "words": [
+        "petrol"
+      ],
+      "min": 500,
+      "max": 500,
+      "from": null,
+      "to": null,
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "₹500"
+      ]
+    },
+    {
+      "q": "paid 2 lakh",
+      "words": [],
+      "min": 200000,
+      "max": 200000,
+      "from": null,
+      "to": null,
+      "type": "expense",
+      "bookmarked": false,
+      "labels": [
+        "Money out",
+        "₹2,00,000"
+      ]
+    },
+    {
+      "q": "today",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-12-05",
+      "to": "2026-12-05",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Today"
+      ]
+    },
+    {
+      "q": "this month",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "This month"
+      ]
+    },
+    {
+      "q": "last year",
+      "words": [],
+      "min": null,
+      "max": null,
+      "from": "2025-01-01",
+      "to": "2025-12-31",
+      "type": null,
+      "bookmarked": false,
+      "labels": [
+        "Last year"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "r1",
+      "type": "expense",
+      "amount": 520,
+      "day": "2026-11-14",
+      "text": "Swiggy · Food & Dining",
+      "bookmarked": false
+    },
+    {
+      "id": "r2",
+      "type": "expense",
+      "amount": 499,
+      "day": "2026-11-20",
+      "text": "Swiggy · Food & Dining",
+      "bookmarked": true
+    },
+    {
+      "id": "r3",
+      "type": "expense",
+      "amount": 400,
+      "day": "2026-12-02",
+      "text": "Uber trip · Transport · HDFC Credit Card",
+      "bookmarked": false
+    },
+    {
+      "id": "r4",
+      "type": "income",
+      "amount": 85000,
+      "day": "2026-11-30",
+      "text": "Salary · Acme",
+      "bookmarked": false
+    },
+    {
+      "id": "r5",
+      "type": "transfer",
+      "amount": 12000,
+      "day": "2026-12-01",
+      "text": "Card bill · HDFC Credit Card",
+      "bookmarked": true
+    }
+  ],
+  "match": [
+    {
+      "q": "swiggy over 500 last month",
+      "ids": [
+        "r1"
+      ]
+    },
+    {
+      "q": "about 385 uber",
+      "ids": [
+        "r3"
+      ]
+    },
+    {
+      "q": "bookmarked",
+      "ids": [
+        "r2",
+        "r5"
+      ]
+    },
+    {
+      "q": "income last month",
+      "ids": [
+        "r4"
+      ]
+    },
+    {
+      "q": "credit card",
+      "ids": [
+        "r3",
+        "r5"
+      ]
+    },
+    {
+      "q": "spent this month",
+      "ids": [
+        "r3"
+      ]
+    },
+    {
+      "q": "transfers",
+      "ids": [
+        "r5"
+      ]
+    },
+    {
+      "q": "SWIGGY",
+      "ids": [
+        "r1",
+        "r2"
+      ]
+    }
+  ],
+  "rupees": [
+    {
+      "n": 0,
+      "text": "₹0"
+    },
+    {
+      "n": 7,
+      "text": "₹7"
+    },
+    {
+      "n": 999,
+      "text": "₹999"
+    },
+    {
+      "n": 1000,
+      "text": "₹1,000"
+    },
+    {
+      "n": 120000,
+      "text": "₹1,20,000"
+    },
+    {
+      "n": 12345678,
+      "text": "₹1,23,45,678"
+    },
+    {
+      "n": 99.5,
+      "text": "₹99.50"
+    },
+    {
+      "n": 346.5,
+      "text": "₹346.50"
+    },
+    {
+      "n": 1234.56,
+      "text": "₹1,234.56"
+    }
+  ]
+}

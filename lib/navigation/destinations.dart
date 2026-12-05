@@ -67,6 +67,7 @@ class MoreEntry {
 
 const kMoreEntries = <MoreEntry>[
   MoreEntry('Accounts', Icons.account_balance_wallet_outlined, '/accounts'),
+  MoreEntry('Cards', Icons.credit_card_rounded, '/cards'),
   MoreEntry(
     'Income',
     Icons.payments_outlined,
@@ -153,6 +154,11 @@ const kMoreEntries = <MoreEntry>[
   MoreEntry('Search', Icons.search, '/search'),
   MoreEntry('Sync & backup', Icons.add_to_drive, '/backup'),
   MoreEntry('Workspace', Icons.workspaces_outline, '/workspace'),
+  MoreEntry(
+    'Sign in on a computer',
+    Icons.qr_code_2_rounded,
+    '/sign-in-on-computer',
+  ),
   MoreEntry(
     'Billing',
     Icons.credit_card_outlined,
