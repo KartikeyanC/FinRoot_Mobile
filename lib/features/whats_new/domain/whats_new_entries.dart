@@ -26,6 +26,9 @@ const List<WhatsNewEntry> kWhatsNew = [
         'bookmark them together.',
     'A Cash flow card on Home: money in, out and invested, for the period '
         'and accounts you pick.',
+    'ATM in Add: cash taken out at an ATM moves from your bank into Cash, '
+        'not spending. Transfer offers Cash too, and adds the account if '
+        'you have none.',
   ]),
   WhatsNewEntry('0.1.46', '5 Dec 2026', [
     'Imported transactions wait in To review: confirm, edit or delete each '

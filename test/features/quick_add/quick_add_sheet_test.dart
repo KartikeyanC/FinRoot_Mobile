@@ -35,7 +35,7 @@ Widget _host({
 }
 
 void main() {
-  testWidgets('offers the three capture kinds and a save button', (
+  testWidgets('offers the four capture kinds and a save button', (
     tester,
   ) async {
     await tester.pumpWidget(_host());
@@ -44,6 +44,7 @@ void main() {
     expect(find.text('Expense'), findsOneWidget);
     expect(find.text('Income'), findsOneWidget);
     expect(find.text('Transfer'), findsOneWidget);
+    expect(find.text('ATM'), findsOneWidget);
     expect(find.byType(FilledButton), findsOneWidget);
   });
 
@@ -58,7 +59,7 @@ void main() {
 
     // A wrapped label ("Transfe / r") would be two lines tall.
     final lineHeight = tester.getSize(find.text('Income')).height;
-    for (final label in ['Expense', 'Transfer']) {
+    for (final label in ['Expense', 'Transfer', 'ATM']) {
       expect(tester.getSize(find.text(label)).height, lineHeight);
     }
 

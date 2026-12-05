@@ -7,9 +7,11 @@ import '../../../core/money/money.dart';
 import '../../../core/widgets/date_time_field.dart';
 import '../../../design/design.dart';
 import '../../../domain/constants.dart';
+import '../../accounts/application/account_editor_controller.dart';
 import '../../accounts/application/accounts_providers.dart';
 import '../../accounts/domain/account.dart';
 import '../../accounts/domain/account_closed.dart';
+import '../../accounts/domain/account_draft.dart';
 import '../../budget/data/category_buckets.dart';
 import '../../budget/data/custom_budgets.dart';
 import '../../budget/data/subcategory_buckets.dart';
@@ -29,6 +31,7 @@ import '../../workspace/application/workspace_providers.dart';
 import '../application/quick_add_controller.dart';
 import '../data/custom_categories.dart';
 import '../data/custom_subcategories.dart';
+import '../domain/atm_withdrawal.dart';
 import '../domain/expense_subcategories.dart';
 import '../domain/quick_add_draft.dart';
 import 'widgets/amount_input_field.dart';
@@ -45,9 +48,14 @@ class QuickAddSheet extends ConsumerStatefulWidget {
     this.initialKind = QuickAddKind.expense,
     this.editing,
     this.prefill,
+    this.initialAtm = false,
   });
 
   final QuickAddKind initialKind;
+
+  /// Open on ATM: a transfer from a bank account into Cash. Ignored when
+  /// [editing].
+  final bool initialAtm;
 
   /// Starting values for a new entry (a detected payment). Ignored when
   /// [editing].
@@ -69,6 +77,13 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
   final _note = TextEditingController();
 
   late QuickAddKind _kind;
+
+  /// The ATM segment: a transfer whose To is a Cash account (see
+  /// atm_withdrawal.dart). [_kind] is then [QuickAddKind.transfer].
+  bool _atm = false;
+
+  /// The accounts the form last offered, for [_submit].
+  List<AccountEntity> _offered = const [];
   String? _category;
 
   /// Needs, Wants…: narrows the pickers to what counts there. Null shows all.
@@ -128,6 +143,10 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       }
     } else {
       _kind = widget.initialKind;
+      if (widget.initialAtm) {
+        _kind = QuickAddKind.transfer;
+        _atm = true;
+      }
       _occurredAt = DateTime.now();
       final p = widget.prefill;
       if (p != null) {
@@ -139,6 +158,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
         _category = p.category;
         _picked = p.category != null;
       }
+      if (_atm && _note.text.isEmpty) _note.text = kAtmNote;
     }
     _note.addListener(_onNoteChanged);
     // A detected payment opens with a note already: suggest at once.
@@ -246,9 +266,17 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     super.dispose();
   }
 
-  void _selectKind(QuickAddKind kind) {
-    if (kind == _kind) return;
+  void _selectKind(QuickAddKind kind, {bool atm = false}) {
+    if (kind == _kind && atm == _atm) return;
     setState(() {
+      if (atm != _atm) {
+        // ATM starts from its own defaults, and its note goes when leaving.
+        _fromAccountId = null;
+        _toAccountId = null;
+        if (atm && _note.text.trim().isEmpty) _note.text = kAtmNote;
+        if (!atm && _note.text == kAtmNote) _note.clear();
+      }
+      _atm = atm;
       _kind = kind;
       _category = null;
       _sub = null;
@@ -379,6 +407,27 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           );
     final writer = ref.read(merchantRulesWriterProvider);
     try {
+      var fromId = _fromAccountId, toId = _toAccountId;
+      if (_atm) {
+        final ids = _atmIds(_offered);
+        fromId = ids.fromId;
+        toId = ids.toId;
+      }
+      var cashAdded = false;
+      if (_kind == QuickAddKind.transfer &&
+          (fromId == kNewCashId || toId == kNewCashId)) {
+        // "Cash · added when you save": add the account, then use it.
+        final cashId = await ref
+            .read(accountEditorControllerProvider)
+            .create(const AccountDraft(name: kCashAccountName, type: 'cash'));
+        if (cashId == null) throw const UnexpectedFailure();
+        if (fromId == kNewCashId) fromId = cashId;
+        if (toId == kNewCashId) toId = cashId;
+        // A retry after a failed save must not add a second Cash account.
+        _fromAccountId = fromId;
+        _toAccountId = toId;
+        cashAdded = true;
+      }
       final amount = Money.tryParse(_amount.text)!;
       final note = _kind == QuickAddKind.expense
           ? composeDescription(_sub, _note.text)
@@ -393,12 +442,16 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             note: note,
             paymentMode: _paymentMode,
             accountId: _accountId,
-            fromAccountId: _fromAccountId,
-            toAccountId: _toAccountId,
+            fromAccountId: fromId,
+            toAccountId: toId,
             editingId: widget.editing?.id,
           );
       navigator.pop(true);
-      final saved = widget.isEditing ? 'Changes saved' : '${_kind.label} saved';
+      final saved =
+          (widget.isEditing
+              ? 'Changes saved'
+              : '${_atm ? 'ATM withdrawal' : _kind.label} saved') +
+          (cashAdded ? '. Cash account added' : '');
       // A new expense can be split with friends: your share replaces it.
       final split =
           router != null && !widget.isEditing && _kind == QuickAddKind.expense
@@ -438,6 +491,12 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
     }
   }
 
+  /// The ATM form's accounts: what the person picked, else the defaults.
+  ({String? fromId, String toId}) _atmIds(List<AccountEntity> accounts) {
+    final d = atmDefaults(accounts);
+    return (fromId: _fromAccountId ?? d.fromId, toId: _toAccountId ?? d.toId);
+  }
+
   @override
   Widget build(BuildContext context) {
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
@@ -449,6 +508,15 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
       ref.watch(closedAccountsProvider),
       keep: [widget.editing?.accountId, widget.editing?.transferToAccountId],
     );
+    _offered = accounts;
+    final atmSources = _atm ? atmSourcesOf(accounts) : const <AccountEntity>[];
+    final atmIds = _atmIds(accounts);
+    // Nothing to save until there are accounts to move money between.
+    final newCash = offersNewCash(accounts);
+    final blocked = _atm
+        ? atmSources.isEmpty
+        : _kind == QuickAddKind.transfer &&
+              accounts.length + (newCash ? 1 : 0) < 2;
     final palette = context.palette;
     ref.listen(customSubcategoriesProvider, (_, next) {
       final store = next.value;
@@ -494,6 +562,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
           Text(
             widget.isEditing
                 ? 'Edit ${_kind.label.toLowerCase()}'
+                : _atm
+                ? 'ATM withdrawal'
                 : 'Add ${_kind.label.toLowerCase()}',
             style: AppTypography.title.copyWith(color: palette.ink),
           ),
@@ -502,18 +572,36 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             _ViewOnlyNote()
           else ...[
             if (!widget.isEditing) ...[
-              _KindSwitch(kind: _kind, onChanged: _busy ? null : _selectKind),
+              _KindSwitch(
+                kind: _kind,
+                atm: _atm,
+                onChanged: _busy ? null : _selectKind,
+              ),
               const SizedBox(height: AppSpacing.xl),
             ],
             Flexible(
               child: SingleChildScrollView(
                 child: Form(
                   key: _formKey,
-                  child: _kind == QuickAddKind.transfer
+                  child: _atm
+                      ? _AtmForm(
+                          amount: _amount,
+                          note: _note,
+                          sources: atmSources,
+                          cash: cashAccountsOf(accounts),
+                          fromId: atmIds.fromId,
+                          toId: atmIds.toId,
+                          occurredAt: _occurredAt,
+                          onFrom: (v) => setState(() => _fromAccountId = v),
+                          onTo: (v) => setState(() => _toAccountId = v),
+                          onOccurredAt: (v) => setState(() => _occurredAt = v),
+                        )
+                      : _kind == QuickAddKind.transfer
                       ? _TransferForm(
                           amount: _amount,
                           note: _note,
                           accounts: accounts,
+                          offerNewCash: newCash,
                           fromId: _fromAccountId,
                           toId: _toAccountId,
                           occurredAt: _occurredAt,
@@ -576,7 +664,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             ],
             const SizedBox(height: AppSpacing.lg),
             FilledButton(
-              onPressed: _busy ? null : _submit,
+              onPressed: _busy || blocked ? null : _submit,
               child: _busy
                   ? const SizedBox.square(
                       dimension: 20,
@@ -585,6 +673,8 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
                   : Text(
                       widget.isEditing
                           ? 'Save changes'
+                          : _atm
+                          ? 'Save withdrawal'
                           : 'Save ${_kind.label.toLowerCase()}',
                     ),
             ),
@@ -954,6 +1044,7 @@ class _TransferForm extends StatelessWidget {
     required this.amount,
     required this.note,
     required this.accounts,
+    required this.offerNewCash,
     required this.fromId,
     required this.toId,
     required this.occurredAt,
@@ -965,6 +1056,9 @@ class _TransferForm extends StatelessWidget {
   final TextEditingController amount;
   final TextEditingController note;
   final List<AccountEntity> accounts;
+
+  /// No Cash account yet: offer "Cash · added when you save" on both sides.
+  final bool offerNewCash;
   final String? fromId;
   final String? toId;
   final DateTime occurredAt;
@@ -974,7 +1068,7 @@ class _TransferForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (accounts.length < 2) {
+    if (accounts.length + (offerNewCash ? 1 : 0) < 2) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Text(
@@ -995,6 +1089,13 @@ class _TransferForm extends StatelessWidget {
       ),
     );
 
+    final items = [
+      ...accounts.map(item),
+      if (offerNewCash)
+        const DropdownMenuItem(value: kNewCashId, child: Text(kNewCashLabel)),
+    ];
+    final ids = {for (final i in items) i.value};
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1005,28 +1106,32 @@ class _TransferForm extends StatelessWidget {
         const SizedBox(height: AppSpacing.xxl),
         const _Label('From'),
         DropdownButtonFormField<String>(
-          initialValue: accounts.any((a) => a.id == fromId) ? fromId : null,
+          // A new list (the Cash account was just added) starts a new field,
+          // so the value is always one of the items.
+          key: ValueKey(('from', offerNewCash)),
+          initialValue: ids.contains(fromId) ? fromId : null,
           isExpanded: true,
           style: _valueStyle(context),
           decoration: _fieldDecoration(
             Icons.logout_rounded,
             hint: 'Choose an account',
           ),
-          items: accounts.map(item).toList(),
+          items: items,
           onChanged: onFrom,
           validator: (_) => fromId == null ? 'Choose an account' : null,
         ),
         const SizedBox(height: AppSpacing.lg),
         const _Label('To'),
         DropdownButtonFormField<String>(
-          initialValue: accounts.any((a) => a.id == toId) ? toId : null,
+          key: ValueKey(('to', offerNewCash)),
+          initialValue: ids.contains(toId) ? toId : null,
           isExpanded: true,
           style: _valueStyle(context),
           decoration: _fieldDecoration(
             Icons.login_rounded,
             hint: 'Choose an account',
           ),
-          items: accounts.map(item).toList(),
+          items: items,
           onChanged: onTo,
           validator: (_) =>
               QuickAddValidators.transferAccounts(fromId: fromId, toId: toId),
@@ -1039,6 +1144,120 @@ class _TransferForm extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.lg),
         _NoteField(controller: note),
+      ],
+    );
+  }
+}
+
+/// ATM withdrawal: the account the cash came out of and the Cash account it
+/// went into. Saved as a transfer, so it is not spending; FinRoot adds a Cash
+/// account on save when the workspace has none.
+class _AtmForm extends StatelessWidget {
+  const _AtmForm({
+    required this.amount,
+    required this.note,
+    required this.sources,
+    required this.cash,
+    required this.fromId,
+    required this.toId,
+    required this.occurredAt,
+    required this.onFrom,
+    required this.onTo,
+    required this.onOccurredAt,
+  });
+
+  final TextEditingController amount;
+  final TextEditingController note;
+  final List<AccountEntity> sources;
+  final List<AccountEntity> cash;
+  final String? fromId;
+  final String toId;
+  final DateTime occurredAt;
+  final ValueChanged<String?> onFrom;
+  final ValueChanged<String?> onTo;
+  final ValueChanged<DateTime> onOccurredAt;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+    if (sources.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Text(
+          'Cash comes out of a bank account. Add your bank account with the '
+          'Accounts screen first.',
+          style: muted,
+        ),
+      );
+    }
+
+    DropdownMenuItem<String> item(AccountEntity a) => DropdownMenuItem(
+      value: a.id,
+      child: Text(
+        '${a.name} · ${a.typeLabel}',
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AmountInputField(
+          controller: amount,
+          validator: QuickAddValidators.amount,
+        ),
+        const SizedBox(height: AppSpacing.xxl),
+        const _Label('Withdrawn from'),
+        DropdownButtonFormField<String>(
+          key: ValueKey(('source', sources.length)),
+          initialValue: sources.any((a) => a.id == fromId) ? fromId : null,
+          isExpanded: true,
+          style: _valueStyle(context),
+          decoration: _fieldDecoration(
+            Icons.account_balance_outlined,
+            hint: 'Choose an account',
+          ),
+          items: sources.map(item).toList(),
+          onChanged: onFrom,
+          validator: (_) =>
+              fromId == null ? 'Choose the account the cash came out of' : null,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const _Label('Into cash'),
+        DropdownButtonFormField<String>(
+          key: ValueKey(('cash', cash.isEmpty)),
+          initialValue: cash.isEmpty
+              ? kNewCashId
+              : cash.any((a) => a.id == toId)
+              ? toId
+              : cash.first.id,
+          isExpanded: true,
+          style: _valueStyle(context),
+          decoration: _fieldDecoration(Icons.payments_outlined),
+          items: cash.isEmpty
+              ? const [
+                  DropdownMenuItem(
+                    value: kNewCashId,
+                    child: Text(kNewCashLabel),
+                  ),
+                ]
+              : cash.map(item).toList(),
+          onChanged: onTo,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        DateTimeField(
+          value: occurredAt,
+          onChanged: onOccurredAt,
+          lastDate: DateTime.now(),
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        _NoteField(controller: note),
+        Text(
+          'This is not spending yet. When you pay with the cash, add it as an '
+          'expense with Account: Cash.',
+          style: AppTypography.caption.copyWith(color: context.palette.muted),
+        ),
       ],
     );
   }
@@ -1064,27 +1283,33 @@ class _Label extends StatelessWidget {
   );
 }
 
-/// The Expense / Income / Transfer switch: one round track, the chosen
-/// segment carries the brand gradient.
+/// The Expense / Income / Transfer / ATM switch: one round track, the chosen
+/// segment carries the brand gradient. ATM is a transfer into Cash.
 class _KindSwitch extends StatelessWidget {
-  const _KindSwitch({required this.kind, required this.onChanged});
+  const _KindSwitch({
+    required this.kind,
+    required this.atm,
+    required this.onChanged,
+  });
   final QuickAddKind kind;
-  final ValueChanged<QuickAddKind>? onChanged;
+  final bool atm;
+  final void Function(QuickAddKind kind, {bool atm})? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
     const items = [
-      (QuickAddKind.expense, 'Expense', Icons.south_west_rounded),
-      (QuickAddKind.income, 'Income', Icons.north_east_rounded),
-      (QuickAddKind.transfer, 'Transfer', Icons.swap_horiz_rounded),
+      (QuickAddKind.expense, false, 'Expense', Icons.south_west_rounded),
+      (QuickAddKind.income, false, 'Income', Icons.north_east_rounded),
+      (QuickAddKind.transfer, false, 'Transfer', Icons.swap_horiz_rounded),
+      (QuickAddKind.transfer, true, 'ATM', Icons.local_atm_rounded),
     ];
-    // The arrows go when the widest label plus its icon would not fit a third
-    // of the track with room to spare (a 360dp phone at 1.3x text), so the
-    // labels keep their size instead of filling the pill edge to edge.
+    // The arrows go when the widest label plus its icon would not fit a
+    // segment of the track with room to spare (a 360dp phone at 1.3x text),
+    // so the labels keep their size instead of filling the pill edge to edge.
     final scaler = MediaQuery.textScalerOf(context);
     var widest = 0.0;
-    for (final (_, label, _) in items) {
+    for (final (_, _, label, _) in items) {
       final p = TextPainter(
         text: TextSpan(text: label, style: AppTypography.bodyStrong),
         textDirection: TextDirection.ltr,
@@ -1097,7 +1322,7 @@ class _KindSwitch extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         // Track padding 4 + segment padding 4 on each side.
-        final segment = (c.maxWidth - 8) / 3 - 8;
+        final segment = (c.maxWidth - 8) / items.length - 8;
         final showIcons = widest + 16 + 4 + 24 <= segment;
         return _track(context, palette, items, showIcons);
       },
@@ -1107,7 +1332,7 @@ class _KindSwitch extends StatelessWidget {
   Widget _track(
     BuildContext context,
     AppPalette palette,
-    List<(QuickAddKind, String, IconData)> items,
+    List<(QuickAddKind, bool, String, IconData)> items,
     bool showIcons,
   ) {
     return Container(
@@ -1118,24 +1343,26 @@ class _KindSwitch extends StatelessWidget {
       ),
       child: Row(
         children: [
-          for (final (value, label, icon) in items)
+          for (final (value, isAtm, label, icon) in items)
             Expanded(
               child: Semantics(
                 button: true,
-                selected: kind == value,
+                selected: kind == value && atm == isAtm,
                 child: Material(
                   color: Colors.transparent,
                   shape: const StadiumBorder(),
                   clipBehavior: Clip.antiAlias,
                   child: Ink(
-                    decoration: kind == value
+                    decoration: kind == value && atm == isAtm
                         ? ShapeDecoration(
                             shape: const StadiumBorder(),
                             gradient: palette.gradient,
                           )
                         : null,
                     child: InkWell(
-                      onTap: onChanged == null ? null : () => onChanged!(value),
+                      onTap: onChanged == null
+                          ? null
+                          : () => onChanged!(value, atm: isAtm),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: 14,
@@ -1148,7 +1375,7 @@ class _KindSwitch extends StatelessWidget {
                               Icon(
                                 icon,
                                 size: 16,
-                                color: kind == value
+                                color: kind == value && atm == isAtm
                                     ? Colors.white
                                     : palette.muted,
                               ),
@@ -1157,7 +1384,7 @@ class _KindSwitch extends StatelessWidget {
                             Flexible(
                               child: _SegmentLabel(
                                 label,
-                                color: kind == value
+                                color: kind == value && atm == isAtm
                                     ? Colors.white
                                     : palette.ink,
                               ),

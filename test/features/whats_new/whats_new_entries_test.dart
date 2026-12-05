@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('newest first, 0.1.47 on top with eight points', () {
     expect(kWhatsNew.first.version, '0.1.47');
-    expect(kWhatsNew.first.points, hasLength(8));
+    expect(kWhatsNew.first.points, hasLength(9));
     expect(latestWhatsNewVersion, '0.1.47');
     expect(kWhatsNew.map((e) => e.version), [
       '0.1.47',
