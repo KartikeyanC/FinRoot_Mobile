@@ -35,6 +35,7 @@ import '../features/price_alerts/presentation/price_alerts_screen.dart';
 import '../features/qr_login/presentation/qr_login_screen.dart';
 import '../features/quick_add/presentation/floating_quick_add_screen.dart';
 import '../features/recurring/presentation/recurring_screen.dart';
+import '../features/refunds/presentation/refunds_screen.dart';
 import '../features/reminders/presentation/reminders_screen.dart';
 import '../features/review/presentation/review_screen.dart';
 import '../features/search/presentation/search_screen.dart';
@@ -87,6 +88,7 @@ class _Routes {
   static const backup = '/backup';
   static const trips = TripListScreen.route;
   static const whoOwesWhat = WhoOwesWhatScreen.route;
+  static const refunds = RefundsScreen.route;
   static const split = SplitWithFriendsScreen.route;
   static const calculator = '/calculator';
   static const import = '/import';
@@ -124,6 +126,7 @@ class _Routes {
     backup,
     trips,
     whoOwesWhat,
+    refunds,
     split,
     calculator,
     import,
@@ -397,6 +400,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.whoOwesWhat,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const WhoOwesWhatScreen(),
+      ),
+      GoRoute(
+        path: _Routes.refunds,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const RefundsScreen(),
       ),
       GoRoute(
         path: _Routes.split,

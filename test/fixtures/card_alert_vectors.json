@@ -1,0 +1,78 @@
+{
+  "about": "R5 card alerts by e-mail, app side. Shared by the web (src/lib/cardAlerts.ts) and the phone (lib/features/cards/domain/card_alerts.dart); keep this file byte-identical in both apps.",
+  "issuers": [
+    { "name": "HDFC Bank", "domains": ["hdfcbank.net", "hdfcbank.com"] },
+    { "name": "ICICI Bank", "domains": ["icicibank.com"] },
+    { "name": "SBI Card", "domains": ["sbicard.com"] },
+    { "name": "Axis Bank", "domains": ["axisbank.com"] },
+    { "name": "Kotak", "domains": ["kotak.com", "kotakbank.com"] },
+    { "name": "American Express", "domains": ["americanexpress.co.in", "americanexpress.com", "aexp.com"] },
+    { "name": "IDFC FIRST", "domains": ["idfcfirstbank.com"] },
+    { "name": "IndusInd", "domains": ["indusind.com"] },
+    { "name": "Yes Bank", "domains": ["yesbank.in"] },
+    { "name": "AU Small Finance", "domains": ["aubank.in"] }
+  ],
+  "ping": [
+    { "why": "switched on", "data": { "ok": true, "inbound_domain": "in.example.app" }, "domain": "in.example.app" },
+    { "why": "trimmed and lower-cased", "data": { "ok": true, "inbound_domain": " IN.Example.App " }, "domain": "in.example.app" },
+    { "why": "switched off", "data": { "ok": true, "inbound_domain": null }, "domain": null },
+    { "why": "not ok", "data": { "ok": false, "inbound_domain": "in.example.app" }, "domain": null },
+    { "why": "not a domain", "data": { "ok": true, "inbound_domain": "not a domain" }, "domain": null },
+    { "why": "no dot", "data": { "ok": true, "inbound_domain": "localhost" }, "domain": null },
+    { "why": "not an object", "data": "ok", "domain": null },
+    { "why": "nothing", "data": null, "domain": null }
+  ],
+  "address": [
+    { "key": "fr-3f9c0a1b2c3d4e5f60", "domain": "in.example.app", "address": "fr-3f9c0a1b2c3d4e5f60@in.example.app" },
+    { "key": "FR-ABCDEF123456", "domain": "In.Example.App", "address": "fr-abcdef123456@in.example.app" },
+    { "key": "fr-1", "domain": "in.example.app", "address": null },
+    { "key": "fr-3f9c0a1b2c3d4e5f60", "domain": "", "address": null },
+    { "key": "bad key!", "domain": "in.example.app", "address": null }
+  ],
+  "filter": [
+    {
+      "why": "none chosen: every issuer",
+      "issuers": [],
+      "query": "from:(hdfcbank.net OR hdfcbank.com OR icicibank.com OR sbicard.com OR axisbank.com OR kotak.com OR kotakbank.com OR americanexpress.co.in OR americanexpress.com OR aexp.com OR idfcfirstbank.com OR indusind.com OR yesbank.in OR aubank.in)"
+    },
+    { "why": "table order, not the order picked", "issuers": ["SBI Card", "HDFC Bank"], "query": "from:(hdfcbank.net OR hdfcbank.com OR sbicard.com)" },
+    { "why": "one issuer", "issuers": ["Axis Bank"], "query": "from:(axisbank.com)" },
+    {
+      "why": "only unknown names: every issuer",
+      "issuers": ["Nope"],
+      "query": "from:(hdfcbank.net OR hdfcbank.com OR icicibank.com OR sbicard.com OR axisbank.com OR kotak.com OR kotakbank.com OR americanexpress.co.in OR americanexpress.com OR aexp.com OR idfcfirstbank.com OR indusind.com OR yesbank.in OR aubank.in)"
+    }
+  ],
+  "step": [
+    { "why": "no address yet", "route": null, "step": "address" },
+    { "why": "waiting for Gmail's code", "route": { "forward_code": null, "last_mail_at": null }, "step": "confirm" },
+    { "why": "code arrived", "route": { "forward_code": "583920174", "last_mail_at": null }, "step": "code" },
+    { "why": "mail arrived", "route": { "forward_code": "583920174", "last_mail_at": "2026-12-05T08:00:00Z" }, "step": "working" },
+    { "why": "mail arrived without a code (another provider)", "route": { "forward_code": null, "last_mail_at": "2026-12-05T08:00:00Z" }, "step": "working" }
+  ],
+  "routes": [
+    { "route_id": "r2", "route_key": "fr-aaaaaaaaaaaaaaaaaa", "created_at": "2026-12-04T10:00:00Z", "forward_code": null, "forward_code_at": null, "last_mail_at": null },
+    { "route_id": "r1", "route_key": "fr-bbbbbbbbbbbbbbbbbb", "created_at": "2026-12-05T10:00:00Z", "forward_code": null, "forward_code_at": null, "last_mail_at": null },
+    { "route_id": "r0", "route_key": "fr-cccccccccccccccccc", "created_at": "2026-12-05T10:00:00Z", "forward_code": null, "forward_code_at": null, "last_mail_at": null }
+  ],
+  "currentRoute": "r0",
+  "statements": [
+    { "id": "s1", "account_id": "a1", "issuer": "HDFC Bank", "card_last4": "1234", "statement_date": "2026-11-25", "due_date": "2026-12-14", "total_due": 18250.5, "minimum_due": 920, "currency": "INR", "received_at": "2026-11-26T04:00:00Z", "seen_at": "2026-11-26T09:00:00Z" },
+    { "id": "s2", "account_id": "a1", "issuer": "HDFC Bank", "card_last4": "1234", "statement_date": "2026-12-03", "due_date": "2026-12-28", "total_due": 9120, "minimum_due": 460, "currency": "INR", "received_at": "2026-12-03T04:00:00Z", "seen_at": null },
+    { "id": "s3", "account_id": null, "issuer": "SBI Card", "card_last4": "5678", "statement_date": null, "due_date": "2026-12-15", "total_due": 4300, "minimum_due": null, "currency": "INR", "received_at": "2026-12-01T04:00:00Z", "seen_at": null },
+    { "id": "s4", "account_id": null, "issuer": "American Express", "card_last4": null, "statement_date": "2026-11-28", "due_date": "2026-12-15", "total_due": 12000, "minimum_due": 600, "currency": "INR", "received_at": "2026-12-02T04:00:00Z", "seen_at": "2026-12-02T05:00:00Z" },
+    { "id": "s5", "account_id": null, "issuer": "SBI Card", "card_last4": "9999", "statement_date": "2026-12-04", "due_date": "2026-12-25", "total_due": 700, "minimum_due": 100, "currency": "INR", "received_at": "2026-12-04T04:00:00Z", "seen_at": "2026-12-04T05:00:00Z" }
+  ],
+  "latestStatements": { "ids": ["s4", "s3", "s5", "s2"], "unseen": 2 },
+  "labels": [
+    { "issuer": "HDFC Bank", "card_last4": "1234", "label": "HDFC Bank ••1234" },
+    { "issuer": "American Express", "card_last4": null, "label": "American Express" }
+  ],
+  "missing": [
+    { "code": "PGRST205", "message": "Could not find the table 'public.card_statements' in the schema cache", "missing": true },
+    { "code": "PGRST202", "message": "Could not find the function public.email_route_status(p_tenant_id) in the schema cache", "missing": true },
+    { "code": "42P01", "message": "relation \"card_statements\" does not exist", "missing": true },
+    { "code": "42501", "message": "not allowed to read ingest routes here", "missing": false },
+    { "code": null, "message": "network down", "missing": false }
+  ]
+}

@@ -21,6 +21,7 @@ import '../../workspace/application/workspace_providers.dart';
 import '../application/card_settings.dart';
 import '../domain/card_cycle.dart';
 import '../domain/card_summary.dart';
+import 'card_alerts_section.dart';
 
 /// The cached transactions a card tile reads: the months around this cycle
 /// and the last, with room for spends moved one cycle either way (#25).
@@ -42,7 +43,9 @@ final cardTransactionsProvider = StreamProvider<List<TransactionEntity>>((
 /// More → Cards (R4, #32): every open credit card with what it spent this
 /// cycle and last, what it owes against its limit, the statement date and
 /// the next due date, and Pay bill. Then the workspace's loans and EMIs, and
-/// the closed cards, folded away. The web's twin is the Cards page.
+/// the closed cards, folded away. The web's twin is the Cards page. With card
+/// alerts switched on (R5), also "Card alerts by email" and the statements
+/// that arrived by mail.
 class CardsScreen extends ConsumerWidget {
   const CardsScreen({super.key, this.now = DateTime.now});
 
@@ -127,6 +130,10 @@ class CardsScreen extends ConsumerWidget {
                 canWrite: canWrite,
                 thisYear: today.year,
               ),
+          // R5: card alerts by email and the statements they bring. Both
+          // render nothing while the feature is off.
+          CardAlertsEntry(gapAbove: open.isEmpty),
+          CardStatementsSection(thisYear: today.year),
           if (debts.isNotEmpty) ...[
             const SectionTitle('Loans and EMIs'),
             for (final d in debts) _DebtRow(debt: d, thisYear: today.year),
@@ -238,6 +245,10 @@ class _CardTile extends ConsumerWidget {
                 if (canWrite)
                   FilledButton.tonal(
                     key: ValueKey('pay-bill-${card.id}'),
+                    // In a Row: the theme's buttons are full width.
+                    style: const ButtonStyle(
+                      minimumSize: WidgetStatePropertyAll(Size(0, 48)),
+                    ),
                     onPressed: () => _payBill(context),
                     child: const Text('Pay bill'),
                   ),

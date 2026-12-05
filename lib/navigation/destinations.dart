@@ -107,6 +107,12 @@ const kMoreEntries = <MoreEntry>[
   ),
   MoreEntry('Trips', Icons.luggage_outlined, '/trips', menu: FeatureMenu.trips),
   MoreEntry('Who owes what', Icons.handshake_outlined, '/who-owes-what'),
+  MoreEntry(
+    'Refunds',
+    Icons.undo_rounded,
+    '/refunds',
+    menu: FeatureMenu.expenses,
+  ),
   MoreEntry('Debts', Icons.account_balance_outlined, '/debts'),
   MoreEntry('Subscriptions', Icons.subscriptions_outlined, '/subscriptions'),
   MoreEntry(

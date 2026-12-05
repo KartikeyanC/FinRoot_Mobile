@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/device/device_prefs.dart';
 import '../../cards/domain/card_cycle.dart';
+import '../../refunds/application/refunds_providers.dart';
 import '../../transactions/data/transactions_repository.dart';
 import '../../transactions/domain/transaction.dart';
 import '../../workspace/application/workspace_providers.dart';
@@ -67,6 +68,9 @@ final cashFlowTransactionsProvider = StreamProvider.autoDispose
       if (tenantId == null) return Stream.value(const <CashFlowTxn>[]);
       final range = cashFlowRange(period, localDay(DateTime.now()));
       final end = _dayStart(range.to);
+      // R5: repayments matched in the Refund Center count against their
+      // expense (empty until the refund tables answer).
+      final refunded = ref.watch(refundedByTxnProvider);
       return ref
           .watch(transactionsRepositoryProvider)
           .watchBetween(
@@ -74,13 +78,19 @@ final cashFlowTransactionsProvider = StreamProvider.autoDispose
             from: _dayStart(range.from),
             toExclusive: DateTime(end.year, end.month, end.day + 1),
           )
-          .map((rows) => [for (final t in rows) cashFlowTxnOf(t)]);
+          .map(
+            (rows) => [
+              for (final t in rows)
+                cashFlowTxnOf(t, refunded: refunded[t.id] ?? 0),
+            ],
+          );
     }, name: 'cashFlowTransactions');
 
-/// A cached transaction as [cashFlow] reads it, by its local day.
-CashFlowTxn cashFlowTxnOf(TransactionEntity t) => (
+/// A cached transaction as [cashFlow] reads it, by its local day, net of what
+/// the Refund Center matched to it ([cashFlowNet]).
+CashFlowTxn cashFlowTxnOf(TransactionEntity t, {double refunded = 0}) => (
   type: t.type.wire,
-  amount: t.amount.amount.toDouble(),
+  amount: cashFlowNet(t.type.wire, t.amount.amount.toDouble(), refunded),
   day: localDay(t.occurredAt),
   category: t.category,
   accountId: t.accountId,

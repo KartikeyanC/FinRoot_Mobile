@@ -14,6 +14,7 @@ import '../../quick_add/application/quick_add_controller.dart';
 import '../../quick_add/data/custom_subcategories.dart';
 import '../../quick_add/domain/expense_subcategories.dart';
 import '../../quick_add/domain/quick_add_draft.dart';
+import '../../refunds/presentation/txn_refund_card.dart';
 import '../../sync/application/sync_engine.dart';
 import '../../trackers/application/tracker_editor_controller.dart';
 import '../../trackers/application/trackers_providers.dart';
@@ -240,6 +241,7 @@ class TransactionDetailView extends ConsumerWidget {
               ],
             ),
           ),
+          TxnRefundCard(txn: txn, canWrite: canWrite),
           if (canWrite) ...[
             const SizedBox(height: AppSpacing.lg),
             Row(

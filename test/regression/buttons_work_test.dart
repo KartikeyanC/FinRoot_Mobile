@@ -18,6 +18,8 @@ import 'package:finroot_mobile/features/profile/profile_providers.dart';
 import 'package:finroot_mobile/features/qr_login/data/qr_login_gateway.dart';
 import 'package:finroot_mobile/features/recurring/application/recurring_providers.dart';
 import 'package:finroot_mobile/features/recurring/domain/recurring_item.dart';
+import 'package:finroot_mobile/features/refunds/application/refunds_providers.dart';
+import 'package:finroot_mobile/features/refunds/data/refunds_gateway.dart';
 import 'package:finroot_mobile/features/reminders/application/reminders_providers.dart';
 import 'package:finroot_mobile/features/reminders/domain/reminder.dart';
 import 'package:finroot_mobile/features/summary/application/summary_providers.dart';
@@ -57,6 +59,10 @@ List<Override> _overrides(SharedPreferences prefs) => [
   sharedPreferencesProvider.overrideWithValue(prefs),
   // QR sign-in switched on, so More lists every entry.
   qrLoginAvailableProvider.overrideWith((ref) async => true),
+  // The refund tables answered (empty), so More lists Refunds too.
+  refundsProvider.overrideWith(
+    (ref) async => const RefundsData(claims: [], links: []),
+  ),
   isSignedInProvider.overrideWithValue(true),
   authEventProvider.overrideWith((ref) => const Stream<AuthState>.empty()),
   membershipsProvider.overrideWith(_Memberships.new),

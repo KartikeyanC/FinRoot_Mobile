@@ -53,6 +53,50 @@ void main() {
     }
   });
 
+  // R5: the Refund Center's matches, netted before cashFlow() as
+  // cashFlowTxnOf() does.
+  final refundTxns = [
+    for (final t in (json['refundTxns'] as List).cast<Map<String, dynamic>>())
+      (
+        type: t['type'] as String,
+        amount: cashFlowNet(
+          t['type'] as String,
+          (t['amount'] as num).toDouble(),
+          (t['refunded'] as num? ?? 0).toDouble(),
+        ),
+        day: t['day'] as String,
+        category: t['category'] as String,
+        accountId: t['account_id'] as String?,
+        transferToAccountId: t['transfer_to_account_id'] as String?,
+      ),
+  ];
+  group('refunds', () {
+    for (final c in (json['refundCases'] as List)
+        .cast<Map<String, dynamic>>()) {
+      final view = CashFlowView.parse(c['view']);
+      final r = c['result'] as Map<String, dynamic>;
+      test('${view.period.id} over ${view.accounts.join(', ')}', () {
+        final f = cashFlow(refundTxns, types, view, today);
+        expect(
+          (f.from, f.to, f.moneyIn, f.moneyOut, f.invested, f.left),
+          (
+            r['from'],
+            r['to'],
+            (r['moneyIn'] as num).toDouble(),
+            (r['moneyOut'] as num).toDouble(),
+            (r['invested'] as num).toDouble(),
+            (r['left'] as num).toDouble(),
+          ),
+        );
+      });
+    }
+    test('a transfer is never netted; nothing goes below zero', () {
+      expect(cashFlowNet('transfer', 500, 200), 500);
+      expect(cashFlowNet('expense', 100, 250), 0);
+      expect(cashFlowNet('income', 0.3, 0.1), 0.2);
+    });
+  });
+
   test('a stored view falls back for anything unknown', () {
     expect(CashFlowView.parse(null).period, CashFlowPeriod.month);
     final v = CashFlowView.parse('{"period":"decade","accounts":["a",2]}');

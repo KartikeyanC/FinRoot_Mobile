@@ -11,6 +11,16 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.48', '5 Dec 2026', [
+    'Will be paid back: mark an expense you expect money back for (a '
+        "friend's share, a return, a work expense), then match the money "
+        "when it comes in. Spending and budgets count only what you don't "
+        'get back.',
+    "A Refunds page: everything you're waiting for, what has come back, and "
+        'likely matches for each payment.',
+    "Refund groups keep a trip's or a shared flat's expenses together, with "
+        "what's settled, still to come and any extra.",
+  ]),
   WhatsNewEntry('0.1.47', '5 Dec 2026', [
     "A Cards page: each credit card's spending this cycle and last, its "
         'limit and the next due date, with Pay bill.',

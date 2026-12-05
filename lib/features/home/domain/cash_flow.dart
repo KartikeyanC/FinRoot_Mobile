@@ -134,6 +134,19 @@ int _lastDay(int y, int m) => DateTime.utc(y, m + 1, 0).day;
 
 double _round2(double n) => (n * 100).round() / 100;
 
+/// R5: what an income or expense counts as once the Refund Center has matched
+/// [refunded] to it (an expense's repayments, or the part of a repayment that
+/// paid back expenses): [amount] less that, never below 0. Transfers are
+/// never matched. Left over is the same either way. The web passes
+/// `refunded` into cashFlow(); here it is netted before, in
+/// cashFlowTxnOf().
+double cashFlowNet(String type, double amount, double refunded) {
+  if (type == 'transfer' || refunded == 0) return amount;
+  final a = (amount.abs() * 100).round();
+  final r = (refunded.abs() * 100).round();
+  return (a - (r < a ? r : a)) / 100;
+}
+
 CashFlow cashFlow(
   List<CashFlowTxn> txns,
   Map<String, String> accountTypes,

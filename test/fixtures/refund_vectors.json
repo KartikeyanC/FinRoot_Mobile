@@ -1,0 +1,67 @@
+{
+  "about": "Refund Center cases, byte-identical in the web (src/lib/refundVectors.json) and the phone (test/fixtures/refund_vectors.json). Amounts are rupees; an expense counts its amount less what came back, a repayment its amount less what it gave to expenses.",
+  "transactions": [
+    { "id": "e1", "type": "expense", "amount": 1000, "occurred_at": "2026-11-01T13:00:00+05:30", "description": "Dinner at Toit" },
+    { "id": "e2", "type": "expense", "amount": 600, "occurred_at": "2026-11-05T10:00:00+05:30", "description": "Cab to airport" },
+    { "id": "e3", "type": "expense", "amount": 2400, "occurred_at": "2026-11-10T09:00:00+05:30", "description": "Hotel" },
+    { "id": "e4", "type": "expense", "amount": 500, "occurred_at": "2026-11-07T20:00:00+05:30", "description": "Snacks" },
+    { "id": "e5", "type": "expense", "amount": 800, "occurred_at": "2026-11-11T19:00:00+05:30", "description": "Concert tickets" },
+    { "id": "i1", "type": "income", "amount": 750, "occurred_at": "2026-11-02T09:00:00+05:30", "description": "UPI from ASHA RAO" },
+    { "id": "i2", "type": "income", "amount": 300, "occurred_at": "2026-11-06T18:00:00+05:30", "description": "UPI from Ravi" },
+    { "id": "i3", "type": "income", "amount": 2400, "occurred_at": "2027-02-01T09:00:00+05:30", "description": "Refund" },
+    { "id": "i4", "type": "income", "amount": 1000, "occurred_at": "2026-11-03T09:00:00+05:30", "description": "Bonus" },
+    { "id": "i5", "type": "income", "amount": 500, "occurred_at": "2026-11-12T10:00:00+05:30", "description": "UPI from Meera" }
+  ],
+  "claims": [
+    { "id": "c1", "expense_id": "e1", "expected_amount": 750, "person": "Asha", "group_name": "Bangalore trip", "note": null, "created_at": "2026-11-01T08:00:00Z", "closed_at": null },
+    { "id": "c2", "expense_id": "e2", "expected_amount": 300, "person": "Ravi", "group_name": "Bangalore trip", "note": null, "created_at": "2026-11-05T05:00:00Z", "closed_at": null },
+    { "id": "c3", "expense_id": "e3", "expected_amount": 1200, "person": null, "group_name": null, "note": "Booking.com refund", "created_at": "2026-11-10T05:00:00Z", "closed_at": null },
+    { "id": "c4", "expense_id": "e4", "expected_amount": 500, "person": "Ravi", "group_name": "Bangalore trip", "note": null, "created_at": "2026-11-07T05:00:00Z", "closed_at": "2026-11-20T05:00:00Z" },
+    { "id": "c5", "expense_id": "e5", "expected_amount": 400, "person": "Meera", "group_name": null, "note": null, "created_at": "2026-11-11T05:00:00Z", "closed_at": null }
+  ],
+  "links": [
+    { "id": "l1", "claim_id": "c1", "expense_id": "e1", "refund_tx_id": "i1", "amount": 500 },
+    { "id": "l2", "claim_id": "c5", "expense_id": "e5", "refund_tx_id": "i5", "amount": 500 }
+  ],
+  "claimProgress": [
+    { "claim": "c1", "expected": 750, "received": 500, "pending": 250, "surplus": 0, "settled": false, "why": "paid back in part" },
+    { "claim": "c2", "expected": 300, "received": 0, "pending": 300, "surplus": 0, "settled": false, "why": "nothing back yet" },
+    { "claim": "c4", "expected": 500, "received": 0, "pending": 500, "surplus": 0, "settled": true, "why": "closed by hand counts as settled" },
+    { "claim": "c5", "expected": 400, "received": 500, "pending": 0, "surplus": 100, "settled": true, "why": "more came back than expected" }
+  ],
+  "netAmount": [
+    { "tx": "e1", "net": 500, "why": "1000 spent, 500 back" },
+    { "tx": "i1", "net": 250, "why": "750 in, 500 of it paid back the dinner" },
+    { "tx": "e2", "net": 600, "why": "no repayment linked" },
+    { "tx": "e5", "net": 300, "why": "800 spent, 500 back" },
+    { "tx": "i5", "net": 0, "why": "all of it was a repayment" }
+  ],
+  "repaymentLeft": [
+    { "tx": "i1", "left": 250 },
+    { "tx": "i5", "left": 0 },
+    { "tx": "i2", "left": 300 }
+  ],
+  "expenseRoom": [
+    { "tx": "e1", "room": 500 },
+    { "tx": "e5", "room": 300 }
+  ],
+  "defaultLinkAmount": [
+    { "claim": "c1", "repayment": "i1", "amount": 250, "why": "what is still expected, within what the payment has left" },
+    { "claim": "c2", "repayment": "i2", "amount": 300, "why": "exactly what is expected" },
+    { "claim": "c3", "repayment": "i4", "amount": 1000, "why": "capped by the payment" },
+    { "claim": "c5", "repayment": "i2", "amount": 300, "why": "nothing more expected: up to the expense's room" },
+    { "claim": "c1", "repayment": "i5", "amount": 0, "why": "the payment has nothing left" }
+  ],
+  "groupSummaries": [
+    { "name": "Bangalore trip", "claims": 3, "settled": 1, "expected": 1550, "received": 500, "pending": 550, "surplus": 0 }
+  ],
+  "pendingTotal": { "amount": 1750, "count": 3 },
+  "suggestRepayments": [
+    { "claim": "c2", "ids": ["i2"], "why": "same person and the exact amount; earlier credits are before the expense" },
+    { "claim": "c1", "ids": ["i4", "i2"], "why": "i1 is already linked, i3 is past 60 days, i5 has nothing left; sooner first" }
+  ],
+  "suggestClaims": [
+    { "repayment": "i2", "ids": ["c2", "c1"], "why": "Ravi's claim first; closed and later expenses are left out" }
+  ],
+  "groupNames": ["Bangalore trip"]
+}

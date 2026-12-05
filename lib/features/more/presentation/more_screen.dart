@@ -25,6 +25,8 @@ import '../../net_worth/presentation/net_worth_screen.dart';
 import '../../qr_login/data/qr_login_gateway.dart';
 import '../../qr_login/presentation/qr_login_screen.dart';
 import '../../recurring/presentation/recurring_screen.dart';
+import '../../refunds/application/refunds_providers.dart';
+import '../../refunds/presentation/refunds_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
@@ -112,6 +114,7 @@ const _kMoreGroups = <(String, List<String>)>[
       '/debts',
       '/trips',
       '/who-owes-what',
+      RefundsScreen.route,
       '/split',
     ],
   ),
@@ -145,13 +148,17 @@ const _kMoreGroups = <(String, List<String>)>[
 ];
 
 /// The More entries to show: all of them, less "Sign in on a computer" until
-/// the server side of QR sign-in is switched on ([qrLoginAvailableProvider]).
+/// the server side of QR sign-in is switched on ([qrLoginAvailableProvider]),
+/// and less Refunds until its tables answer ([refundsAvailableProvider]).
 List<MoreEntry> shownMoreEntries(WidgetRef ref) {
   final qr = ref.watch(qrLoginAvailableProvider);
   final qrOn = qr is AsyncData<bool> && qr.value;
+  final refundsOn = ref.watch(refundsAvailableProvider);
   return [
     for (final e in kMoreEntries)
-      if (qrOn || e.route != QrLoginScreen.route) e,
+      if ((qrOn || e.route != QrLoginScreen.route) &&
+          (refundsOn || e.route != RefundsScreen.route))
+        e,
   ];
 }
 
@@ -303,6 +310,8 @@ class _MorePaneDetail extends StatelessWidget {
         return const TripListScreen();
       case '/who-owes-what':
         return const WhoOwesWhatScreen();
+      case RefundsScreen.route:
+        return const RefundsScreen();
       case '/split':
         return const SplitWithFriendsScreen();
       case '/calculator':

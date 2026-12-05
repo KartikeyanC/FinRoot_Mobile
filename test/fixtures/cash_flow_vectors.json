@@ -262,5 +262,96 @@
       "from": "2026-01-01",
       "to": "2026-12-31"
     }
+  ],
+  "refundsAbout": "R5 Refund Center: `refunded` is the amount matched as a repayment, on either side. An expense counts amount minus refunded, a repayment the same; left over doesn't change.",
+  "refundTxns": [
+    {
+      "type": "income",
+      "amount": 50000,
+      "day": "2026-12-01",
+      "category": "Salary",
+      "account_id": "bank",
+      "refunded": 0
+    },
+    {
+      "type": "expense",
+      "amount": 2000,
+      "day": "2026-12-02",
+      "category": "Food & Dining",
+      "account_id": "card",
+      "refunded": 1500
+    },
+    {
+      "type": "income",
+      "amount": 1500,
+      "day": "2026-12-03",
+      "category": "Other",
+      "account_id": "bank",
+      "refunded": 1500
+    },
+    {
+      "type": "expense",
+      "amount": 1000,
+      "day": "2026-12-03",
+      "category": "Investment",
+      "account_id": "bank",
+      "refunded": 0
+    },
+    {
+      "type": "expense",
+      "amount": 300,
+      "day": "2026-12-04",
+      "category": "Shopping",
+      "account_id": "wallet",
+      "refunded": 500
+    }
+  ],
+  "refundCases": [
+    {
+      "view": {
+        "period": "month",
+        "accounts": []
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 50000,
+        "moneyOut": 500,
+        "invested": 1000,
+        "left": 48500
+      }
+    },
+    {
+      "view": {
+        "period": "month",
+        "accounts": [
+          "card"
+        ]
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 0,
+        "moneyOut": 500,
+        "invested": 0,
+        "left": -500
+      }
+    },
+    {
+      "view": {
+        "period": "month",
+        "accounts": [
+          "bank"
+        ]
+      },
+      "result": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "moneyIn": 50000,
+        "moneyOut": 0,
+        "invested": 1000,
+        "left": 49000
+      }
+    }
   ]
 }
