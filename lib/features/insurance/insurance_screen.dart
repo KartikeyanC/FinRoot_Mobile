@@ -12,6 +12,7 @@ import '../sync/application/sync_engine.dart';
 import '../workspace/application/workspace_providers.dart';
 import 'insurance.dart';
 import 'insurance_form_sheet.dart';
+import 'policy_terms_sheet.dart';
 
 final _date = DateFormat('d MMM yyyy');
 
@@ -258,6 +259,20 @@ class _PolicyCard extends StatelessWidget {
               ],
             ),
           ],
+          const SizedBox(height: AppSpacing.xs),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              key: ValueKey('policy-terms-${p.id}'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+              ),
+              onPressed: () => openPolicyTerms(context, p),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: const Text('Terms and how to claim'),
+            ),
+          ),
         ],
       ),
     );

@@ -1,0 +1,409 @@
+{
+  "note": "Shared by the web (src/lib/documents) and the phone (test/fixtures/doc_vectors.json). Keep byte-identical.",
+  "insurers": [
+    {
+      "id": "hdfc-life",
+      "name": "HDFC Life",
+      "aliases": [
+        "hdfc life insurance"
+      ]
+    },
+    {
+      "id": "icici-lombard",
+      "name": "ICICI Lombard",
+      "aliases": [
+        "icici lombard general insurance"
+      ]
+    },
+    {
+      "id": "lic",
+      "name": "LIC",
+      "aliases": [
+        "life insurance corporation of india"
+      ]
+    },
+    {
+      "id": "star-health",
+      "name": "Star Health",
+      "aliases": [
+        "star health and allied insurance"
+      ]
+    }
+  ],
+  "policy": [
+    {
+      "name": "health, label: value lines",
+      "lines": [
+        "Star Health and Allied Insurance Co. Ltd.",
+        "POLICY SCHEDULE",
+        "Product Name : Family Health Optima Insurance Plan UIN: SHAHLIP22070V062122",
+        "Policy No. : P/141111/01/2025/012345",
+        "Policy Period : From 00:00 hrs of 12/04/2025 to Midnight of 11/04/2026",
+        "Name of the Proposer : Mr. Ravi Kumar",
+        "Sum Insured (Rs.) : 5,00,000",
+        "Total Premium (incl. GST) : Rs. 18,432/-",
+        "Mode of Payment : Annual",
+        "Room Rent : Single Private A/C Room",
+        "Co-Payment : 20% for insured persons aged above 60",
+        "Pre-Existing Diseases waiting period : 36 months",
+        "Initial Waiting Period : 30 days",
+        "Specific Disease Waiting Period : 24 months",
+        "Cumulative Bonus : 10% per claim-free year",
+        "Nominee Name : Priya Kumar (Spouse)"
+      ],
+      "expect": {
+        "insurerId": "star-health",
+        "insurer": "Star Health",
+        "productName": "Family Health Optima Insurance Plan",
+        "policyNumber": "P/141111/01/2025/012345",
+        "category": "health",
+        "sumInsured": 500000,
+        "premium": 18432,
+        "frequency": "yearly",
+        "startDate": "2025-04-12",
+        "endDate": "2026-04-11",
+        "nextDueDate": null,
+        "holder": "Ravi Kumar",
+        "nominee": "Priya Kumar",
+        "terms": [
+          {
+            "key": "roomRent",
+            "label": "Room rent",
+            "value": "Single private room"
+          },
+          {
+            "key": "copay",
+            "label": "Co-pay (your share of each claim)",
+            "value": "20%"
+          },
+          {
+            "key": "pedWaiting",
+            "label": "Illnesses you already had are covered after",
+            "value": "3 years"
+          },
+          {
+            "key": "initialWaiting",
+            "label": "Nothing but accidents is covered for the first",
+            "value": "30 days"
+          },
+          {
+            "key": "specificWaiting",
+            "label": "Some named illnesses are covered after",
+            "value": "2 years"
+          },
+          {
+            "key": "bonus",
+            "label": "No-claim bonus",
+            "value": "10%"
+          }
+        ]
+      }
+    },
+    {
+      "name": "life, LIC style",
+      "lines": [
+        "LIFE INSURANCE CORPORATION OF INDIA",
+        "Plan Name: LIC's New Jeevan Anand",
+        "Policy Number: 123456789",
+        "Date of Commencement: 28-Mar-2019",
+        "Date of Maturity: 28-Mar-2044",
+        "Sum Assured: Rs. 10,00,000",
+        "Installment Premium: 4,215.00",
+        "Mode: Quarterly",
+        "Policy Term: 25 years",
+        "Premium Paying Term: 25 years",
+        "Next Due Date: 28/03/2026",
+        "Name of Life Assured: SUNITA DEVI",
+        "Nominee: RAJESH KUMAR"
+      ],
+      "expect": {
+        "insurerId": "lic",
+        "insurer": "LIC",
+        "productName": "LIC's New Jeevan Anand",
+        "policyNumber": "123456789",
+        "category": "life",
+        "sumInsured": 1000000,
+        "premium": 4215,
+        "frequency": "quarterly",
+        "startDate": "2019-03-28",
+        "endDate": "2044-03-28",
+        "nextDueDate": "2026-03-28",
+        "holder": "Sunita Devi",
+        "nominee": "Rajesh Kumar",
+        "terms": [
+          {
+            "key": "policyTerm",
+            "label": "Policy runs for",
+            "value": "25 years"
+          },
+          {
+            "key": "payingTerm",
+            "label": "You pay premiums for",
+            "value": "25 years"
+          }
+        ]
+      }
+    },
+    {
+      "name": "motor, labels row then values row",
+      "lines": [
+        "ICICI Lombard General Insurance Company Limited",
+        "Private Car Package Policy",
+        "Policy No 3001/123456789/00/000",
+        "Insured Declared Value  Total Premium  Period of Insurance",
+        "4,85,000  12,345.67  15/06/2025 to 14/06/2026",
+        "Registration No : MH 12 AB 1234",
+        "Make/Model : Maruti Suzuki Swift VXI",
+        "No Claim Bonus : 25%"
+      ],
+      "expect": {
+        "insurerId": "icici-lombard",
+        "insurer": "ICICI Lombard",
+        "productName": null,
+        "policyNumber": "3001/123456789/00/000",
+        "category": "vehicle",
+        "sumInsured": 485000,
+        "premium": 12345.67,
+        "frequency": null,
+        "startDate": "2025-06-15",
+        "endDate": "2026-06-14",
+        "nextDueDate": null,
+        "holder": null,
+        "nominee": null,
+        "terms": [
+          {
+            "key": "bonus",
+            "label": "No-claim bonus",
+            "value": "25%"
+          },
+          {
+            "key": "registration",
+            "label": "Vehicle",
+            "value": "MH-12-AB-1234"
+          },
+          {
+            "key": "vehicle",
+            "label": "Make and model",
+            "value": "Maruti Suzuki Swift VXI"
+          }
+        ]
+      }
+    },
+    {
+      "name": "term plan, lakh words",
+      "lines": [
+        "HDFC Life Insurance Company Limited",
+        "Plan Name : HDFC Life Click 2 Protect Super",
+        "Policy No. 23456789",
+        "Sum Assured on Death : Rs. 1 Crore",
+        "Annual Premium : ₹ 14,160",
+        "Risk Commencement Date : 05 January 2024",
+        "Policy Term : 480 months",
+        "Premium Payment Term : 10 years",
+        "Premium Payment Mode : Yearly"
+      ],
+      "expect": {
+        "insurerId": "hdfc-life",
+        "insurer": "HDFC Life",
+        "productName": "HDFC Life Click 2 Protect Super",
+        "policyNumber": "23456789",
+        "category": "life",
+        "sumInsured": 10000000,
+        "premium": 14160,
+        "frequency": "yearly",
+        "startDate": "2024-01-05",
+        "endDate": null,
+        "nextDueDate": null,
+        "holder": null,
+        "nominee": null,
+        "terms": [
+          {
+            "key": "policyTerm",
+            "label": "Policy runs for",
+            "value": "40 years"
+          },
+          {
+            "key": "payingTerm",
+            "label": "You pay premiums for",
+            "value": "10 years"
+          }
+        ]
+      }
+    },
+    {
+      "name": "not a policy",
+      "lines": [
+        "Grocery bill",
+        "Total 1,234.00",
+        "Thank you"
+      ],
+      "expect": {
+        "insurerId": null,
+        "insurer": null,
+        "productName": null,
+        "policyNumber": null,
+        "category": null,
+        "sumInsured": null,
+        "premium": null,
+        "frequency": null,
+        "startDate": null,
+        "endDate": null,
+        "nextDueDate": null,
+        "holder": null,
+        "nominee": null,
+        "terms": []
+      }
+    }
+  ],
+  "epf": [
+    {
+      "name": "closing balance",
+      "lines": [
+        "Employees' Provident Fund Organisation, India",
+        "Member Passbook [Financial Year - 2024-2025]",
+        "Establishment ID/Name MHBAN0012345000 / ACME SOFTWARE PRIVATE LIMITED",
+        "Member ID/Name MHBAN00123450000012345 / RAVI KUMAR",
+        "UAN 100123456789",
+        "Wage Month Transaction Date Transaction Type Particulars Wages EPF Wages EPS Employee Share Employer Share Pension",
+        "OB Int. Updated upto 31/03/2024 1,20,000 40,000 60,000",
+        "Apr-2024 15-05-2024 CR Cont. For Due-Month 052024 25,000 15,000 3,000 1,750 1,250",
+        "Mar-2025 15-04-2025 CR Cont. For Due-Month 042025 25,000 15,000 3,000 1,750 1,250",
+        "Total Contributions for the year [ 2024 ] 6,000 3,500 2,500",
+        "Total Transfer-Ins for the year [ 2024 ] 0 0 0",
+        "Total Withdrawals for the year [ 2024 ] 0 0 0",
+        "Int. Updated upto 31/03/2025 10,050 3,450 0",
+        "Closing Balance as on 31/03/2025 1,36,050 46,950 62,500"
+      ],
+      "expect": {
+        "uan": "100123456789",
+        "memberId": "MHBAN00123450000012345",
+        "memberName": "RAVI KUMAR",
+        "establishment": "ACME SOFTWARE PRIVATE LIMITED",
+        "employee": 136050,
+        "employer": 46950,
+        "pension": 62500,
+        "balance": 183000,
+        "asOf": "2025-03-31",
+        "source": "closing",
+        "contributions": [
+          {
+            "month": "2024-04",
+            "employee": 3000,
+            "employer": 1750,
+            "pension": 1250
+          },
+          {
+            "month": "2025-03",
+            "employee": 3000,
+            "employer": 1750,
+            "pension": 1250
+          }
+        ],
+        "lastContribution": {
+          "month": "2025-03",
+          "employee": 3000,
+          "employer": 1750,
+          "pension": 1250
+        }
+      }
+    },
+    {
+      "name": "current year, no closing yet",
+      "lines": [
+        "Member Passbook [Financial Year - 2025-2026]",
+        "Member ID/Name MHBAN00123450000012345 / RAVI KUMAR",
+        "UAN : 100123456789",
+        "OB Int. Updated upto 31/03/2025 1,36,050 46,950 62,500",
+        "Apr-2025\t15-05-2025\tCR\tCont. For Due-Month 052025\t25,000\t15,000\t3,000\t1,750\t1,250",
+        "May-2025\t16-06-2025\tCR\tCont. For Due-Month 062025\t25,000\t15,000\t3,000\t1,750\t1,250",
+        "Jun-2025\t15-07-2025\tCR\tCont. For Due-Month 072025\t25,000\t15,000\t3,000\t1,750\t1,250"
+      ],
+      "expect": {
+        "uan": "100123456789",
+        "memberId": "MHBAN00123450000012345",
+        "memberName": "RAVI KUMAR",
+        "establishment": null,
+        "employee": 145050,
+        "employer": 52200,
+        "pension": 66250,
+        "balance": 197250,
+        "asOf": "2025-06-30",
+        "source": "summed",
+        "contributions": [
+          {
+            "month": "2025-04",
+            "employee": 3000,
+            "employer": 1750,
+            "pension": 1250
+          },
+          {
+            "month": "2025-05",
+            "employee": 3000,
+            "employer": 1750,
+            "pension": 1250
+          },
+          {
+            "month": "2025-06",
+            "employee": 3000,
+            "employer": 1750,
+            "pension": 1250
+          }
+        ],
+        "lastContribution": {
+          "month": "2025-06",
+          "employee": 3000,
+          "employer": 1750,
+          "pension": 1250
+        }
+      }
+    }
+  ],
+  "nps": [
+    {
+      "name": "protean summary row",
+      "lines": [
+        "NPS Transaction Statement for Tier I Account",
+        "Central Recordkeeping Agency - Protean eGov Technologies Limited",
+        "PRAN : 110012345678",
+        "Subscriber Name : ANITA SHARMA",
+        "Investment Summary",
+        "Value of your Holdings (Investment Details) as on 31-Mar-2025 (in Rs.) Total Contribution Total Withdrawal Notional Gain/Loss Return on Investment (XIRR)",
+        "5,23,456.78 4,00,000.00 0.00 1,23,456.78 10.52%"
+      ],
+      "expect": {
+        "pran": "110012345678",
+        "name": "ANITA SHARMA",
+        "value": 523456.78,
+        "tier1": null,
+        "tier2": null,
+        "contribution": 400000,
+        "withdrawal": 0,
+        "xirr": 10.52,
+        "asOf": "2025-03-31"
+      }
+    },
+    {
+      "name": "kfintech label lines",
+      "lines": [
+        "KFin Technologies Limited - Central Recordkeeping Agency",
+        "PRAN: 500098765432",
+        "Holding Statement as on 30/09/2025",
+        "Tier I Holding Value : Rs. 2,10,000.50",
+        "Tier II Holding Value : Rs. 15,000.00",
+        "Total Contribution : 1,80,000.00",
+        "XIRR : 9.8 %"
+      ],
+      "expect": {
+        "pran": "500098765432",
+        "name": null,
+        "value": 225000.5,
+        "tier1": 210000.5,
+        "tier2": 15000,
+        "contribution": 180000,
+        "withdrawal": null,
+        "xirr": 9.8,
+        "asOf": "2025-09-30"
+      }
+    }
+  ]
+}

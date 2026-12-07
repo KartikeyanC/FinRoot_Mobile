@@ -6,7 +6,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/error/failure.dart';
 import '../../design/design.dart';
 import '../accounts/presentation/wealth_kit.dart';
+import '../documents/domain/policy_form.dart';
+import '../documents/domain/policy_text.dart';
+import '../documents/presentation/pdf_doc_reader.dart';
 import 'insurance.dart';
+import 'policy_terms.dart';
 
 Future<void> openPolicyForm(BuildContext context, {InsurancePolicy? editing}) =>
     showModalBottomSheet<void>(
@@ -62,6 +66,16 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
   bool _removeDoc = false;
   bool _busy = false;
   String? _error;
+
+  /// What "Fill from policy document" found, kept until the policy is saved.
+  ({PolicyRead read, PickedFile file, String source})? _docRead;
+
+  /// The last file picked for reading (a photo waits for Read with AI).
+  PickedFile? _lastFile;
+
+  /// 'device' or 'ai' while a read runs.
+  String? _reading;
+  String? _readNote;
 
   InsurancePolicy? get _editing => widget.editing;
 
@@ -142,11 +156,246 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final e = _editing;
-    await _run(
-      (ed) => e == null
-          ? ed.add(_draft(), doc: _newDoc)
-          : ed.edit(e, _draft(), doc: _newDoc, removeDoc: _removeDoc),
-      e == null ? 'Policy added' : 'Policy updated',
+    final read = _docRead;
+    if (read == null) {
+      await _run(
+        (ed) => e == null
+            ? ed.add(_draft(), doc: _newDoc)
+            : ed.edit(e, _draft(), doc: _newDoc, removeDoc: _removeDoc),
+        e == null ? 'Policy added' : 'Policy updated',
+      );
+      return;
+    }
+    // R7: keep the plain terms, and attach the document they were read from
+    // when the policy has none (and none was picked).
+    final hasDoc =
+        _newDoc != null ||
+        (e != null &&
+            ((e.documentPath != null && !_removeDoc) || e.hasLegacyDocument));
+    final readDoc =
+        !hasDoc &&
+            docRejectionReason(read.file.name, read.file.bytes.length) == null
+        ? (name: read.file.name, bytes: read.file.bytes)
+        : null;
+    var termsKept = true;
+    await _run((ed) async {
+      final String id;
+      if (e == null) {
+        id = await ed.add(_draft(), doc: _newDoc ?? readDoc);
+      } else {
+        await ed.edit(
+          e,
+          _draft(),
+          doc: _newDoc ?? readDoc,
+          removeDoc: _removeDoc && readDoc == null,
+        );
+        id = e.id;
+      }
+      termsKept = await ref
+          .read(policyTermsWriterProvider)
+          .save(
+            id,
+            extractedFrom(
+              read.read,
+              read.source,
+              DateTime.now().toUtc().toIso8601String(),
+            ),
+          );
+    }, e == null ? 'Policy added' : 'Policy updated');
+    if (!termsKept) _pendingTermsNote();
+  }
+
+  ScaffoldMessengerState? _messenger;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  void _pendingTermsNote() => _messenger?.showSnackBar(
+    const SnackBar(content: Text('Details saved. $kTermsPendingNote')),
+  );
+
+  static String _isoToday() {
+    final n = DateTime.now();
+    return '${n.year.toString().padLeft(4, '0')}-'
+        '${n.month.toString().padLeft(2, '0')}-'
+        '${n.day.toString().padLeft(2, '0')}';
+  }
+
+  /// Fills the form from a read; only what was found.
+  void _apply(PolicyRead read, PickedFile file, String source) {
+    final p = policyReadToForm(read, _isoToday());
+    setState(() {
+      _docRead = (read: read, file: file, source: source);
+      final cat = p.category;
+      if (cat != null && kInsuranceCategories.containsKey(cat)) {
+        _category = cat;
+      }
+      if (p.policyName != null) _name.text = p.policyName!;
+      if (p.provider != null) _provider.text = p.provider!;
+      if (p.policyNumber != null) _number.text = p.policyNumber!;
+      if (p.sumInsured != null) _cover.text = _plain(p.sumInsured!);
+      if (p.premium != null) _premium.text = _plain(p.premium!);
+      if (p.paymentFrequency != null &&
+          kPaymentFrequencies.containsKey(p.paymentFrequency)) {
+        _frequency = p.paymentFrequency!;
+      }
+      if (p.payStructure != null && kPayStructures.contains(p.payStructure)) {
+        _structure = p.payStructure!;
+      }
+      final due = p.dueDate == null ? null : DateTime.tryParse(p.dueDate!);
+      if (due != null) _due = DateTime(due.year, due.month, due.day);
+    });
+  }
+
+  bool get _aiAvailable => ref.read(policyAiAvailableProvider).value ?? false;
+
+  Future<void> _readFromDocument() async {
+    final ai = _aiAvailable;
+    final file = await ref.read(documentPickerProvider)(
+      ai ? const ['pdf', 'png', 'jpg', 'jpeg', 'webp'] : const ['pdf'],
+      'Choose the policy PDF',
+    );
+    if (file == null || !mounted) return;
+    setState(() {
+      _lastFile = file;
+      _readNote = null;
+    });
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      setState(
+        () => _readNote = ai
+            ? 'A photo: use Read with AI.'
+            : 'Pick the policy PDF your insurer sent.',
+      );
+      return;
+    }
+    setState(() => _reading = 'device');
+    try {
+      final got = await readPdfDocumentLines(
+        context,
+        ref,
+        file,
+        passwordHint:
+            'Insurers often use your date of birth (DDMMYYYY) or the first '
+            'letters of your name with it.',
+      );
+      if (!mounted) return;
+      switch (got) {
+        case PdfLinesCancelled():
+          break;
+        case PdfLinesUnreadable():
+          setState(() => _readNote = 'Couldn\'t open that PDF.');
+        case PdfLinesRead(:final lines):
+          final catalog = await ref.read(insurersProvider.future);
+          final read = readPolicyText(lines, catalog.aliases);
+          if (!mounted) return;
+          if (policyReadUseful(read)) {
+            _apply(read, file, 'device');
+            setState(
+              () => _readNote =
+                  'Filled from the document. Check each field before saving.',
+            );
+          } else {
+            setState(
+              () => _readNote = ai
+                  ? 'Couldn\'t find the details in that file\'s text (it may '
+                        'be a scan). Try Read with AI.'
+                  : 'Couldn\'t find the details in that file\'s text (it may '
+                        'be a scan). Type them in below.',
+            );
+          }
+      }
+    } finally {
+      if (mounted) setState(() => _reading = null);
+    }
+  }
+
+  Future<void> _readWithAi() async {
+    final file = _lastFile;
+    if (file == null) return;
+    setState(() {
+      _reading = 'ai';
+      _readNote = null;
+    });
+    try {
+      final read = await ref
+          .read(policyTermsWriterProvider)
+          .readWithAi(
+            bytes: file.bytes,
+            mimeType: docMimeFor(file.name) ?? 'application/pdf',
+          );
+      if (!mounted) return;
+      _apply(read, file, 'gemini');
+      setState(
+        () => _readNote =
+            'Filled by AI from the document. Check each field before saving.',
+      );
+    } on Failure catch (f) {
+      if (mounted) setState(() => _readNote = f.message);
+    } finally {
+      if (mounted) setState(() => _reading = null);
+    }
+  }
+
+  Widget _readerSection(BuildContext context) {
+    final palette = context.palette;
+    final ai = ref.watch(policyAiAvailableProvider).value ?? false;
+    final compact = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+    );
+    Widget spinner() => const SizedBox.square(
+      dimension: 16,
+      child: CircularProgressIndicator(strokeWidth: 2),
+    );
+    return Container(
+      key: const ValueKey('policy-reader'),
+      margin: const EdgeInsets.only(bottom: AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: palette.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              OutlinedButton.icon(
+                key: const ValueKey('policy-read-document'),
+                style: compact,
+                onPressed: _reading != null || _busy ? null : _readFromDocument,
+                icon: _reading == 'device'
+                    ? spinner()
+                    : const Icon(Icons.document_scanner_outlined, size: 18),
+                label: const Text('Fill from policy document'),
+              ),
+              if (ai && _lastFile != null)
+                TextButton.icon(
+                  key: const ValueKey('policy-read-ai'),
+                  style: TextButton.styleFrom(minimumSize: const Size(0, 40)),
+                  onPressed: _reading != null || _busy ? null : _readWithAi,
+                  icon: _reading == 'ai'
+                      ? spinner()
+                      : const Icon(Icons.auto_awesome_outlined, size: 18),
+                  label: const Text('Read with AI'),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            _readNote ??
+                'Pick the PDF your insurer sent. It\'s read here on your '
+                    'phone, not uploaded.',
+            key: const ValueKey('policy-read-note'),
+            style: AppTypography.label.copyWith(color: palette.muted),
+          ),
+        ],
+      ),
     );
   }
 
@@ -328,6 +577,7 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
           ),
       ],
       children: [
+        _readerSection(context),
         LabeledField(
           label: 'Policy name',
           child: TextFormField(

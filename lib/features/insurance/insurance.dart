@@ -408,7 +408,8 @@ class InsuranceEditor {
     };
   }
 
-  Future<void> add(PolicyDraft d, {PolicyDoc? doc}) async {
+  /// Adds the policy and returns its id.
+  Future<String> add(PolicyDraft d, {PolicyDoc? doc}) async {
     final tenantId = _check();
     if (doc != null) _checkDoc(doc);
     final id = _uuid.v4();
@@ -418,6 +419,7 @@ class InsuranceEditor {
       await _gw.update(tenantId, id, fields);
     }
     _ref.invalidate(insuranceProvider);
+    return id;
   }
 
   /// Saves changes; [doc] replaces the attached document, [removeDoc] drops

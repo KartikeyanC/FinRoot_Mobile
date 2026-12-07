@@ -8,6 +8,7 @@ import '../../../core/money/money.dart';
 import '../../../core/money/money_format.dart';
 import '../../../core/providers/providers.dart';
 import '../../../design/design.dart';
+import '../../statements/presentation/statement_sheet.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../application/account_settings.dart';
 import '../application/accounts_providers.dart';
@@ -113,6 +114,14 @@ class AccountDetailsScreen extends ConsumerWidget {
                       ? 'Below ${MoneyFormat.compact(warn)}'
                       : 'Warn me below ${MoneyFormat.compact(warn)}'),
             statusColor: low ? context.finance.expense : palette.muted,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          // R7: a statement of this account's payments, as a PDF or a link.
+          OutlinedButton.icon(
+            key: const ValueKey('account-statement'),
+            onPressed: () => openStatementSheet(context, account),
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: const Text('Statement'),
           ),
           const SectionTitle('Bank details'),
           BankDetailsSection(account: account),

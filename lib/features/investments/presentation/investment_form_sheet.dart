@@ -11,6 +11,7 @@ import '../../accounts/presentation/wealth_kit.dart';
 import '../../import/domain/holdings_import.dart' show kHoldingBrokers;
 import '../../price_alerts/domain/price_alert.dart' show formatPrice;
 import '../../privacy/investment_privacy.dart';
+import '../../retirement/presentation/retirement_import.dart';
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
 import '../data/live_price_gateway.dart';
@@ -81,6 +82,36 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
   String? _broker;
   bool _busy = false;
   Failure? _error;
+
+  /// Provident fund keys set by the Kind picker or an import (R7): pf_kind,
+  /// employee, employer, balance, uan, pran… Saved over the record's fields.
+  final Map<String, String> _pf = {};
+
+  String get _pfKind =>
+      _pf['pf_kind'] ?? _fieldText(widget.editing?.fields['pf_kind']);
+
+  /// Fills the form from a passbook or statement: the name, what was paid
+  /// in (employee + employer, as the web's "Contributions Total") and the
+  /// balance as the current value.
+  void _fillPf(Map<String, String> f) {
+    setState(() {
+      _pf.addAll(f);
+      final name = f['name'];
+      if (name != null && name.isNotEmpty) _name.text = name;
+      if (f.containsKey('employee') || f.containsKey('employer')) {
+        final paid =
+            (double.tryParse(f['employee'] ?? '') ?? 0) +
+            (double.tryParse(f['employer'] ?? '') ?? 0);
+        _investedTouched = true;
+        _invested.text = _fieldText(double.parse(paid.toStringAsFixed(2)));
+      }
+      final balance = f['balance'];
+      if (balance != null && balance.isNotEmpty) {
+        _currentTouched = true;
+        _current.text = balance;
+      }
+    });
+  }
 
   bool get _isEditing => widget.editing != null;
 
@@ -302,7 +333,10 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
       goal: _goal,
       ticker: isPriceableAsset(_asset) ? _ticker.text : '',
       quantity: isPriceableAsset(_asset) ? _quantity.text : '',
-      baseFields: _depositFields(widget.editing?.fields ?? const {}),
+      baseFields: {
+        ..._depositFields(widget.editing?.fields ?? const {}),
+        if (_asset == 'pf') ..._pf,
+      },
       bond: _isBond ? _bondTerms() : null,
       broker: _broker,
     );
@@ -620,6 +654,12 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
             },
           ),
         ),
+        if (_asset == 'pf')
+          RetirementImportSection(
+            kind: _pfKind,
+            onFill: _fillPf,
+            enabled: !_busy,
+          ),
         LabeledField(
           label: 'Name',
           child: TextFormField(

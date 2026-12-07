@@ -1,0 +1,168 @@
+{
+  "note": "Shared by the web (src/lib/statements) and the phone (test/fixtures/statement_vectors.json). Keep byte-identical.",
+  "ledger": {
+    "accountId": "a1",
+    "openingBalance": 1000,
+    "from": "2025-04-01",
+    "to": "2025-04-30",
+    "txns": [
+      {
+        "id": "t1",
+        "type": "income",
+        "amount": 50000,
+        "description": "[Bank|a1] Salary for March",
+        "account_id": "a1",
+        "occurred_at": "2025-03-31T10:00:00Z",
+        "category": "Salary"
+      },
+      {
+        "id": "t2",
+        "type": "expense",
+        "amount": 1200.5,
+        "description": "Swiggy order",
+        "account_id": "a1",
+        "occurred_at": "2025-04-02",
+        "category": "Food"
+      },
+      {
+        "id": "t3",
+        "type": "transfer",
+        "amount": 10000,
+        "description": "",
+        "account_id": "a1",
+        "transfer_to_account_id": "a2",
+        "occurred_at": "2025-04-05",
+        "category": null
+      },
+      {
+        "id": "t4",
+        "type": "transfer",
+        "amount": 2500,
+        "description": "Back from savings",
+        "account_id": "a2",
+        "transfer_to_account_id": "a1",
+        "occurred_at": "2025-04-05",
+        "category": null
+      },
+      {
+        "id": "t5",
+        "type": "expense",
+        "amount": 999,
+        "description": "Someone else's",
+        "account_id": "a2",
+        "occurred_at": "2025-04-06",
+        "category": "Shopping"
+      },
+      {
+        "id": "t6",
+        "type": "expense",
+        "amount": 349,
+        "description": "Café Coffee Day — “latte”",
+        "account_id": "a1",
+        "occurred_at": "2025-04-30",
+        "category": "Food"
+      },
+      {
+        "id": "t7",
+        "type": "expense",
+        "amount": 100,
+        "description": "After the period",
+        "account_id": "a1",
+        "occurred_at": "2025-05-01",
+        "category": "Food"
+      }
+    ],
+    "expect": {
+      "from": "2025-04-01",
+      "to": "2025-04-30",
+      "opening": 51000,
+      "closing": 41950.5,
+      "moneyIn": 2500,
+      "moneyOut": 11549.5,
+      "rows": [
+        {
+          "date": "2025-04-02",
+          "description": "Swiggy order",
+          "category": "Food",
+          "moneyIn": 0,
+          "moneyOut": 1200.5,
+          "balance": 49799.5
+        },
+        {
+          "date": "2025-04-05",
+          "description": "Transfer",
+          "category": "Transfer",
+          "moneyIn": 0,
+          "moneyOut": 10000,
+          "balance": 39799.5
+        },
+        {
+          "date": "2025-04-05",
+          "description": "Back from savings",
+          "category": "Transfer",
+          "moneyIn": 2500,
+          "moneyOut": 0,
+          "balance": 42299.5
+        },
+        {
+          "date": "2025-04-30",
+          "description": "Café Coffee Day — “latte”",
+          "category": "Food",
+          "moneyIn": 0,
+          "moneyOut": 349,
+          "balance": 41950.5
+        }
+      ]
+    }
+  },
+  "money": [
+    [
+      0,
+      "0.00"
+    ],
+    [
+      5,
+      "5.00"
+    ],
+    [
+      999.5,
+      "999.50"
+    ],
+    [
+      1234.567,
+      "1,234.57"
+    ],
+    [
+      123456.5,
+      "1,23,456.50"
+    ],
+    [
+      12345678,
+      "1,23,45,678.00"
+    ],
+    [
+      -2500,
+      "-2,500.00"
+    ]
+  ],
+  "pdf": {
+    "header": {
+      "accountName": "HDFC Savings",
+      "accountDetail": "HDFC Bank · Savings · ••4321",
+      "holder": "Ravi Kumar",
+      "madeOn": "2025-05-02"
+    },
+    "sha256": "7404aaf95abce4b79cb95511956f18e8e33c076c69648cb077f6896674348b2b",
+    "bytes": 4152,
+    "manyRows": 70,
+    "manySha256": "70b15c94a9850fa7378b9707f78923ca400f09e271d70c69c1e18ebfb5a0a4e5"
+  },
+  "crypto": {
+    "password": "abcd-efgh-jkmn-pqrs",
+    "plain": "hello statement",
+    "saltHex": "000102030405060708090a0b0c0d0e0f",
+    "nonceHex": "6465666768696a6b6c6d6e6f",
+    "iterations": 1000,
+    "lockedHex": "46525331000102030405060708090a0b0c0d0e0f6465666768696a6b6c6d6e6f92b0a60165c854b2b3c3a336d013514a1587452d06dd277bbfde4ade7f1b0f"
+  }
+}

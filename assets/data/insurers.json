@@ -1,0 +1,1257 @@
+{
+  "asOf": "2026-12-07",
+  "steps": {
+    "healthCashless": [
+      "Check that the hospital is in your insurer's cashless network.",
+      "At the hospital's insurance desk, show your health card or policy number and a photo ID.",
+      "The hospital sends a pre-authorisation request to the insurer or its TPA.",
+      "For a planned stay, ask for approval a few days before admission. For an emergency, tell the insurer within 24 hours.",
+      "At discharge, the insurer pays the approved amount straight to the hospital.",
+      "You pay only what is not covered, such as non-medical items or co-pay."
+    ],
+    "healthReimbursement": [
+      "Tell your insurer about the hospital stay as soon as you can.",
+      "Pay the hospital bill yourself and collect all original papers.",
+      "Keep the discharge summary, final bill, payment receipts, test reports and prescriptions.",
+      "Fill in the claim form and attach the papers and a cancelled cheque.",
+      "Send it to the insurer or TPA within the time your policy allows, often 15 to 30 days after discharge.",
+      "The insurer checks the claim and pays the approved amount to your bank account."
+    ],
+    "lifeDeath": [
+      "The nominee tells the insurer about the death as soon as possible.",
+      "Get the death certificate from the local authority.",
+      "Fill in the claim form and attach the policy document, death certificate and the nominee's ID and bank details.",
+      "Add any papers the insurer asks for, such as medical records or a police report for an accident.",
+      "Submit the claim online, by email or at a branch, and keep the claim number.",
+      "The insurer checks the claim and pays the nominee by bank transfer."
+    ],
+    "motor": [
+      "Tell your insurer about the accident or damage right away.",
+      "File a police report (FIR) if there is theft, a third-party injury or major damage.",
+      "Take photos of the damage and do not get repairs done before the survey.",
+      "Take the vehicle to a network garage for cashless repair, or any garage for reimbursement.",
+      "A surveyor inspects the vehicle and approves the repair cost.",
+      "You pay the deductible and any part the policy does not cover. The insurer pays the rest."
+    ]
+  },
+  "insurers": [
+    {
+      "id": "acko",
+      "name": "Acko",
+      "aliases": [
+        "acko",
+        "acko general insurance",
+        "acko general insurance limited",
+        "acko general insurance ltd."
+      ],
+      "kind": "general",
+      "helpline": "1800 266 2256",
+      "claimEmail": null,
+      "website": "https://www.acko.com",
+      "claimPage": "https://www.acko.com/myaccount",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 88.62,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Acko General Insurance Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (397,545 of 448,615)"
+      },
+      "sources": [
+        "https://www.acko.com/contact-us/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "aditya-birla-health",
+      "name": "Aditya Birla Health",
+      "aliases": [
+        "abhicl",
+        "activ health",
+        "aditya birla health insurance",
+        "aditya birla health insurance co. limited",
+        "aditya birla health insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": "1800-270-7000",
+      "claimEmail": null,
+      "website": "https://www.adityabirlahealthinsurance.com",
+      "claimPage": null,
+      "hospitalSearchUrl": "https://www.adityabirlahealthinsurance.com/locate-care/hospital-listing",
+      "claimSettlementRatio": {
+        "value": 94.09,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Aditya Birla Health insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (2,284,121 of 2,427,651)"
+      },
+      "sources": [
+        "https://www.adityabirlahealthinsurance.com/contact-us",
+        "https://www.adityabirlahealthinsurance.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "aditya-birla-sun-life",
+      "name": "Aditya Birla Sun Life",
+      "aliases": [
+        "absli",
+        "aditya birla sun life insurance",
+        "aditya birla sun life insurance co. ltd.",
+        "aditya birla sun life insurance company limited",
+        "birla sun life insurance"
+      ],
+      "kind": "life",
+      "helpline": "1800 270 7000",
+      "claimEmail": null,
+      "website": "https://lifeinsurance.adityabirlacapital.com",
+      "claimPage": "https://lifeinsurance.adityabirlacapital.com/customer-service/claim-procedure/online-claim",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.65,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Aditya Birla Sun Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (6,275 of 6,361)"
+      },
+      "sources": [
+        "https://lifeinsurance.adityabirlacapital.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "ageas-federal-life",
+      "name": "Ageas Federal Life",
+      "aliases": [
+        "ageas federal life insurance",
+        "ageas federal life insurance co ltd",
+        "ageas federal life insurance company limited",
+        "idbi federal life insurance",
+        "idbi federal life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": null,
+      "claimEmail": null,
+      "website": "https://www.ageasfederal.com",
+      "claimPage": "https://www.ageasfederal.com/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.52,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Ageas Federal': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (1,128 of 1,145)"
+      },
+      "sources": [
+        "https://www.ageasfederal.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "axis-max-life",
+      "name": "Axis Max Life",
+      "aliases": [
+        "axis max life insurance",
+        "axis max life insurance limited",
+        "axis max life insurance ltd.",
+        "max life",
+        "max life insurance",
+        "max life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800 309 9620",
+      "claimEmail": null,
+      "website": "https://www.axismaxlife.com",
+      "claimPage": "https://www.axismaxlife.com/claims-centre",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.7,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Axis Max Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (20,165 of 20,225)"
+      },
+      "sources": [
+        "https://www.axismaxlife.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "bajaj-general",
+      "name": "Bajaj General",
+      "aliases": [
+        "bajaj allianz",
+        "bajaj allianz general insurance",
+        "bajaj allianz general insurance co. ltd.",
+        "bajaj allianz general insurance company limited",
+        "bajaj general insurance",
+        "bajaj general insurance limited"
+      ],
+      "kind": "general",
+      "helpline": "1800-209-5858",
+      "claimEmail": null,
+      "website": "https://www.bajajgeneralinsurance.com",
+      "claimPage": "https://www.bajajgeneralinsurance.com/general-insurance-claims.html",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 91.57,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Bajaj Allianz General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (6,392,549 of 6,981,355)"
+      },
+      "sources": [
+        "https://www.bajajgeneralinsurance.com/",
+        "https://www.bajajgeneralinsurance.com/health-insurance-plans/health-insurance-claim-process.html",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "bajaj-life",
+      "name": "Bajaj Life",
+      "aliases": [
+        "bajaj allianz life insurance",
+        "bajaj allianz life insurance co. ltd.",
+        "bajaj allianz life insurance company limited",
+        "bajaj life insurance",
+        "bajaj life insurance limited"
+      ],
+      "kind": "life",
+      "helpline": "020 6712 1212",
+      "claimEmail": null,
+      "website": "https://www.bajajlifeinsurance.com",
+      "claimPage": "https://www.bajajlifeinsurance.com/life-insurance-claim-assistance.html",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.29,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Bajaj Allianz': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (13,994 of 14,094)"
+      },
+      "sources": [
+        "https://www.bajajlifeinsurance.com/contact-us.html",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "bandhan-life",
+      "name": "Bandhan Life",
+      "aliases": [
+        "aegon life",
+        "aegon life insurance",
+        "aegon life insurance company limited",
+        "bandhan life insurance",
+        "bandhan life insurance limited"
+      ],
+      "kind": "life",
+      "helpline": "1800-209-9090",
+      "claimEmail": null,
+      "website": "https://www.bandhanlife.com",
+      "claimPage": "https://www.bandhanlife.com/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.73,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Bandhan': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (364 of 365)"
+      },
+      "sources": [
+        "https://www.bandhanlife.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "canara-hsbc-life",
+      "name": "Canara HSBC Life",
+      "aliases": [
+        "canara hsbc life insurance",
+        "canara hsbc life insurance co. ltd.",
+        "canara hsbc life insurance company limited",
+        "canara hsbc obc life insurance",
+        "canara hsbc oriental bank of commerce life insurance"
+      ],
+      "kind": "life",
+      "helpline": "1800-103-0003",
+      "claimEmail": null,
+      "website": "https://www.canarahsbclife.com",
+      "claimPage": "https://www.canarahsbclife.com/customer-service/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.43,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Canara HSBC': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (2,771 of 2,787)"
+      },
+      "sources": [
+        "https://www.canarahsbclife.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "care-health",
+      "name": "Care Health",
+      "aliases": [
+        "care health insurance",
+        "care health insurance limited",
+        "care health insurance ltd",
+        "care insurance",
+        "religare health insurance",
+        "religare health insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": "1800-102-4488",
+      "claimEmail": null,
+      "website": "https://www.careinsurance.com",
+      "claimPage": "https://www.careinsurance.com/health-insurance-claim-center.html",
+      "hospitalSearchUrl": "https://www.careinsurance.com/health-plan-network-hospitals.html",
+      "claimSettlementRatio": {
+        "value": 95.19,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Care Health Insurance Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (1,436,282 of 1,508,929)"
+      },
+      "sources": [
+        "https://www.careinsurance.com/contact-us.html",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "chola-ms",
+      "name": "Chola MS",
+      "aliases": [
+        "chola ms",
+        "chola ms general insurance",
+        "cholamandalam ms general insurance",
+        "cholamandalam ms general insurance company limited",
+        "cholamandalam ms general insurance company ltd."
+      ],
+      "kind": "general",
+      "helpline": "1800-208-9100",
+      "claimEmail": null,
+      "website": "https://www.cholainsurance.com",
+      "claimPage": "https://www.cholainsurance.com/health-claims",
+      "hospitalSearchUrl": "https://www.cholainsurance.com/cashless-hospitals",
+      "claimSettlementRatio": {
+        "value": 74.48,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Cholamandalam MS General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (541,403 of 726,924)"
+      },
+      "sources": [
+        "https://www.cholainsurance.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "edelweiss-life",
+      "name": "Edelweiss Life",
+      "aliases": [
+        "edelweiss life insurance",
+        "edelweiss life insurance company limited",
+        "edelweiss tokio life",
+        "edelweiss tokio life insurance",
+        "edelweiss tokio life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800 2121 212",
+      "claimEmail": null,
+      "website": "https://www.edelweisslife.in",
+      "claimPage": "https://www.edelweisslife.in/claim/intimation",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.29,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Edelweiss Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (556 of 560)"
+      },
+      "sources": [
+        "https://www.edelweisslife.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "galaxy-health",
+      "name": "Galaxy Health",
+      "aliases": [
+        "galaxy health and allied insurance",
+        "galaxy health and allied insurance co. ltd.",
+        "galaxy health insurance",
+        "galaxy health insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": "1800 203 0007",
+      "claimEmail": null,
+      "website": "https://www.galaxyhealth.com",
+      "claimPage": "https://www.galaxyhealth.com/claims/cashless-claim",
+      "hospitalSearchUrl": "https://www.galaxyhealth.com/network-hospital",
+      "claimSettlementRatio": {
+        "value": 66.67,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Galaxy Health Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (50 of 75)"
+      },
+      "sources": [
+        "https://www.galaxyhealth.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "generali-central-insurance",
+      "name": "Generali Central Insurance",
+      "aliases": [
+        "future generali",
+        "future generali india insurance",
+        "future generali india insurance co. ltd.",
+        "future generali india insurance company limited",
+        "generali central insurance",
+        "generali central insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": null,
+      "claimEmail": null,
+      "website": "https://www.generalicentralinsurance.com",
+      "claimPage": null,
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 88.25,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Future Generali India Insurance C. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (681,513 of 772,272)"
+      },
+      "sources": [
+        "https://www.generalicentralinsurance.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "generali-central-life",
+      "name": "Generali Central Life",
+      "aliases": [
+        "future generali india life insurance",
+        "future generali india life insurance company limited",
+        "future generali life",
+        "generali central life insurance",
+        "generali central life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800 102 2355",
+      "claimEmail": "claims.support@generalicentral.com",
+      "website": "https://www.generalicentrallife.com",
+      "claimPage": "https://www.generalicentrallife.com/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.08,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Future Generali': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (920 of 938)"
+      },
+      "sources": [
+        "https://www.generalicentrallife.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "go-digit",
+      "name": "Go Digit",
+      "aliases": [
+        "digit insurance",
+        "go digit general insurance",
+        "go digit general insurance limited",
+        "go digit general insurance ltd.",
+        "godigit"
+      ],
+      "kind": "general",
+      "helpline": "1800-258-5956",
+      "claimEmail": "healthclaims@godigit.com",
+      "website": "https://www.godigit.com",
+      "claimPage": "https://www.godigit.com/claims",
+      "hospitalSearchUrl": "https://www.godigit.com/health-insurance/digit-cashless-network-hospitals-list",
+      "claimSettlementRatio": {
+        "value": 90.69,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Go Digit General Insurance Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (915,678 of 1,009,657)"
+      },
+      "sources": [
+        "https://www.godigit.com/contact",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "hdfc-ergo",
+      "name": "HDFC ERGO",
+      "aliases": [
+        "apollo munich health insurance",
+        "hdfc ergo",
+        "hdfc ergo general insurance",
+        "hdfc ergo general insurance company limited",
+        "hdfc ergo general insurance company ltd.",
+        "hdfc ergo health insurance"
+      ],
+      "kind": "general",
+      "helpline": "022 6158 2020",
+      "claimEmail": "healthclaims@hdfcergo.com",
+      "website": "https://www.hdfcergo.com",
+      "claimPage": "https://www.hdfcergo.com/claim",
+      "hospitalSearchUrl": "https://www.hdfcergo.com/locators/cashless-hospitals-networks",
+      "claimSettlementRatio": {
+        "value": 93.51,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'HDFC ERGO General Insurance Co. Ltd.$': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (3,174,917 of 3,395,337)"
+      },
+      "sources": [
+        "https://www.hdfcergo.com/contact-us",
+        "https://www.hdfcergo.com/customer-voice/customer-care",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "hdfc-life",
+      "name": "HDFC Life",
+      "aliases": [
+        "hdfc life",
+        "hdfc life insurance",
+        "hdfc life insurance company limited",
+        "hdfc standard life insurance",
+        "hdfc standard life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "022-68446530",
+      "claimEmail": "claimshelp@hdfclife.com",
+      "website": "https://www.hdfclife.com",
+      "claimPage": "https://www.hdfclife.com/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.68,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'HDFC Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (19,666 of 19,729)"
+      },
+      "sources": [
+        "https://www.hdfclife.com/contact-us",
+        "https://www.hdfclife.com/claims",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "icici-life",
+      "name": "ICICI Life",
+      "aliases": [
+        "icici life insurance",
+        "icici life insurance limited",
+        "icici life insurance ltd.",
+        "icici pru life",
+        "icici prudential",
+        "icici prudential life insurance",
+        "icici prudential life insurance co. ltd.",
+        "icici prudential life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": null,
+      "claimEmail": "claimsupport@icicilife.com",
+      "website": "https://www.icicilife.com",
+      "claimPage": "https://www.icicilife.com/insurance-claim.html",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.31,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'ICICI Prudential': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (12,319 of 12,405)"
+      },
+      "sources": [
+        "https://www.icicilife.com/",
+        "https://www.icicilife.com/contact-us.html",
+        "https://www.icicilife.com/insurance-claim.html",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "icici-lombard",
+      "name": "ICICI Lombard",
+      "aliases": [
+        "bharti axa general insurance",
+        "icici lombard",
+        "icici lombard general insurance",
+        "icici lombard general insurance co. ltd.",
+        "icici lombard general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1800 2666",
+      "claimEmail": null,
+      "website": "https://www.icicilombard.com",
+      "claimPage": "https://www.icicilombard.com/health-insurance/health-claim",
+      "hospitalSearchUrl": "https://www.icicilombard.com/cashless-hospitals",
+      "claimSettlementRatio": {
+        "value": 80.98,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'ICICI Lombard General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (2,808,584 of 3,468,334)"
+      },
+      "sources": [
+        "https://www.icicilombard.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "iffco-tokio",
+      "name": "IFFCO Tokio",
+      "aliases": [
+        "iffco tokio",
+        "iffco tokio general insurance",
+        "iffco tokio general insurance co. ltd.",
+        "iffco-tokio",
+        "iffco-tokio general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1800-103-5499",
+      "claimEmail": null,
+      "website": "https://www.iffcotokio.co.in",
+      "claimPage": "https://www.iffcotokio.co.in/claims",
+      "hospitalSearchUrl": "https://www.iffcotokio.co.in/contact-us?tab=hospital",
+      "claimSettlementRatio": {
+        "value": 82.02,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'IFFCO Tokio General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (768,176 of 936,518)"
+      },
+      "sources": [
+        "https://www.iffcotokio.co.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "indiafirst-life",
+      "name": "IndiaFirst Life",
+      "aliases": [
+        "india first life insurance",
+        "indiafirst life",
+        "indiafirst life insurance",
+        "indiafirst life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800 209 8700",
+      "claimEmail": "claims.support@indiafirstlife.com",
+      "website": "https://www.indiafirstlife.com",
+      "claimPage": "https://www.indiafirstlife.com/claims/claims-overview",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.22,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'India First': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (3,640 of 3,706)"
+      },
+      "sources": [
+        "https://www.indiafirstlife.com/",
+        "https://www.indiafirstlife.com/customer-service/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "indusind-general",
+      "name": "IndusInd General",
+      "aliases": [
+        "indusind general insurance",
+        "indusind general insurance company limited",
+        "reliance general",
+        "reliance general insurance",
+        "reliance general insurance co. ltd.",
+        "reliance general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "+91 22 48903009",
+      "claimEmail": null,
+      "website": "https://www.indusindinsurance.com",
+      "claimPage": "https://www.indusindinsurance.com/health-insurance-claims",
+      "hospitalSearchUrl": "https://www.indusindinsurance.com/about-us/our-network-hospital",
+      "claimSettlementRatio": {
+        "value": 90.4,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Reliance General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (4,129,912 of 4,568,350)"
+      },
+      "sources": [
+        "https://www.indusindinsurance.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "indusind-nippon-life",
+      "name": "IndusInd Nippon Life",
+      "aliases": [
+        "indusind nippon life insurance",
+        "indusind nippon life insurance company limited",
+        "reliance life insurance",
+        "reliance nippon life",
+        "reliance nippon life insurance",
+        "reliance nippon life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "022 4198 4000",
+      "claimEmail": null,
+      "website": "https://www.indusindnipponlife.com",
+      "claimPage": "https://www.indusindnipponlife.com/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.93,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Reliance Nippon': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (8,286 of 8,376)"
+      },
+      "sources": [
+        "https://www.indusindnipponlife.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "kotak-life",
+      "name": "Kotak Life",
+      "aliases": [
+        "kotak life",
+        "kotak life insurance",
+        "kotak mahindra life insurance",
+        "kotak mahindra life insurance company limited",
+        "kotak mahindra life insurance company ltd."
+      ],
+      "kind": "life",
+      "helpline": null,
+      "claimEmail": "kli.claimsmitra@kotak.com",
+      "website": "https://www.kotaklife.com",
+      "claimPage": "https://www.kotaklife.com/how-do-i/individual-claim",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.61,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Kotak Mahindra': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (4,613 of 4,678)"
+      },
+      "sources": [
+        "https://www.kotaklife.com/how-do-i/individual-claim",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "lic",
+      "name": "LIC",
+      "aliases": [
+        "lic",
+        "lic of india",
+        "life insurance corporation of india"
+      ],
+      "kind": "life",
+      "helpline": "+91-22-68276827",
+      "claimEmail": null,
+      "website": "https://licindia.in",
+      "claimPage": "https://licindia.in/web/guest/claims-settlement-requirements",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 97.59,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'LIC': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (848,145 of 869,086)"
+      },
+      "sources": [
+        "https://licindia.in/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "manipalcigna",
+      "name": "ManipalCigna",
+      "aliases": [
+        "cigna ttk",
+        "cigna ttk health insurance",
+        "manipal cigna",
+        "manipal cigna health insurance",
+        "manipalcigna health insurance",
+        "manipalcigna health insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": "1800-102-4462",
+      "claimEmail": null,
+      "website": "https://www.manipalcigna.com",
+      "claimPage": "https://www.manipalcigna.com/claims",
+      "hospitalSearchUrl": "https://www.manipalcigna.com/network-hospitals",
+      "claimSettlementRatio": {
+        "value": 93.06,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'ManipalCigna Health Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (458,566 of 492,746)"
+      },
+      "sources": [
+        "https://www.manipalcigna.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "narayana-health-insurance",
+      "name": "Narayana Health Insurance",
+      "aliases": [
+        "narayana health insurance",
+        "narayana health insurance limited",
+        "narayana health insurance ltd"
+      ],
+      "kind": "health",
+      "helpline": "+91-9821034071",
+      "claimEmail": null,
+      "website": "https://www.narayanahealth.insurance",
+      "claimPage": null,
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 91.67,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Narayana Health Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (11 of 12)"
+      },
+      "sources": [
+        "https://www.narayanahealth.insurance/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "national-insurance",
+      "name": "National Insurance",
+      "aliases": [
+        "national insurance co. ltd.",
+        "national insurance company limited",
+        "national insurance company ltd"
+      ],
+      "kind": "general",
+      "helpline": "1800-345-0330",
+      "claimEmail": null,
+      "website": "https://nationalinsurance.nic.co.in",
+      "claimPage": "https://nicportal.nic.co.in/nicportal/claimlogin",
+      "hospitalSearchUrl": "https://nationalinsurance.nic.co.in/key-links/our-networks/ppn-hospitals",
+      "claimSettlementRatio": {
+        "value": 76.84,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'National Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (2,373,803 of 3,089,209)"
+      },
+      "sources": [
+        "https://nationalinsurance.nic.co.in/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "new-india-assurance",
+      "name": "New India Assurance",
+      "aliases": [
+        "new india assurance",
+        "new india assurance co. ltd.",
+        "the new india assurance co. ltd.",
+        "the new india assurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1800-209-1415",
+      "claimEmail": null,
+      "website": "https://www.newindia.co.in",
+      "claimPage": "https://ltportalug.newindia.co.in",
+      "hospitalSearchUrl": "https://www.newindia.co.in/hospitals-list",
+      "claimSettlementRatio": {
+        "value": 95.26,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'The New India Assurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (12,821,714 of 13,460,157)"
+      },
+      "sources": [
+        "https://www.newindia.co.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "niva-bupa",
+      "name": "Niva Bupa",
+      "aliases": [
+        "max bupa",
+        "max bupa health insurance",
+        "max bupa health insurance company limited",
+        "niva bupa",
+        "niva bupa health insurance",
+        "niva bupa health insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": null,
+      "claimEmail": null,
+      "website": "https://www.nivabupa.com",
+      "claimPage": "https://transactions.nivabupa.com/claims/pages/health-claim.aspx",
+      "hospitalSearchUrl": "https://rules.nivabupa.com/hospital-network/",
+      "claimSettlementRatio": {
+        "value": 90.64,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Niva Bupa Health Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (942,543 of 1,039,909)"
+      },
+      "sources": [
+        "https://www.nivabupa.com/",
+        "https://rules.nivabupa.com/customer-service/",
+        "https://transactions.nivabupa.com/claims/pages/health-claim.aspx",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "oriental-insurance",
+      "name": "Oriental Insurance",
+      "aliases": [
+        "oriental insurance",
+        "oriental insurance co. ltd.",
+        "the oriental insurance company limited",
+        "the oriental insurance company ltd."
+      ],
+      "kind": "general",
+      "helpline": "1800-118-485",
+      "claimEmail": null,
+      "website": "https://orientalinsurance.org.in",
+      "claimPage": "https://orientalinsurance.org.in/claim-intimation-form",
+      "hospitalSearchUrl": "https://orientalinsurance.org.in/network-hospitals",
+      "claimSettlementRatio": {
+        "value": 85.52,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'The Oriental Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (2,188,200 of 2,558,584)"
+      },
+      "sources": [
+        "https://orientalinsurance.org.in/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "pnb-metlife",
+      "name": "PNB MetLife",
+      "aliases": [
+        "pnb metlife",
+        "pnb metlife india insurance",
+        "pnb metlife india insurance co. ltd.",
+        "pnb metlife india insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800-425-6969",
+      "claimEmail": "claimshelpdesk@pnbmetlife.co.in",
+      "website": "https://www.pnbmetlife.com",
+      "claimPage": "https://www.pnbmetlife.com/claims/process.html",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.57,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'PNB Met Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (5,615 of 5,639)"
+      },
+      "sources": [
+        "https://www.pnbmetlife.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "pramerica-life",
+      "name": "Pramerica Life",
+      "aliases": [
+        "dhfl pramerica life insurance",
+        "pramerica life insurance",
+        "pramerica life insurance company limited",
+        "pramerica life insurance limited"
+      ],
+      "kind": "life",
+      "helpline": "1860 500 7070",
+      "claimEmail": null,
+      "website": "https://www.pramericalife.in",
+      "claimPage": "https://pramericalife.in/claim",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.18,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Pramerica Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (722 of 728)"
+      },
+      "sources": [
+        "https://www.pramericalife.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "royal-sundaram",
+      "name": "Royal Sundaram",
+      "aliases": [
+        "royal sundaram",
+        "royal sundaram general insurance",
+        "royal sundaram general insurance co. limited",
+        "royal sundaram general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1860-258-0000",
+      "claimEmail": "care@royalsundaram.in",
+      "website": "https://www.royalsundaram.in",
+      "claimPage": "https://www.royalsundaram.in/claims",
+      "hospitalSearchUrl": "https://www.royalsundaram.in/cashless-hospital",
+      "claimSettlementRatio": {
+        "value": 82.14,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Royal Sundaram General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (335,657 of 408,640)"
+      },
+      "sources": [
+        "https://www.royalsundaram.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "sbi-general",
+      "name": "SBI General",
+      "aliases": [
+        "sbi general insurance",
+        "sbi general insurance co. ltd.",
+        "sbi general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1800 102 1111",
+      "claimEmail": "sbig.health@sbigeneral.in",
+      "website": "https://www.sbigeneral.in",
+      "claimPage": "https://www.sbigeneral.in/claim/claims-status-and-intimation",
+      "hospitalSearchUrl": "https://www.sbigeneral.in/contact-us/cashless-hospitals-networks",
+      "claimSettlementRatio": {
+        "value": 88.07,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'SBI General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (1,477,063 of 1,677,068)"
+      },
+      "sources": [
+        "https://www.sbigeneral.in/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "sbi-life",
+      "name": "SBI Life",
+      "aliases": [
+        "sbi life",
+        "sbi life insurance",
+        "sbi life insurance co. ltd.",
+        "sbi life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800 267 9090",
+      "claimEmail": null,
+      "website": "https://www.sbilife.co.in",
+      "claimPage": "https://corpweb.sbilife.co.in/OnlineServices/en/services/claims-and-maturity",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.34,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'SBI Life': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (44,205 of 44,949)"
+      },
+      "sources": [
+        "https://www.sbilife.co.in/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "shriram-life",
+      "name": "Shriram Life",
+      "aliases": [
+        "shriram life insurance",
+        "shriram life insurance co. ltd.",
+        "shriram life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1800-103-6116",
+      "claimEmail": null,
+      "website": "https://www.shriramlife.com",
+      "claimPage": "https://www.shriramlife.com/services/claim-centre",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.31,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Shriram': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (4,770 of 4,852)"
+      },
+      "sources": [
+        "https://www.shriramlife.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "star-health",
+      "name": "Star Health",
+      "aliases": [
+        "star health",
+        "star health and allied insurance",
+        "star health and allied insurance co. ltd.",
+        "star health and allied insurance company limited"
+      ],
+      "kind": "health",
+      "helpline": "1800-425-2255",
+      "claimEmail": null,
+      "website": "https://www.starhealth.in",
+      "claimPage": "https://www.starhealth.in/claims/",
+      "hospitalSearchUrl": "https://www.starhealth.in/lookup/hospital/",
+      "claimSettlementRatio": {
+        "value": 78.5,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Star Health and Allied Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (2,022,177 of 2,575,862)"
+      },
+      "sources": [
+        "https://www.starhealth.in/contact/",
+        "https://www.starhealth.in/claims/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "sud-life",
+      "name": "SUD Life",
+      "aliases": [
+        "star union dai-ichi life insurance",
+        "star union dai-ichi life insurance co. ltd.",
+        "star union dai-ichi life insurance company limited",
+        "star union daiichi life insurance",
+        "sud life"
+      ],
+      "kind": "life",
+      "helpline": "1800 266 8833",
+      "claimEmail": null,
+      "website": "https://www.sudlife.in",
+      "claimPage": "https://www.sudlife.in/claims",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 98.84,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Star Union': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (2,385 of 2,413)"
+      },
+      "sources": [
+        "https://www.sudlife.in/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "tata-aia",
+      "name": "Tata AIA",
+      "aliases": [
+        "tata aia",
+        "tata aia life insurance",
+        "tata aia life insurance co. ltd.",
+        "tata aia life insurance company limited"
+      ],
+      "kind": "life",
+      "helpline": "1860 266 9966",
+      "claimEmail": null,
+      "website": "https://www.tataaia.com",
+      "claimPage": "https://www.tataaia.com/customer-service/easy-claims.html",
+      "hospitalSearchUrl": null,
+      "claimSettlementRatio": {
+        "value": 99.41,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 15 (Individual Death Claims of Life Insurers - Insurer-wise), row 'Tata AIA': individual death claims paid ÷ total claims (pending at start + intimated), by number of policies (8,526 of 8,577)"
+      },
+      "sources": [
+        "https://www.tataaia.com/contact-us.html",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "tata-aig",
+      "name": "Tata AIG",
+      "aliases": [
+        "tata aig",
+        "tata aig general insurance",
+        "tata aig general insurance co. ltd.",
+        "tata aig general insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "022-6489-8282",
+      "claimEmail": null,
+      "website": "https://www.tataaig.com",
+      "claimPage": "https://www.tataaig.com/claims-process",
+      "hospitalSearchUrl": "https://www.tataaig.com/locator/cashless-network-hospitals",
+      "claimSettlementRatio": {
+        "value": 80.22,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Tata AIG General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (1,953,412 of 2,435,164)"
+      },
+      "sources": [
+        "https://www.tataaig.com/contact-us",
+        "https://www.tataaig.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "united-india",
+      "name": "United India Insurance",
+      "aliases": [
+        "uiic",
+        "united india insurance",
+        "united india insurance co. ltd.",
+        "united india insurance company limited"
+      ],
+      "kind": "general",
+      "helpline": "1800-425-33333",
+      "claimEmail": null,
+      "website": "https://uiic.co.in",
+      "claimPage": "https://uiic.co.in/web/claims/claim-forms",
+      "hospitalSearchUrl": "https://uiic.co.in/web/tpa-ppn-network-hospitals",
+      "claimSettlementRatio": {
+        "value": 84.91,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'United India Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (4,024,151 of 4,739,069)"
+      },
+      "sources": [
+        "https://uiic.co.in/",
+        "https://uiic.co.in/web/uiiccontactus",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "universal-sompo",
+      "name": "Universal Sompo",
+      "aliases": [
+        "universal sompo",
+        "universal sompo general insurance",
+        "universal sompo general insurance company limited",
+        "universal sompo general insurance company ltd."
+      ],
+      "kind": "general",
+      "helpline": "1800-22-4030",
+      "claimEmail": "contactclaims@universalsompo.com",
+      "website": "https://www.universalsompo.com",
+      "claimPage": "https://www.universalsompo.com/claims",
+      "hospitalSearchUrl": "https://www.universalsompo.com/cashless-hospitals/",
+      "claimSettlementRatio": {
+        "value": 91.32,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Universal Sompo General Insurance Co. Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (1,672,244 of 1,831,128)"
+      },
+      "sources": [
+        "https://www.universalsompo.com/contact-us",
+        "https://www.universalsompo.com/",
+        "https://irdai.gov.in/handbooks"
+      ]
+    },
+    {
+      "id": "zurich-kotak-general",
+      "name": "Zurich Kotak General",
+      "aliases": [
+        "kotak general insurance",
+        "kotak mahindra general insurance",
+        "kotak mahindra general insurance company limited",
+        "zurich kotak general insurance",
+        "zurich kotak general insurance co. (india) ltd.",
+        "zurich kotak general insurance company (india) limited"
+      ],
+      "kind": "general",
+      "helpline": "1800 2120",
+      "claimEmail": null,
+      "website": "https://www.zurichkotak.com",
+      "claimPage": "https://www.zurichkotak.com/services/claims/claims-process",
+      "hospitalSearchUrl": "https://www.zurichkotak.com/network-locator/cashless-hospitals",
+      "claimSettlementRatio": {
+        "value": 81.79,
+        "basis": "number of claims",
+        "year": "FY2024-25",
+        "source": "IRDAI Handbook on Indian Insurance Statistics 2024-25, Table 53 (Status of Claims of General and Health Insurers), row 'Zurich Kotak General Insurance Co.(India)  Ltd.': claims paid during the year ÷ (claims outstanding at start + claims intimated during the year), by number, all claims in the table (not split by line of business); ratio computed from IRDAI's published counts (218,905 of 267,656)"
+      },
+      "sources": [
+        "https://www.zurichkotak.com/",
+        "https://www.zurichkotak.com/contact-us",
+        "https://irdai.gov.in/handbooks"
+      ]
+    }
+  ]
+}

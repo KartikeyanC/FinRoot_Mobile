@@ -11,6 +11,14 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  // Documents and retirement accounts (R7).
+  WhatsNewEntry('0.1.50', '7 Dec 2026', [
+    'Fill a policy from its PDF, and see its terms in plain words',
+    'How to claim with your insurer, with their helpline and claim ratio',
+    'Account statements as PDF, and links that expire and need a password',
+    'EPF passbook and NPS statement import; on the phone, read your EPF '
+        'passbook straight from EPFO',
+  ]),
   WhatsNewEntry('0.1.49', '7 Dec 2026', [
     'Investments show your return as XIRR, a yearly rate, beside what the '
         'same money would have made in the Nifty 50 on the same days. Under '
