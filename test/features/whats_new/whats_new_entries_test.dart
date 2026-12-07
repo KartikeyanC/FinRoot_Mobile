@@ -2,12 +2,13 @@ import 'package:finroot_mobile/features/whats_new/domain/whats_new_entries.dart'
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('newest first, 0.1.50 on top with four points', () {
-    expect(kWhatsNew.first.version, '0.1.50');
-    expect(kWhatsNew.first.points, hasLength(4));
-    expect(kWhatsNew[1].points, hasLength(5));
-    expect(latestWhatsNewVersion, '0.1.50');
+  test('newest first, 0.1.51 on top with three points', () {
+    expect(kWhatsNew.first.version, '0.1.51');
+    expect(kWhatsNew.first.points, hasLength(3));
+    expect(kWhatsNew[1].points, hasLength(4));
+    expect(latestWhatsNewVersion, '0.1.51');
     expect(kWhatsNew.map((e) => e.version), [
+      '0.1.51',
       '0.1.50',
       '0.1.49',
       '0.1.48',
@@ -28,7 +29,7 @@ void main() {
   test('first install stores silently; an older version shows', () {
     expect(whatsNewActionFor(null), WhatsNewAction.storeSilently);
     expect(whatsNewActionFor(''), WhatsNewAction.storeSilently);
-    expect(whatsNewActionFor('0.1.50'), WhatsNewAction.none);
-    expect(whatsNewActionFor('0.1.49'), WhatsNewAction.show);
+    expect(whatsNewActionFor('0.1.51'), WhatsNewAction.none);
+    expect(whatsNewActionFor('0.1.50'), WhatsNewAction.show);
   });
 }

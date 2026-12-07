@@ -11,6 +11,15 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  // Family and AI chat (R8).
+  WhatsNewEntry('0.1.51', '7 Dec 2026', [
+    "Spaces: see your family's money together as totals (net worth, "
+        'spending, income) while everyone keeps their details to themselves. '
+        'Make one on a paid plan, join one on any plan.',
+    'Ask FinRoot: ask about your own money in plain words and get answers '
+        'with charts. Paid plans; it switches on with a server update.',
+    'Perks: what your plan includes, its limits, and offers for paid members.',
+  ]),
   // Documents and retirement accounts (R7).
   WhatsNewEntry('0.1.50', '7 Dec 2026', [
     'Fill a policy from its PDF, and see its terms in plain words',

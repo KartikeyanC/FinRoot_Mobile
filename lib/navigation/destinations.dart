@@ -113,6 +113,7 @@ const kMoreEntries = <MoreEntry>[
     '/refunds',
     menu: FeatureMenu.expenses,
   ),
+  MoreEntry('Spaces', Icons.diversity_3_outlined, '/spaces'),
   MoreEntry('Debts', Icons.account_balance_outlined, '/debts'),
   MoreEntry('Subscriptions', Icons.subscriptions_outlined, '/subscriptions'),
   MoreEntry(
@@ -129,6 +130,7 @@ const kMoreEntries = <MoreEntry>[
     '/reminders',
     menu: FeatureMenu.reminders,
   ),
+  MoreEntry('Ask FinRoot', Icons.auto_awesome_outlined, '/ask'),
   MoreEntry(
     'Bill Scan',
     Icons.document_scanner_outlined,
@@ -171,5 +173,6 @@ const kMoreEntries = <MoreEntry>[
     '/billing',
     menu: FeatureMenu.billing,
   ),
+  MoreEntry('Perks', Icons.redeem_outlined, '/perks'),
   MoreEntry('Settings', Icons.settings_outlined, '/settings', phase: 'M3'),
 ];

@@ -7,6 +7,8 @@ import 'package:finroot_mobile/core/providers/providers.dart';
 import 'package:finroot_mobile/design/design.dart';
 import 'package:finroot_mobile/domain/constants.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
+import 'package:finroot_mobile/features/ask/application/ask_providers.dart';
+import 'package:finroot_mobile/features/ask/domain/ask_chat.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
@@ -14,6 +16,7 @@ import 'package:finroot_mobile/features/insights/application/insights_providers.
 import 'package:finroot_mobile/features/insights/domain/insight.dart';
 import 'package:finroot_mobile/features/investments/application/investments_providers.dart';
 import 'package:finroot_mobile/features/menus/application/menu_providers.dart';
+import 'package:finroot_mobile/features/perks/data/perks_gateway.dart';
 import 'package:finroot_mobile/features/profile/profile_providers.dart';
 import 'package:finroot_mobile/features/qr_login/data/qr_login_gateway.dart';
 import 'package:finroot_mobile/features/recurring/application/recurring_providers.dart';
@@ -22,6 +25,8 @@ import 'package:finroot_mobile/features/refunds/application/refunds_providers.da
 import 'package:finroot_mobile/features/refunds/data/refunds_gateway.dart';
 import 'package:finroot_mobile/features/reminders/application/reminders_providers.dart';
 import 'package:finroot_mobile/features/reminders/domain/reminder.dart';
+import 'package:finroot_mobile/features/spaces/application/spaces_providers.dart';
+import 'package:finroot_mobile/features/spaces/domain/spaces.dart';
 import 'package:finroot_mobile/features/summary/application/summary_providers.dart';
 import 'package:finroot_mobile/features/summary/domain/workspace_summary.dart';
 import 'package:finroot_mobile/features/sync/application/sync_status.dart';
@@ -62,6 +67,20 @@ List<Override> _overrides(SharedPreferences prefs) => [
   // The refund tables answered (empty), so More lists Refunds too.
   refundsProvider.overrideWith(
     (ref) async => const RefundsData(claims: [], links: []),
+  ),
+  // R8: the Spaces tables answered (none yet), Ask FinRoot is deployed, and
+  // Perks has its plan, so More lists all three.
+  spacesProvider.overrideWith((ref) async => const <Space>[]),
+  spaceLimitProvider.overrideWith((ref) async => 1),
+  askAvailableProvider.overrideWith((ref) async => true),
+  askQuotaProvider.overrideWith((ref) async => const AskQuota(0, 100)),
+  perksProvider.overrideWith(
+    (ref) async => const PerksData(
+      planName: 'Canopy',
+      paid: true,
+      offers: [],
+      limits: {},
+    ),
   ),
   isSignedInProvider.overrideWithValue(true),
   authEventProvider.overrideWith((ref) => const Stream<AuthState>.empty()),
@@ -200,6 +219,19 @@ void main() {
         of: find.byType(BottomSheet),
         matching: find.text(e.label),
       );
+      // The grid builds lazily: scroll far-down tiles into being first.
+      if (tile.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(
+          tile,
+          200,
+          scrollable: find
+              .descendant(
+                of: find.byType(BottomSheet),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+      }
       await tester.ensureVisible(tile);
       // The grid scrolls once it has more rows than fit: draw the new
       // position before tapping, or the tap lands on the old one.

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../core/providers/providers.dart';
 import '../design/components/placeholder_screen.dart';
 import '../features/accounts/presentation/accounts_screen.dart';
+import '../features/ask/presentation/ask_screen.dart';
 import '../features/auth/application/password_recovery.dart';
 import '../features/auth/presentation/auth_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
@@ -31,6 +32,7 @@ import '../features/investments/presentation/live_prices_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/net_worth/presentation/net_worth_screen.dart';
 import '../features/payment_capture/presentation/detected_payments_screen.dart';
+import '../features/perks/presentation/perks_screen.dart';
 import '../features/price_alerts/presentation/price_alerts_screen.dart';
 import '../features/qr_login/presentation/qr_login_screen.dart';
 import '../features/quick_add/presentation/floating_quick_add_screen.dart';
@@ -40,6 +42,7 @@ import '../features/reminders/presentation/reminders_screen.dart';
 import '../features/review/presentation/review_screen.dart';
 import '../features/search/presentation/search_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/spaces/presentation/spaces_screen.dart';
 import '../features/split/presentation/split_with_friends_screen.dart';
 import '../features/split/presentation/who_owes_what_screen.dart';
 import '../features/subscriptions/subscriptions_screen.dart';
@@ -89,6 +92,9 @@ class _Routes {
   static const trips = TripListScreen.route;
   static const whoOwesWhat = WhoOwesWhatScreen.route;
   static const refunds = RefundsScreen.route;
+  static const spaces = SpacesScreen.route;
+  static const ask = AskScreen.route;
+  static const perks = PerksScreen.route;
   static const split = SplitWithFriendsScreen.route;
   static const calculator = '/calculator';
   static const import = '/import';
@@ -127,6 +133,9 @@ class _Routes {
     trips,
     whoOwesWhat,
     refunds,
+    spaces,
+    ask,
+    perks,
     split,
     calculator,
     import,
@@ -407,6 +416,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.refunds,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const RefundsScreen(),
+      ),
+      GoRoute(
+        path: _Routes.spaces,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const SpacesScreen(),
+      ),
+      GoRoute(
+        path: _Routes.ask,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const AskScreen(),
+      ),
+      GoRoute(
+        path: _Routes.perks,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const PerksScreen(),
       ),
       GoRoute(
         path: _Routes.split,

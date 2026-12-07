@@ -7,6 +7,8 @@ import '../../../navigation/destinations.dart';
 import '../../../navigation/pane_selection.dart';
 import '../../../navigation/two_pane.dart';
 import '../../accounts/presentation/accounts_screen.dart';
+import '../../ask/application/ask_providers.dart';
+import '../../ask/presentation/ask_screen.dart';
 import '../../bill_scan/presentation/bill_scan_screen.dart';
 import '../../billing/presentation/billing_screen.dart';
 import '../../budget/presentation/budget_screen.dart';
@@ -22,6 +24,7 @@ import '../../investments/presentation/investments_screen.dart';
 import '../../investments/presentation/live_prices_screen.dart';
 import '../../menus/application/menu_providers.dart';
 import '../../net_worth/presentation/net_worth_screen.dart';
+import '../../perks/presentation/perks_screen.dart';
 import '../../qr_login/data/qr_login_gateway.dart';
 import '../../qr_login/presentation/qr_login_screen.dart';
 import '../../recurring/presentation/recurring_screen.dart';
@@ -29,6 +32,8 @@ import '../../refunds/application/refunds_providers.dart';
 import '../../refunds/presentation/refunds_screen.dart';
 import '../../reminders/presentation/reminders_screen.dart';
 import '../../settings/presentation/settings_screen.dart';
+import '../../spaces/application/spaces_providers.dart';
+import '../../spaces/presentation/spaces_screen.dart';
 import '../../split/presentation/split_with_friends_screen.dart';
 import '../../split/presentation/who_owes_what_screen.dart';
 import '../../trips/presentation/trip_list_screen.dart';
@@ -111,6 +116,7 @@ const _kMoreGroups = <(String, List<String>)>[
       '/live-prices',
       '/net-worth',
       FreedomScreen.route,
+      SpacesScreen.route,
       '/debts',
       '/trips',
       '/who-owes-what',
@@ -125,6 +131,7 @@ const _kMoreGroups = <(String, List<String>)>[
   (
     'Capture and tools',
     [
+      AskScreen.route,
       '/bill-scan',
       '/voice',
       '/detected-payments',
@@ -141,6 +148,7 @@ const _kMoreGroups = <(String, List<String>)>[
       '/workspace',
       QrLoginScreen.route,
       '/billing',
+      PerksScreen.route,
       '/backup',
       '/settings',
     ],
@@ -149,15 +157,21 @@ const _kMoreGroups = <(String, List<String>)>[
 
 /// The More entries to show: all of them, less "Sign in on a computer" until
 /// the server side of QR sign-in is switched on ([qrLoginAvailableProvider]),
-/// and less Refunds until its tables answer ([refundsAvailableProvider]).
+/// less Refunds until its tables answer ([refundsAvailableProvider]), less
+/// Spaces until its tables answer and Ask FinRoot until its server function
+/// is deployed (R8).
 List<MoreEntry> shownMoreEntries(WidgetRef ref) {
   final qr = ref.watch(qrLoginAvailableProvider);
   final qrOn = qr is AsyncData<bool> && qr.value;
   final refundsOn = ref.watch(refundsAvailableProvider);
+  final spacesOn = ref.watch(spacesAvailableProvider);
+  final askOn = ref.watch(askAvailableProvider).value == true;
   return [
     for (final e in kMoreEntries)
       if ((qrOn || e.route != QrLoginScreen.route) &&
-          (refundsOn || e.route != RefundsScreen.route))
+          (refundsOn || e.route != RefundsScreen.route) &&
+          (spacesOn || e.route != SpacesScreen.route) &&
+          (askOn || e.route != AskScreen.route))
         e,
   ];
 }
@@ -312,6 +326,12 @@ class _MorePaneDetail extends StatelessWidget {
         return const WhoOwesWhatScreen();
       case RefundsScreen.route:
         return const RefundsScreen();
+      case SpacesScreen.route:
+        return const SpacesScreen();
+      case AskScreen.route:
+        return const AskScreen();
+      case PerksScreen.route:
+        return const PerksScreen();
       case '/split':
         return const SplitWithFriendsScreen();
       case '/calculator':
