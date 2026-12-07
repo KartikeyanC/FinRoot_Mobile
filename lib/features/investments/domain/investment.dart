@@ -20,6 +20,7 @@ class InvestmentRecord {
     this.goal,
     this.savedAt,
     this.broker,
+    this.mfMode,
   });
 
   final String id;
@@ -33,6 +34,10 @@ class InvestmentRecord {
   /// The broker it is filed under, null for none: its demat account
   /// (`accountOf`, `holding_accounts.dart`).
   final String? broker;
+
+  /// A fund's "SIP" or "Lumpsum" (the `mf_mode` column), null for others.
+  /// A SIP added by hand has its return estimated (`holding_returns.dart`).
+  final String? mfMode;
 
   bool get isMobileRecord => fields['_mobile'] == '1';
 

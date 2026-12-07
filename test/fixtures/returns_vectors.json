@@ -1,0 +1,752 @@
+{
+  "about": "Shared test vectors for returns (R6): XIRR, a holding's trades, the return figure, the Nifty 50 comparison, monthly buys and sells, best and worst. Byte-identical in the web app (src/lib/returns/returnsVectors.json) and the phone app (test/fixtures/returns_vectors.json). Returns are percents to 2 places; compare within 0.01.",
+  "series": {
+    "start": "2024-01-01",
+    "gaps": [
+      0,
+      1,
+      1,
+      1,
+      4,
+      25,
+      31,
+      29,
+      31,
+      30,
+      31,
+      30
+    ],
+    "closes": [
+      100,
+      101,
+      99,
+      102,
+      104,
+      110,
+      108,
+      115,
+      120,
+      118,
+      125,
+      130
+    ]
+  },
+  "xirr": [
+    {
+      "name": "one year, ten percent",
+      "flows": [
+        [
+          "2021-01-01",
+          -1000
+        ],
+        [
+          "2022-01-01",
+          1100
+        ]
+      ],
+      "result": 10
+    },
+    {
+      "name": "a leap year is 366 days",
+      "flows": [
+        [
+          "2020-01-01",
+          -1000
+        ],
+        [
+          "2021-01-01",
+          1100
+        ]
+      ],
+      "result": 9.97
+    },
+    {
+      "name": "a year of monthly SIPs",
+      "flows": [
+        [
+          "2023-01-01",
+          -1000
+        ],
+        [
+          "2023-02-01",
+          -1000
+        ],
+        [
+          "2023-03-01",
+          -1000
+        ],
+        [
+          "2023-04-01",
+          -1000
+        ],
+        [
+          "2023-05-01",
+          -1000
+        ],
+        [
+          "2023-06-01",
+          -1000
+        ],
+        [
+          "2023-07-01",
+          -1000
+        ],
+        [
+          "2023-08-01",
+          -1000
+        ],
+        [
+          "2023-09-01",
+          -1000
+        ],
+        [
+          "2023-10-01",
+          -1000
+        ],
+        [
+          "2023-11-01",
+          -1000
+        ],
+        [
+          "2023-12-01",
+          -1000
+        ],
+        [
+          "2024-01-01",
+          13000
+        ]
+      ],
+      "result": 15.67
+    },
+    {
+      "name": "a loss over two years",
+      "flows": [
+        [
+          "2020-01-01",
+          -1000
+        ],
+        [
+          "2022-01-01",
+          800
+        ]
+      ],
+      "result": -10.54
+    },
+    {
+      "name": "money only going in",
+      "flows": [
+        [
+          "2020-01-01",
+          -1000
+        ],
+        [
+          "2021-01-01",
+          -500
+        ]
+      ],
+      "result": null
+    },
+    {
+      "name": "a sale on the way",
+      "flows": [
+        [
+          "2019-06-15",
+          -50000
+        ],
+        [
+          "2020-03-10",
+          -20000
+        ],
+        [
+          "2021-08-01",
+          30000
+        ],
+        [
+          "2023-06-15",
+          70000
+        ]
+      ],
+      "result": 11.81
+    },
+    {
+      "name": "zero and undated flows are ignored",
+      "flows": [
+        [
+          "2021-01-01",
+          -1000
+        ],
+        [
+          "2021-06-01",
+          0
+        ],
+        [
+          "someday",
+          500
+        ],
+        [
+          "2022-01-01",
+          1100
+        ]
+      ],
+      "result": 10
+    }
+  ],
+  "trades": [
+    {
+      "name": "buys and sells from an import",
+      "fields": {
+        "_txns": "[[\"2022-04-05\",10.5,5000],[\"2022-05-05\",9.8,5000],[\"2023-01-10\",-4,-2600]]",
+        "_lots": "[[\"2022-04-05\",6.5,476.19],[\"2022-05-05\",9.8,510.2]]",
+        "buy_date": "2022-04-05"
+      },
+      "invested": 7095,
+      "result": [
+        [
+          "2022-04-05",
+          5000
+        ],
+        [
+          "2022-05-05",
+          5000
+        ],
+        [
+          "2023-01-10",
+          -2600
+        ]
+      ]
+    },
+    {
+      "name": "purchases still held",
+      "fields": {
+        "_lots": "[[\"2021-03-01\",10,100],[\"2020-12-01\",5,90.5]]"
+      },
+      "invested": 1452.5,
+      "result": [
+        [
+          "2020-12-01",
+          452.5
+        ],
+        [
+          "2021-03-01",
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "one buy on its date",
+      "fields": {
+        "buy_date": "2022-07-19T00:00:00.000Z"
+      },
+      "invested": 25000,
+      "result": [
+        [
+          "2022-07-19",
+          25000
+        ]
+      ]
+    },
+    {
+      "name": "no date, no trades",
+      "fields": {
+        "units": "10"
+      },
+      "invested": 25000,
+      "result": []
+    },
+    {
+      "name": "a broken list falls back to the lots",
+      "fields": {
+        "_txns": "not json",
+        "_lots": "[[\"2021-03-01\",10,100]]"
+      },
+      "invested": 1000,
+      "result": [
+        [
+          "2021-03-01",
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "bad rows in a list are dropped",
+      "fields": {
+        "_txns": "[[\"2022-01-01\",1,1000],[\"x\",1,5],[\"2022-02-01\",1,0],\"junk\"]"
+      },
+      "invested": 1000,
+      "result": [
+        [
+          "2022-01-01",
+          1000
+        ]
+      ]
+    },
+    {
+      "name": "a SIP added by hand is spread over its months",
+      "fields": {
+        "buy_date": "2026-08-31"
+      },
+      "invested": 10000,
+      "sipUntil": "2026-12-07",
+      "result": [
+        [
+          "2026-08-31",
+          2500
+        ],
+        [
+          "2026-09-30",
+          2500
+        ],
+        [
+          "2026-10-31",
+          2500
+        ],
+        [
+          "2026-11-30",
+          2500
+        ]
+      ]
+    },
+    {
+      "name": "a SIP that started this month is one buy",
+      "fields": {
+        "buy_date": "2026-12-01"
+      },
+      "invested": 5000,
+      "sipUntil": "2026-12-07",
+      "result": [
+        [
+          "2026-12-01",
+          5000
+        ]
+      ]
+    },
+    {
+      "name": "a SIP's imported history wins over the estimate",
+      "fields": {
+        "buy_date": "2026-01-05",
+        "_lots": "[[\"2026-01-05\",10,100]]"
+      },
+      "invested": 1000,
+      "sipUntil": "2026-12-07",
+      "result": [
+        [
+          "2026-01-05",
+          1000
+        ]
+      ]
+    }
+  ],
+  "returns": [
+    {
+      "name": "under a year: the plain gain",
+      "trades": [
+        [
+          "2026-03-01",
+          10000
+        ],
+        [
+          "2026-06-01",
+          10000
+        ]
+      ],
+      "current": 21500,
+      "asOf": "2026-12-07",
+      "result": {
+        "kind": "absolute",
+        "pct": 7.5
+      }
+    },
+    {
+      "name": "over a year: XIRR",
+      "trades": [
+        [
+          "2024-12-07",
+          10000
+        ]
+      ],
+      "current": 11200,
+      "asOf": "2026-12-07",
+      "result": {
+        "kind": "xirr",
+        "pct": 5.83
+      }
+    },
+    {
+      "name": "a sale counts as money back",
+      "trades": [
+        [
+          "2026-01-10",
+          10000
+        ],
+        [
+          "2026-09-01",
+          -4000
+        ]
+      ],
+      "current": 7000,
+      "asOf": "2026-12-07",
+      "result": {
+        "kind": "absolute",
+        "pct": 10
+      }
+    },
+    {
+      "name": "trades after today are left out",
+      "trades": [
+        [
+          "2025-01-01",
+          10000
+        ],
+        [
+          "2027-01-01",
+          5000
+        ]
+      ],
+      "current": 12000,
+      "asOf": "2026-12-07",
+      "result": {
+        "kind": "xirr",
+        "pct": 9.9
+      }
+    },
+    {
+      "name": "no buy, no figure",
+      "trades": [
+        [
+          "2025-01-01",
+          -500
+        ]
+      ],
+      "current": 0,
+      "asOf": "2026-12-07",
+      "result": null
+    }
+  ],
+  "indexOn": [
+    {
+      "name": "a trading day",
+      "date": "2024-01-03",
+      "result": 99
+    },
+    {
+      "name": "a holiday takes the close before",
+      "date": "2024-01-06",
+      "result": 102
+    },
+    {
+      "name": "before the series",
+      "date": "2023-12-31",
+      "result": null
+    },
+    {
+      "name": "after the series, no live value",
+      "date": "2024-12-01",
+      "asOf": "2024-12-31",
+      "result": 130
+    },
+    {
+      "name": "after the series, straight line to today",
+      "date": "2024-11-12",
+      "asOf": "2024-11-22",
+      "live": 150,
+      "result": 148.2143
+    }
+  ],
+  "compare": [
+    {
+      "name": "one buy, beating the index",
+      "trades": [
+        [
+          "2024-01-01",
+          1000
+        ]
+      ],
+      "current": 1500,
+      "asOf": "2024-11-02",
+      "result": {
+        "yours": {
+          "kind": "absolute",
+          "pct": 50
+        },
+        "index": {
+          "kind": "absolute",
+          "pct": 30
+        },
+        "indexValue": 1300
+      }
+    },
+    {
+      "name": "a buy, a sale, behind the index",
+      "trades": [
+        [
+          "2024-01-02",
+          2000
+        ],
+        [
+          "2024-03-06",
+          1000
+        ],
+        [
+          "2024-06-04",
+          -1500
+        ]
+      ],
+      "current": 1700,
+      "asOf": "2024-11-02",
+      "result": {
+        "yours": {
+          "kind": "absolute",
+          "pct": 6.67
+        },
+        "index": {
+          "kind": "absolute",
+          "pct": 20.85
+        },
+        "indexValue": 2125.42
+      }
+    },
+    {
+      "name": "a trade before the series",
+      "trades": [
+        [
+          "2023-06-01",
+          1000
+        ]
+      ],
+      "current": 1500,
+      "asOf": "2024-11-02",
+      "result": {
+        "yours": {
+          "kind": "xirr",
+          "pct": 32.92
+        },
+        "index": null,
+        "indexValue": null
+      }
+    },
+    {
+      "name": "with today's live value",
+      "trades": [
+        [
+          "2024-01-01",
+          1000
+        ]
+      ],
+      "current": 1500,
+      "asOf": "2024-11-12",
+      "live": 140,
+      "result": {
+        "yours": {
+          "kind": "absolute",
+          "pct": 50
+        },
+        "index": {
+          "kind": "absolute",
+          "pct": 40
+        },
+        "indexValue": 1400
+      }
+    }
+  ],
+  "monthly": [
+    {
+      "name": "the last four months",
+      "trades": [
+        [
+          "2026-08-15",
+          5000
+        ],
+        [
+          "2026-09-01",
+          5000
+        ],
+        [
+          "2026-09-20",
+          -2500.5
+        ],
+        [
+          "2026-11-30",
+          1000
+        ],
+        [
+          "2026-12-01",
+          1000
+        ],
+        [
+          "2025-12-01",
+          9999
+        ]
+      ],
+      "asOf": "2026-12-07",
+      "months": 4,
+      "result": [
+        {
+          "month": "2026-09",
+          "bought": 5000,
+          "sold": 2500.5
+        },
+        {
+          "month": "2026-10",
+          "bought": 0,
+          "sold": 0
+        },
+        {
+          "month": "2026-11",
+          "bought": 1000,
+          "sold": 0
+        },
+        {
+          "month": "2026-12",
+          "bought": 1000,
+          "sold": 0
+        }
+      ]
+    },
+    {
+      "name": "across a new year",
+      "trades": [
+        [
+          "2025-12-31",
+          100
+        ],
+        [
+          "2026-01-01",
+          200
+        ]
+      ],
+      "asOf": "2026-01-15",
+      "months": 2,
+      "result": [
+        {
+          "month": "2025-12",
+          "bought": 100,
+          "sold": 0
+        },
+        {
+          "month": "2026-01",
+          "bought": 200,
+          "sold": 0
+        }
+      ]
+    }
+  ],
+  "rank": [
+    {
+      "name": "five holdings: three best, two worst",
+      "n": 3,
+      "items": [
+        [
+          "a",
+          "xirr",
+          12.5
+        ],
+        [
+          "b",
+          "xirr",
+          -3
+        ],
+        [
+          "c",
+          "absolute",
+          40
+        ],
+        [
+          "d",
+          "xirr",
+          12.5
+        ],
+        [
+          "e",
+          "xirr",
+          7
+        ]
+      ],
+      "result": {
+        "best": [
+          "c",
+          "a",
+          "d"
+        ],
+        "worst": [
+          "b",
+          "e"
+        ]
+      }
+    },
+    {
+      "name": "one holding is only a best",
+      "n": 3,
+      "items": [
+        [
+          "a",
+          "xirr",
+          5
+        ]
+      ],
+      "result": {
+        "best": [
+          "a"
+        ],
+        "worst": []
+      }
+    },
+    {
+      "name": "eight holdings, three each",
+      "n": 3,
+      "items": [
+        [
+          "a",
+          "xirr",
+          1
+        ],
+        [
+          "b",
+          "xirr",
+          2
+        ],
+        [
+          "c",
+          "xirr",
+          3
+        ],
+        [
+          "d",
+          "xirr",
+          4
+        ],
+        [
+          "e",
+          "xirr",
+          5
+        ],
+        [
+          "f",
+          "xirr",
+          6
+        ],
+        [
+          "g",
+          "xirr",
+          7
+        ],
+        [
+          "h",
+          "xirr",
+          8
+        ]
+      ],
+      "result": {
+        "best": [
+          "h",
+          "g",
+          "f"
+        ],
+        "worst": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    }
+  ]
+}

@@ -96,6 +96,7 @@ class _Fund {
     required this.price,
     required this.ltp,
     required this.lots,
+    required this.txns,
     required this.isin,
   });
   String date;
@@ -104,6 +105,7 @@ class _Fund {
   double price;
   final double? ltp;
   List<HoldingLot>? lots;
+  List<HoldingTxn>? txns;
   final String isin;
 }
 
@@ -162,7 +164,9 @@ List<HoldingImportRow> parseCasLines(List<String> lines) {
 
     // The first transaction's date is when the holding began.
     final first = _firstDateRe.firstMatch(body)?[1];
-    final lots = _purchaseLots(body, periodStart, units, invested);
+    final history = _purchaseLots(body, periodStart, units, invested);
+    final lots = history?.lots;
+    final txns = history?.txns;
 
     final prev = rows[isin];
     if (prev != null) {
@@ -173,6 +177,9 @@ List<HoldingImportRow> parseCasLines(List<String> lines) {
       // Each folio is its own queue; together they are kept only when both are known.
       prev.lots = prev.lots != null && lots != null
           ? [...prev.lots!, ...lots]
+          : null;
+      prev.txns = prev.txns != null && txns != null
+          ? txnsByDate([...prev.txns!, ...txns])
           : null;
       if (first != null &&
           (prev.date.isEmpty || _isoDay(first).compareTo(prev.date) < 0)) {
@@ -187,6 +194,7 @@ List<HoldingImportRow> parseCasLines(List<String> lines) {
       price: invested / units,
       ltp: ltp != 0 ? ltp : null,
       lots: lots,
+      txns: txns,
       isin: isin,
     );
   }
@@ -200,6 +208,7 @@ List<HoldingImportRow> parseCasLines(List<String> lines) {
         ltp: f.ltp,
         isin: f.isin,
         lots: f.lots,
+        txns: f.txns,
       ),
   ];
 }
@@ -232,13 +241,19 @@ final _txRe = RegExp(
 /// began are one lot dated its first day, costed as whatever the statement's
 /// cost value leaves over. Null when the lots don't come back to the closing
 /// balance: a statement read wrong is better left without them.
-List<HoldingLot>? _purchaseLots(
+///
+/// Also every purchase and redemption, in statement order (R6): what XIRR
+/// needs. The opening balance is one purchase on the period's first day, at
+/// the cost the lots worked out for it.
+({List<HoldingLot> lots, List<HoldingTxn>? txns})? _purchaseLots(
   String body,
   String periodStart,
   double closing,
   double cost,
 ) {
   final queue = <_Lot>[];
+  // (day, units, amount): units and amount below zero for a redemption.
+  final txns = <(String, double, double)>[];
   final opening = _num(_openingRe.firstMatch(body)?[1]);
   if (opening > 0) {
     if (periodStart.isEmpty) return null;
@@ -248,10 +263,13 @@ List<HoldingLot>? _purchaseLots(
     final m = _txRe.firstMatch(line);
     if (m == null) continue;
     final units = _signed(m[3]!);
+    final amount = _signed(m[2]!).abs();
     if (units > 0) {
-      queue.add(_Lot(_isoDay(m[1]!), units, _signed(m[2]!).abs() / units));
+      queue.add(_Lot(_isoDay(m[1]!), units, amount / units));
+      txns.add((_isoDay(m[1]!), units, amount));
       continue;
     }
+    txns.add((_isoDay(m[1]!), units, -amount));
     var out = -units;
     while (out > 1e-6 && queue.isNotEmpty) {
       final take = out < queue[0].qty ? out : queue[0].qty;
@@ -274,7 +292,7 @@ List<HoldingLot>? _purchaseLots(
     if (!(left >= 0)) return null;
     opener.cost = left / opener.qty;
   }
-  return [
+  final lots = [
     for (final l in queue)
       HoldingLot(
         date: l.date,
@@ -282,4 +300,27 @@ List<HoldingLot>? _purchaseLots(
         cost: l.cost,
       ),
   ];
+  if (opening > 0) {
+    // Opening units all redeemed since: what they cost is nowhere in the
+    // statement, and a sale with no purchase would make the return look far
+    // better than it was. Keep the lots; the return falls back to them.
+    if (opener == null) return (lots: lots, txns: null);
+    // The opening units at the cost per unit the lots left them.
+    txns.insert(0, (
+      periodStart,
+      opening,
+      (opening * opener.cost * 100).round() / 100,
+    ));
+  }
+  return (
+    lots: lots,
+    txns: [
+      for (final (date, units, amount) in txns)
+        HoldingTxn(
+          date: date,
+          units: (units * 1000).round() / 1000,
+          amount: jsDecimal(amount),
+        ),
+    ],
+  );
 }

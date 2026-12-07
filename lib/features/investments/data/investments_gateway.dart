@@ -126,6 +126,7 @@ class SupabaseInvestmentsGateway implements InvestmentsGateway {
         : <String, dynamic>{},
     savedAt: DateTime.tryParse((r['saved_at'] as String?) ?? ''),
     broker: r['broker'] as String?,
+    mfMode: r['mf_mode'] as String?,
   );
 }
 

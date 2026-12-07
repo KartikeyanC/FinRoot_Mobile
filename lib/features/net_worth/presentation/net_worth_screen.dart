@@ -21,11 +21,16 @@ import '../../workspace/application/workspace_providers.dart';
 import '../application/net_worth_editor_controller.dart';
 import '../application/net_worth_providers.dart';
 import '../domain/net_worth.dart';
+import '../domain/net_worth_shares.dart';
 import 'entry_form_sheet.dart';
+import 'net_worth_open.dart';
 
 /// Net worth (M11) — assets minus liabilities: the rows the person adds, plus
 /// accounts, investments and loans pulled in read-only (the web Net Worth page
 /// does the same). Menu-gated. Online-only (not cached).
+///
+/// R6: an item owned in part counts at your share ("50% of ₹X"); a loan can
+/// be left out (named under liabilities); every row opens its item.
 class NetWorthScreen extends ConsumerWidget {
   const NetWorthScreen({super.key});
 
@@ -50,6 +55,7 @@ class NetWorthScreen extends ConsumerWidget {
     final history = ref.watch(netWorthHistoryProvider);
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? true;
     final hasEntries = all.isNotEmpty;
+    final leftOut = ref.watch(netWorthLoansLeftOutProvider);
 
     return AppPage(
       title: 'Net worth',
@@ -98,6 +104,7 @@ class NetWorthScreen extends ConsumerWidget {
                   total: totals.liabilities,
                   canWrite: canWrite,
                 ),
+                if (leftOut > 0) _LeftOutNote(count: leftOut),
               ],
             ],
           ),
@@ -305,16 +312,14 @@ class _EntryRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tone = entry.isAsset ? Tones.mint(context) : Tones.coral(context);
     final source = entry.source;
+    final hidden = ref.watch(amountsHiddenProvider);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListRow(
         key: ValueKey('nw-${entry.id}'),
-        // A synced row is changed where it comes from.
-        onTap: source != null
-            ? () => context.push(source.route)
-            : canWrite
-            ? () => openNetWorthEntryForm(context, editing: entry)
-            : null,
+        // R6 (#44): a synced row opens its account, holding or loan; a row
+        // entered by hand, its edit sheet (read-only for a viewer).
+        onTap: () => openNetWorthRow(context, ref, entry, canWrite: canWrite),
         leading: ToneTile(icon: _iconForGroup(entry.group), tone: tone),
         title: entry.name,
         subtitle: source == null
@@ -328,19 +333,37 @@ class _EntryRow extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: ref.watch(amountsHiddenProvider)
-                    ? Text(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // R6 (#42): what net worth counts — your share.
+                    if (hidden)
+                      Text(
                         kIncomeMask,
                         style: AppTypography.bodyStrong.copyWith(
                           color: context.palette.ink,
                         ),
                       )
-                    : AmountText(
-                        entry.amount.amount.toDouble(),
-                        currency: entry.amount.currency,
+                    else
+                      AmountText(
+                        entry.counted.amount.toDouble(),
+                        currency: entry.counted.currency,
                         signed: false,
                         color: entry.isAsset ? null : context.finance.expense,
                       ),
+                    if (entry.partlyOwned)
+                      Text(
+                        '${shareLabel(entry.share)}% of '
+                        '${hidden ? kIncomeMask : entry.amount.format()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.caption.copyWith(
+                          color: context.palette.muted,
+                        ),
+                      ),
+                  ],
+                ),
               ),
               if (canWrite && source == null)
                 RowMenu(
@@ -368,6 +391,32 @@ class _EntryRow extends ConsumerWidget {
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// R6 (#43): loans switched off on Debts, so their absence here is no
+/// mystery. Opens Debts, where the switch is.
+class _LeftOutNote extends StatelessWidget {
+  const _LeftOutNote({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        key: const Key('nw-loans-left-out'),
+        style: TextButton.styleFrom(
+          foregroundColor: context.palette.muted,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        ),
+        onPressed: () => context.push('/debts'),
+        icon: const Icon(Icons.visibility_off_outlined, size: 18),
+        label: Text(
+          '$count ${count == 1 ? 'loan' : 'loans'} left out of net worth',
         ),
       ),
     );

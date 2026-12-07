@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 import 'package:uuid/uuid.dart';
 
 import '../../core/error/failure.dart';
@@ -200,6 +201,24 @@ class DebtEditor {
       } on Failure {
         // The debt is right; a stale reminder is only a nudge.
       }
+    }
+    _refresh();
+  }
+
+  /// R6 (Fold parity #43): counts what is left on [debt] in net worth, or
+  /// leaves it out. Only this column is written, so the schedule and its
+  /// reminders stay as they are.
+  Future<void> setCountInNetWorth(Debt debt, {required bool on}) async {
+    final tenantId = _check();
+    try {
+      await _gw.updateDebt(tenantId, debt.id, {'count_in_net_worth': on});
+    } on Failure catch (f) {
+      final cause = f.cause;
+      if (cause is PostgrestException &&
+          isNetWorthSwitchMissing(code: cause.code, message: cause.message)) {
+        throw ValidationFailure(kLoanSwitchNeedsUpdate, cause: cause);
+      }
+      rethrow;
     }
     _refresh();
   }

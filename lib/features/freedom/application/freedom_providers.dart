@@ -116,16 +116,19 @@ final freedomViewProvider = Provider<FreedomView>((ref) {
           currency: r.currency,
         ),
     ],
+    // R6: an item owned in part counts at your share.
     manual: [
       for (final e in entries)
-        if (e.isAsset) (group: e.group, amount: e.amount.amount.toDouble()),
+        if (e.isAsset) (group: e.group, amount: e.counted.amount.toDouble()),
     ],
   );
   final loans = freedomLoans([
     for (final e in entries)
-      if (!e.isAsset) (group: e.group, amount: e.amount.amount.toDouble()),
+      if (!e.isAsset) (group: e.group, amount: e.counted.amount.toDouble()),
+    // R6: a loan left out of net worth is left out here too.
     for (final d in loansList)
-      (group: debtLiabilityGroup(d.category, d.lender), amount: left(d)),
+      if (d.countInNetWorth)
+        (group: debtLiabilityGroup(d.category, d.lender), amount: left(d)),
   ]);
 
   bool waiting(AsyncValue<Object?> v) => v.isLoading && !v.hasValue;

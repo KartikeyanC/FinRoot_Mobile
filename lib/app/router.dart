@@ -353,7 +353,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: _Routes.debts,
         parentNavigatorKey: _rootKey,
-        builder: (_, _) => const DebtsScreen(),
+        // ?debt=<id>: opened from a Net worth row, scrolled to that loan.
+        builder: (_, state) =>
+            DebtsScreen(focusId: state.uri.queryParameters['debt']),
       ),
       GoRoute(
         path: _Routes.cards,

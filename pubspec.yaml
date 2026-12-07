@@ -149,6 +149,9 @@ flutter:
     - assets/brand/logo.png
     # The example holdings sheet Import shares (also served by the web app).
     - assets/samples/finroot-holdings-example.xlsx
+    # The Nifty 50's daily closes, for "your return vs the index" (R6). The
+    # web ships the same file; scripts/nifty50-history.mjs there writes both.
+    - assets/data/nifty50_closes.json
 
   # To add assets to your application, add an assets section, like this:
   # assets:

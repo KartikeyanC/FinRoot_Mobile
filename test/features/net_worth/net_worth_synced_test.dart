@@ -3,6 +3,7 @@ import 'package:finroot_mobile/core/money/money.dart';
 import 'package:finroot_mobile/features/accounts/domain/account.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/investments/domain/investment.dart';
+import 'package:finroot_mobile/features/investments/domain/stock_lots.dart';
 import 'package:finroot_mobile/features/net_worth/domain/net_worth.dart';
 import 'package:finroot_mobile/features/net_worth/domain/net_worth_synced.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,8 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 // netWorthDebts.ts), so both apps record the same daily snapshot.
 Money inr(String v) => Money.parse(v);
 
-Debt debt({String category = 'Other', String lender = 'HDFC'}) => Debt.fromRow({
-  'id': 'd1',
+Debt debt({
+  String category = 'Other',
+  String lender = 'HDFC',
+  String id = 'd1',
+  Object? counted = 'absent',
+}) => Debt.fromRow({
+  'id': id,
+  if (counted != 'absent') 'count_in_net_worth': counted,
   'lender': lender,
   'category': category,
   'currency': 'INR',
@@ -107,5 +114,113 @@ void main() {
     expect(debtLiabilityGroup('Shopping', 'Rahul'), 'personal_loan');
     expect(accountAssetGroup('investment'), 'stocks');
     expect(accountAssetGroup('other'), 'other_asset');
+  });
+
+  group('R6: loans left out of net worth (#43)', () {
+    test('a missing or null column counts; only false leaves it out', () {
+      expect(debt().countInNetWorth, isTrue);
+      expect(debt(counted: null).countInNetWorth, isTrue);
+      expect(debt(counted: true).countInNetWorth, isTrue);
+      expect(debt(counted: false).countInNetWorth, isFalse);
+    });
+
+    test('a left-out loan is no liability, anywhere', () {
+      final loans = [
+        debt(lender: 'SBI'),
+        debt(id: 'd2', lender: 'Dad', counted: false),
+      ];
+      final rows = syncedNetWorth(
+        accounts: const [],
+        balances: const {},
+        investments: const [],
+        debts: loans,
+      );
+      expect([for (final r in rows) r.sourceId], ['d1']);
+      expect(NetWorthTotals.of(rows).liabilities, inr('20000'));
+      // Home and Freedom subtract the same figure.
+      expect(netWorthLoanTotal(loans), 20000);
+      expect(loansLeftOut(loans), 1);
+      expect(loansLeftOut([debt()]), 0);
+    });
+
+    test('the database has no switch yet', () {
+      expect(
+        isNetWorthSwitchMissing(
+          code: 'PGRST204',
+          message:
+              "Could not find the 'count_in_net_worth' column of 'debts' in "
+              'the schema cache',
+        ),
+        isTrue,
+      );
+      expect(
+        isNetWorthSwitchMissing(
+          code: '42703',
+          message: 'column "count_in_net_worth" does not exist',
+        ),
+        isTrue,
+      );
+      expect(
+        isNetWorthSwitchMissing(code: '42501', message: 'count_in_net_worth'),
+        isFalse,
+      );
+    });
+  });
+
+  group('R6: a row opens its item (#44)', () {
+    test('synced rows keep the id of what they came from', () {
+      final rows = syncedNetWorth(
+        accounts: const [
+          AccountEntity(id: 'a1', name: 'HDFC Savings', type: 'bank'),
+        ],
+        balances: {'a1': inr('52000')},
+        investments: const [
+          InvestmentRecord(
+            id: 'i1',
+            asset: 'gold',
+            currency: 'INR',
+            fields: {},
+            derived: {'currentValue': 5000},
+          ),
+        ],
+        debts: [debt()],
+      );
+      expect(
+        [for (final r in rows) (r.source, r.sourceId)],
+        [
+          (NetWorthSource.account, 'a1'),
+          (NetWorthSource.investment, 'i1'),
+          (NetWorthSource.debt, 'd1'),
+        ],
+      );
+    });
+
+    test('a loan opens Debts scrolled to it', () {
+      expect(debtFocusRoute('d1'), '/debts?debt=d1');
+      expect(debtFocusRoute('a b'), '/debts?debt=a+b');
+    });
+
+    test('a holding opens as the Investments list shows it', () {
+      InvestmentRecord buy(String id, String asset) => InvestmentRecord(
+        id: id,
+        asset: asset,
+        currency: 'INR',
+        fields: const {'name': 'ITC', 'quantity': 10, 'buyPrice': 400},
+        derived: const {'currentValue': 4400},
+      );
+      final records = [
+        buy('s1', 'stocks'),
+        buy('s2', 'stocks'),
+        buy('g1', 'gold'),
+      ];
+      final grouped = holdingItemFor(records, 's2');
+      expect(grouped, isA<GroupedHolding>());
+      expect([
+        for (final l in (grouped! as GroupedHolding).group.lots) l.record.id,
+      ], unorderedEquals(['s1', 's2']));
+      final single = holdingItemFor(records, 'g1');
+      expect((single! as SingleHolding).record.id, 'g1');
+      expect(holdingItemFor(records, 'gone'), isNull);
+    });
   });
 }

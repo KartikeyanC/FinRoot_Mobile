@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:decimal/decimal.dart';
 import 'package:finroot_mobile/features/import/domain/holdings_import.dart';
 import 'package:finroot_mobile/features/import/domain/import_rows.dart';
 import 'package:finroot_mobile/features/import/domain/pdf_statement.dart';
@@ -192,6 +193,127 @@ void main() {
     });
   });
 
+  group('every buy and sale of the open position, for XIRR (R6)', () {
+    HoldingImportRow trade(
+      String date,
+      double qty,
+      double price, {
+      bool sell = false,
+    }) => HoldingImportRow(
+      asset: 'ITC',
+      quantity: qty,
+      price: price,
+      date: date,
+      sell: sell,
+      exchange: 'NSE',
+    );
+    // Each trade as (day, units, amount as saved).
+    List<(String, double, String)>? trades(ImportedHolding h) => h.txns == null
+        ? null
+        : [for (final t in h.txns!) (t.date, t.units, '${t.amount}')];
+    Map<String, dynamic> fieldsOf(ImportedHolding h) =>
+        holdingToInvestmentRow(
+              h,
+              tenantId: 't1',
+              now: '2026-11-04T00:00:00Z',
+            )['fields']
+            as Map<String, dynamic>;
+
+    test('a sale is what it brought in, below zero; oldest first', () {
+      final h = rowsToHoldings([
+        trade('2024-05-02', 10, 420),
+        trade('2024-04-15', 10, 400),
+        trade('2024-06-01', 15, 450, sell: true),
+      ]).single;
+      expect(trades(h), [
+        ('2024-04-15', 10.0, '4000'),
+        ('2024-05-02', 10.0, '4200'),
+        ('2024-06-01', -15.0, '-6750'),
+      ]);
+      // The web's JSON.stringify, character for character.
+      expect(
+        fieldsOf(h)['_txns'],
+        '[["2024-04-15",10,4000],["2024-05-02",10,4200],["2024-06-01",-15,-6750]]',
+      );
+    });
+
+    test('a position sold to nothing starts its history again', () {
+      final h = rowsToHoldings([
+        trade('2024-01-10', 2, 1500),
+        trade('2024-02-10', 2, 1600, sell: true),
+        trade('2024-03-10', 1, 1700),
+      ]).single;
+      expect(trades(h), [('2024-03-10', 1.0, '1700')]);
+    });
+
+    test('amounts to the paisa, rounded half up as the web rounds', () {
+      final h = rowsToHoldings([
+        trade('2024-01-02', 3, 10.111),
+        trade('2024-02-02', 1, 10.125, sell: true),
+      ]).single;
+      expect(trades(h), [
+        ('2024-01-02', 3.0, '30.33'),
+        ('2024-02-02', -1.0, '-10.13'),
+      ]);
+      expect(
+        fieldsOf(h)['_txns'],
+        '[["2024-01-02",3,30.33],["2024-02-02",-1,-10.13]]',
+      );
+    });
+
+    test(
+      'a row that lists its own trades (a CAS) brings them, not one buy',
+      () {
+        final h = rowsToHoldings([
+          HoldingImportRow(
+            asset: 'Some Flexi Cap Fund',
+            quantity: 3,
+            price: 100,
+            date: '2024-01-05',
+            isin: 'INF000X01AB1',
+            txns: [
+              HoldingTxn(
+                date: '2024-03-01',
+                units: 1,
+                amount: Decimal.parse('100.5'),
+              ),
+              HoldingTxn(
+                date: '2024-01-05',
+                units: 2,
+                amount: Decimal.parse('199.5'),
+              ),
+            ],
+          ),
+        ]).single;
+        expect(trades(h), [
+          ('2024-01-05', 2.0, '199.5'),
+          ('2024-03-01', 1.0, '100.5'),
+        ]);
+        expect(
+          fieldsOf(h)['_txns'],
+          '[["2024-01-05",2,199.5],["2024-03-01",1,100.5]]',
+        );
+      },
+    );
+
+    test('no history when a date is missing or not yyyy-mm-dd', () {
+      final undated = rowsToHoldings([
+        const HoldingImportRow(asset: 'ITC', quantity: 10, price: 400),
+      ]).single;
+      expect(undated.lots, isNull);
+      expect(undated.txns, isNull);
+      expect(fieldsOf(undated).containsKey('_lots'), isFalse);
+      expect(fieldsOf(undated).containsKey('_txns'), isFalse);
+
+      final mixed = rowsToHoldings([
+        trade('2024-04-15', 10, 400),
+        trade('02/05/2024', 5, 420),
+      ]).single;
+      expect(mixed.txns, isNull);
+      expect(fieldsOf(mixed).containsKey('_txns'), isFalse);
+    });
+  });
+
   group('saved exactly as the web saves it', () {
     test('stableUuid matches the web byte for byte', () {
       expect(
@@ -270,6 +392,7 @@ void main() {
         'buy': '400.5',
         'buy_date': '2024-01-02',
         '_lots': '[["2024-01-02",10,400.5]]',
+        '_txns': '[["2024-01-02",10,4005]]',
         '_import': '1',
       });
       expect(recs[2]['tenant_id'], 't-1');

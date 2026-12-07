@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -12,17 +15,72 @@ import 'debt_editor.dart';
 import 'debt_form_sheet.dart';
 import 'debts.dart';
 import 'emi_schedule_sheet.dart';
+import 'net_worth_switch.dart';
 
 final _due = DateFormat('d MMM yyyy');
 
 /// Debts / EMIs — the web dashboard's Debts page on the phone: what's paid,
 /// what's left, the next instalment and "Mark paid"; add a debt with the +
-/// button, tap one to edit or delete it.
-class DebtsScreen extends ConsumerWidget {
-  const DebtsScreen({super.key});
+/// button, tap one to edit or delete it. Each loan has a "Count in net
+/// worth" switch (R6).
+///
+/// Opened from a Net worth row with [focusId] (`/debts?debt=<id>`), it
+/// scrolls to that loan and rings it for a moment.
+class DebtsScreen extends ConsumerStatefulWidget {
+  const DebtsScreen({super.key, this.focusId});
+
+  /// The loan to scroll to and ring.
+  final String? focusId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DebtsScreen> createState() => _DebtsScreenState();
+}
+
+class _DebtsScreenState extends ConsumerState<DebtsScreen> {
+  final _focusKey = GlobalKey();
+  String? _pending;
+  String? _ringed;
+  Timer? _ringTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _pending = widget.focusId;
+  }
+
+  @override
+  void dispose() {
+    _ringTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Once the loan is on screen: scroll to it, ring it, and let it go.
+  void _focus(List<Debt> list) {
+    final id = _pending;
+    if (id == null || !list.any((d) => d.id == id)) return;
+    _pending = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _ringed = id);
+      final target = _focusKey.currentContext;
+      if (target != null) {
+        unawaited(
+          Scrollable.ensureVisible(
+            target,
+            alignment: 0.3,
+            duration: const Duration(milliseconds: 300),
+          ),
+        );
+      }
+      _ringTimer?.cancel();
+      _ringTimer = Timer(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _ringed = null);
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final debts = ref.watch(debtsProvider);
     final canWrite = ref.watch(currentRoleProvider)?.canWrite ?? false;
     final hasAny = debts.value?.isNotEmpty ?? false;
@@ -55,10 +113,15 @@ class DebtsScreen extends ConsumerWidget {
                     : null,
               );
             }
+            _focus(list);
             final open = list.where((d) => !d.isClosed).toList();
             final owed = open.fold<double>(0, (s, d) => s + d.remaining);
             final monthly = open.fold<double>(0, (s, d) => s + d.monthly);
             return ListView(
+              // Every card laid out while one is to be scrolled to.
+              scrollCacheExtent: widget.focusId == null
+                  ? null
+                  : const ScrollCacheExtent.pixels(100000),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.screenGutter,
                 AppSpacing.xs,
@@ -83,7 +146,11 @@ class DebtsScreen extends ConsumerWidget {
                   ),
                 ),
                 for (final d in list) ...[
-                  _DebtCard(d),
+                  _DebtCard(
+                    d,
+                    key: d.id == widget.focusId ? _focusKey : null,
+                    ringed: d.id == _ringed,
+                  ),
                   const SizedBox(height: AppSpacing.sm),
                 ],
               ],
@@ -96,8 +163,11 @@ class DebtsScreen extends ConsumerWidget {
 }
 
 class _DebtCard extends ConsumerWidget {
-  const _DebtCard(this.debt);
+  const _DebtCard(this.debt, {super.key, this.ringed = false});
   final Debt debt;
+
+  /// Opened from its Net worth row: ringed for a moment.
+  final bool ringed;
 
   Future<void> _markPaid(
     BuildContext context,
@@ -158,7 +228,7 @@ class _DebtCard extends ConsumerWidget {
         ? Tones.coral(context)
         : Tones.sky(context);
 
-    return AppCard(
+    final card = AppCard(
       onTap: canWrite ? () => openDebtForm(context, editing: debt) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,8 +351,20 @@ class _DebtCard extends ConsumerWidget {
               ),
             ),
           ],
+          CountInNetWorthSwitch(debt: debt, canWrite: canWrite),
         ],
       ),
+    );
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: AppRadius.card,
+        border: Border.all(
+          color: ringed ? palette.accent : Colors.transparent,
+          width: 2,
+        ),
+      ),
+      child: card,
     );
   }
 }

@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account.dart';
 import '../../debts/debts.dart';
 import '../../investments/domain/investment.dart';
+import '../../investments/domain/stock_lots.dart';
 import 'net_worth.dart';
 
 /// Net worth rows that come from elsewhere in the app, read-only here — the
@@ -10,9 +13,12 @@ import 'net_worth.dart';
 ///
 ///  * every account except credit cards, at its live balance;
 ///  * every investment, at its current value;
-///  * every loan, at what is left to pay (total minus the EMIs marked paid).
+///  * every loan, at what is left to pay (total minus the EMIs marked paid),
+///    unless it is left out of net worth (R6, `Debt.countInNetWorth`).
 ///
-/// Zero amounts are left out.
+/// Zero amounts are left out. Each row keeps the id of what it came from
+/// ([NetWorthEntry.sourceId]), so tapping it opens that account, holding or
+/// loan.
 
 /// Web `accountAssetGroup`.
 String accountAssetGroup(String type) => switch (type) {
@@ -49,6 +55,7 @@ List<NetWorthEntry> syncedNetWorth({
           name: a.name.trim().isEmpty ? 'Account' : a.name,
           amount: m,
           source: NetWorthSource.account,
+          sourceId: a.id,
         ),
   for (final r in investments)
     if (r.current case final m when !m.isZero)
@@ -63,9 +70,10 @@ List<NetWorthEntry> syncedNetWorth({
         name: r.name,
         amount: m,
         source: NetWorthSource.investment,
+        sourceId: r.id,
       ),
   for (final d in debts)
-    if (d.remaining > 0)
+    if (d.countInNetWorth && d.remaining > 0)
       NetWorthEntry(
         id: 'synced:debt:${d.id}',
         kind: 'liability',
@@ -76,5 +84,38 @@ List<NetWorthEntry> syncedNetWorth({
           d.currency,
         ),
         source: NetWorthSource.debt,
+        sourceId: d.id,
       ),
 ];
+
+/// What is left to pay on the loans that count in net worth — web
+/// `netWorthLoanTotal`. Every place that adds up net worth subtracts this, so
+/// they all agree.
+double netWorthLoanTotal(Iterable<Debt> debts) => debts.fold(
+  0,
+  (s, d) => d.countInNetWorth ? s + math.max(0, d.remaining) : s,
+);
+
+/// How many loans are left out of net worth.
+int loansLeftOut(Iterable<Debt> debts) =>
+    debts.where((d) => !d.countInNetWorth).length;
+
+/// R6 (Fold parity #44): the Debts screen, scrolled to one loan.
+String debtFocusRoute(String debtId) =>
+    '/debts?debt=${Uri.encodeQueryComponent(debtId)}';
+
+/// The holding a synced investment row opens: the stock group the record
+/// sits in when it was bought more than once, else the record itself — as
+/// the Investments list shows it. Null when it is not there any more.
+PortfolioItem? holdingItemFor(List<InvestmentRecord> records, String recordId) {
+  for (final item in groupPortfolio(records)) {
+    final found = switch (item) {
+      SingleHolding(:final record) => record.id == recordId,
+      GroupedHolding(:final group) => group.lots.any(
+        (l) => l.record.id == recordId,
+      ),
+    };
+    if (found) return item;
+  }
+  return null;
+}

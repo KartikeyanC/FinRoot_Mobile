@@ -44,6 +44,11 @@ void main() {
   group('parseCasLines', () {
     final rows = parseCasLines(_cas);
 
+    // Each trade as (day, units, amount as saved).
+    List<(String, double, String)>? trades(HoldingImportRow r) => r.txns == null
+        ? null
+        : [for (final t in r.txns!) (t.date, t.units, '${t.amount}')];
+
     test('one row per fund still held; a fully redeemed one is left out', () {
       expect(rows.map((r) => r.isin), ['INF179K01UT0', 'INF846K01EW2']);
     });
@@ -129,6 +134,73 @@ void main() {
       expect(kept.lots![1].cost, 100);
     });
 
+    test('keeps every purchase and redemption, for XIRR (R6)', () {
+      expect(trades(rows[0]), [
+        ('2024-04-15', 40.123, '50000'),
+        ('2025-01-10', 80.222, '100000'),
+      ]);
+
+      final partly = parseCasLines([
+        '01-Apr-2024 To 31-Oct-2026',
+        'P1 - Some Flexi Cap Fund - Direct Growth - ISIN: INF000X01AB1',
+        'Opening Unit Balance: 10.000',
+        '05-May-2024 Purchase 2,000.00 20.000 100.00 30.000',
+        '06-Jun-2025 Redemption (600.00) (5.000) 120.00 25.000',
+        'Closing Unit Balance: 25.000 NAV on 31-Oct-2026: INR 150.00 Total Cost Value: 2,400.00',
+      ]).single;
+      // The 5 opening units left cost 400 between them: 80 a unit, 800 for all 10.
+      expect(trades(partly), [
+        ('2024-04-01', 10.0, '800'),
+        ('2024-05-05', 20.0, '2000'),
+        ('2025-06-06', -5.0, '-600'),
+      ]);
+    });
+
+    test('no history when the opening units were all redeemed (their cost is unknown)', () {
+      final r = parseCasLines([
+        '01-Apr-2024 To 31-Oct-2026',
+        'P1 - Some Flexi Cap Fund - Direct Growth - ISIN: INF000X01AB1',
+        'Opening Unit Balance: 10.000',
+        '05-May-2024 Purchase 2,000.00 20.000 100.00 30.000',
+        '06-Jun-2025 Redemption (1,800.00) (15.000) 120.00 15.000',
+        'Closing Unit Balance: 15.000 NAV on 31-Oct-2026: INR 150.00 Total Cost Value: 1,500.00',
+      ]).single;
+      expect(r.lots, hasLength(1));
+      expect(r.txns, isNull);
+    });
+
+    test('two folios of one fund: their trades together, oldest first', () {
+      List<String> folio(String closing, List<String> trades) => [
+        'Folio No: 2222 / 1   PAN: ABCDE1234F',
+        'H03 - HDFC Flexi Cap Fund - Direct Plan - Growth Option - ISIN: INF179K01UT0(Advisor: DIRECT)',
+        'Opening Unit Balance: 0.000',
+        ...trades,
+        'Closing Unit Balance: $closing NAV on 31-Oct-2026: INR 1,800.50 Total Cost Value: 3,703.50',
+      ];
+      const buys = [
+        '01-Jun-2024 Purchase - via Internet 2,469.00 2.000 1,234.50 2.000',
+        '10-Jan-2025 Purchase - via Internet 1,234.50 1.000 1,234.50 3.000',
+      ];
+      final twice = parseCasLines([
+        ..._cas.sublist(0, 9),
+        ...folio('3.000', buys),
+      ]).single;
+      // On one day, the first folio's trade stays first.
+      expect(trades(twice), [
+        ('2024-04-15', 40.123, '50000'),
+        ('2024-06-01', 2.0, '2469'),
+        ('2025-01-10', 80.222, '100000'),
+        ('2025-01-10', 1.0, '1234.5'),
+      ]);
+
+      // A folio whose history doesn't add up leaves the fund without one.
+      final unread = parseCasLines([
+        ..._cas.sublist(0, 9),
+        ...folio('4.000', buys),
+      ]).single;
+      expect(unread.txns, isNull);
+    });
+
     test("no lots when they don't add up to the closing balance", () {
       final r = parseCasLines([
         'P1 - Some Flexi Cap Fund - Direct Growth - ISIN: INF000X01AB1',
@@ -136,6 +208,7 @@ void main() {
         'Closing Unit Balance: 25.000 NAV on 31-Oct-2026: INR 150.00 Total Cost Value: 2,500.00',
       ]).first;
       expect(r.lots, isNull);
+      expect(r.txns, isNull);
     });
 
     test('becomes mutual-fund holdings in Investments', () {
@@ -155,6 +228,15 @@ void main() {
       expect(jsonDecode(fields['_lots'] as String), [
         ['2024-04-15', 40.123, 1246.1680],
         ['2025-01-10', 80.222, 1246.5408],
+      ]);
+      // The web's JSON.stringify, character for character.
+      expect(
+        fields['_txns'],
+        '[["2024-04-15",40.123,50000],["2025-01-10",80.222,100000]]',
+      );
+      expect(jsonDecode(fields['_txns'] as String), [
+        ['2024-04-15', 40.123, 50000],
+        ['2025-01-10', 80.222, 100000],
       ]);
     });
   });

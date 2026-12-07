@@ -10,10 +10,13 @@ import '../../price_alerts/presentation/price_alerts_screen.dart'
     show openHoldingAlerts, openPriceAlertSheet;
 import '../../privacy/investment_privacy.dart';
 import '../application/investments_providers.dart';
+import '../application/returns_providers.dart';
 import '../domain/dividend_links.dart';
 import '../domain/holding_accounts.dart';
 import '../domain/holding_figures.dart';
+import '../domain/holding_returns.dart';
 import '../domain/investment.dart';
+import '../domain/returns.dart';
 import '../domain/stock_lots.dart';
 
 final _date = DateFormat('d MMM yyyy');
@@ -79,6 +82,23 @@ class _HoldingSheet extends ConsumerWidget {
     final held = several
         ? accountsIn(h.lots.map((l) => l.record))
         : const <String>[];
+    // R6: its return since the first buy, against the same money in the
+    // Nifty 50 on the same days.
+    final asOf = todayInIndia();
+    final ret = itemReturn(item, prices, asOf);
+    final series = ref.watch(nifty50SeriesProvider).value;
+    final versus = ret?.figure == null || series == null
+        ? null
+        : compareWithIndex(
+            ret!.trades,
+            ret.current,
+            series,
+            asOf,
+            live: ref.watch(nifty50LiveProvider).value,
+          ).index;
+    Color tone(ReturnFigure? f) => f == null
+        ? palette.muted
+        : (f.pct >= 0 ? context.finance.income : context.finance.expense);
 
     void closeThen(VoidCallback action) {
       Navigator.of(context).pop();
@@ -111,7 +131,10 @@ class _HoldingSheet extends ConsumerWidget {
                 children: [
                   _StatRow(
                     left: ('Qty.', h.qty > 0 ? m(qtyLabel(h.qty)) : '—'),
-                    right: ('Avg. price', h.avgPrice > 0 ? amt(h.avgPrice) : '—'),
+                    right: (
+                      'Avg. price',
+                      h.avgPrice > 0 ? amt(h.avgPrice) : '—',
+                    ),
                   ),
                   _StatRow(
                     left: ('LTP', h.ltp == null ? '—' : amt(h.ltp!)),
@@ -122,6 +145,19 @@ class _HoldingSheet extends ConsumerWidget {
                     left: ('Invested', amt(h.invested)),
                     right: ('Total', amt(h.current)),
                   ),
+                  if (ret?.figure case final f?)
+                    _StatRow(
+                      key: const Key('holding-xirr'),
+                      left: (
+                        f.kind == ReturnKind.xirr
+                            ? (ret!.estimated ? 'XIRR (estimated)' : 'XIRR')
+                            : 'Since first buy',
+                        f.text,
+                      ),
+                      leftColor: tone(f),
+                      right: ('Nifty 50, same days', versus?.text ?? '—'),
+                      rightColor: tone(versus),
+                    ),
                   Divider(height: AppSpacing.xl, color: palette.line),
                   Row(
                     children: [
@@ -173,9 +209,9 @@ class _HoldingSheet extends ConsumerWidget {
               _DividendsLink(
                 total: stockKeyOf(h.record) == null
                     ? null
-                    : ref
-                          .watch(holdingDividendsProvider)
-                          .value?[stockKeyOf(h.record)],
+                    : ref.watch(holdingDividendsProvider).value?[stockKeyOf(
+                        h.record,
+                      )],
                 onTap: () => closeThen(open),
                 mask: m,
               ),
@@ -231,9 +267,8 @@ class _HoldingSheet extends ConsumerWidget {
                       ),
                       icon: const Icon(Icons.delete_outline_rounded),
                       label: const Text('Delete'),
-                      onPressed: () => closeThen(
-                        () => onDelete(h.record, '"${h.name}"'),
-                      ),
+                      onPressed: () =>
+                          closeThen(() => onDelete(h.record, '"${h.name}"')),
                     ),
                   ),
                 ],
@@ -285,9 +320,7 @@ class _HeldInRow extends StatelessWidget {
                     Text(
                       '${mask(qtyLabel(qty))} × '
                       '${mask(plainAmount(invested / qty, currency))}',
-                      style: AppTypography.label.copyWith(
-                        color: palette.muted,
-                      ),
+                      style: AppTypography.label.copyWith(color: palette.muted),
                     ),
                 ],
               ),
@@ -352,10 +385,17 @@ class _DividendsLink extends StatelessWidget {
 /// Two label-over-value cells side by side; the right one ends on the
 /// card's right edge so the figures line up down the card.
 class _StatRow extends StatelessWidget {
-  const _StatRow({required this.left, required this.right, this.rightColor});
+  const _StatRow({
+    super.key,
+    required this.left,
+    required this.right,
+    this.leftColor,
+    this.rightColor,
+  });
 
   final (String, String) left;
   final (String, String) right;
+  final Color? leftColor;
   final Color? rightColor;
 
   @override
@@ -386,7 +426,7 @@ class _StatRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          cell(left, CrossAxisAlignment.start, null),
+          cell(left, CrossAxisAlignment.start, leftColor),
           const SizedBox(width: AppSpacing.md),
           cell(right, CrossAxisAlignment.end, rightColor),
         ],

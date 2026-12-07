@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../accounts/application/accounts_providers.dart';
@@ -9,6 +7,7 @@ import '../../insights/application/insights_providers.dart';
 import '../../insights/domain/insight.dart';
 import '../../investments/application/investments_providers.dart';
 import '../../investments/domain/live_price.dart';
+import '../../net_worth/domain/net_worth_synced.dart';
 import '../../recurring/application/recurring_providers.dart';
 import '../../recurring/domain/recurring_item.dart';
 import '../../summary/application/summary_providers.dart';
@@ -93,10 +92,9 @@ final homeWealthProvider = Provider<HomeWealth>((ref) {
   final rate = savingsRate(income, expense);
   final invCurrent = portfolio.current.amount.toDouble();
   final assets = cash + invCurrent;
-  final liabilities = debts.fold<double>(
-    0,
-    (s, d) => s + math.max(0, d.remaining),
-  );
+  // R6: a loan left out of net worth is left out here too (web
+  // netWorthLoanTotal).
+  final liabilities = netWorthLoanTotal(debts);
   final series = summary.monthlySeries.length > 6
       ? summary.monthlySeries.sublist(summary.monthlySeries.length - 6)
       : summary.monthlySeries;

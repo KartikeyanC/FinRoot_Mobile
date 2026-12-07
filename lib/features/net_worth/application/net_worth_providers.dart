@@ -6,7 +6,9 @@ import '../../investments/application/investments_providers.dart';
 import '../../privacy/investment_privacy.dart';
 import '../../workspace/application/workspace_providers.dart';
 import '../data/net_worth_gateway.dart';
+import '../data/net_worth_values_gateway.dart';
 import '../domain/net_worth.dart';
+import '../domain/net_worth_shares.dart';
 import '../domain/net_worth_synced.dart';
 
 final netWorthEntriesProvider = FutureProvider<List<NetWorthEntry>>((
@@ -39,6 +41,31 @@ final netWorthAllEntriesProvider = Provider<List<NetWorthEntry>>((ref) {
 final netWorthTotalsProvider = Provider<NetWorthTotals>((ref) {
   return NetWorthTotals.of(ref.watch(netWorthAllEntriesProvider));
 }, name: 'netWorthTotals');
+
+/// R6 (#43): how many loans are left out of net worth (shown under
+/// liabilities, so a missing loan is never a mystery).
+final netWorthLoansLeftOutProvider = Provider<int>(
+  (ref) => loansLeftOut(ref.watch(debtsProvider).value ?? const []),
+  name: 'netWorthLoansLeftOut',
+);
+
+/// R6 (#42): a manual item's value over time, newest first. [missing] while
+/// the database has no history table yet.
+typedef EntryValues = ({bool missing, List<EntryValue> values});
+
+final netWorthEntryValuesProvider = FutureProvider.autoDispose
+    .family<EntryValues, String>((ref, entryId) async {
+      final tenantId = ref.watch(currentTenantIdProvider);
+      if (tenantId == null) return (missing: false, values: <EntryValue>[]);
+      try {
+        final values = await ref
+            .watch(netWorthValuesGatewayProvider)
+            .list(tenantId, entryId);
+        return (missing: false, values: values);
+      } on NetWorthValuesMissing {
+        return (missing: true, values: <EntryValue>[]);
+      }
+    }, name: 'netWorthEntryValues');
 
 /// The trend from `net_worth_snapshots`. Also records today's figures once —
 /// so history accumulates just by opening the screen (web `useNetWorthHistory`).

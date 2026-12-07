@@ -6,6 +6,7 @@ import '../../../design/design.dart';
 import '../../accounts/presentation/wealth_kit.dart';
 import '../../privacy/income_privacy.dart' show kIncomeMask;
 import '../../privacy/investment_privacy.dart';
+import '../application/holdings_view.dart';
 import '../application/investment_editor_controller.dart';
 import '../application/investments_providers.dart';
 import '../domain/holding_accounts.dart';
@@ -13,7 +14,9 @@ import '../domain/holding_figures.dart';
 import '../domain/investment.dart';
 import '../domain/stock_lots.dart';
 import 'account_shares.dart';
+import 'holding_cards.dart';
 import 'holding_row.dart';
+import 'returns_card.dart';
 
 /// The holdings, split by type so stocks and mutual funds never blur
 /// together:
@@ -202,8 +205,11 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
     }
 
     // Long-press starts selecting too, but nothing on screen says so.
+    // Cards (R6) are for looking; ticking rows happens in the list.
+    final view = ref.watch(holdingsViewProvider);
+    final cards = view == HoldingsView.cards && !_selection.active;
     final showSelect =
-        widget.canWrite && !_selection.active && shown.isNotEmpty;
+        widget.canWrite && !_selection.active && shown.isNotEmpty && !cards;
 
     // Tab 0 is All, then one per type, in the same order as the tab row.
     final index = asset == null
@@ -233,6 +239,11 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
               style: AppTypography.body.copyWith(color: context.palette.muted),
             ),
           )
+        else if (cards)
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.screenGutter),
+            child: HoldingCards(items: shown, canWrite: widget.canWrite),
+          )
         else if (asset == null && types.length > 1)
           for (final t in types.where((t) => t.count > 0)) ...[
             _TypeHeader(
@@ -250,6 +261,17 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
           ]
         else
           for (final i in shown) ...[row(i), line],
+        // R6: the return on what is shown, against the Nifty 50 — after
+        // the holdings, which stay first.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screenGutter,
+            AppSpacing.lg,
+            AppSpacing.screenGutter,
+            AppSpacing.lg,
+          ),
+          child: ReturnsCard(items: shown),
+        ),
       ],
     );
 
@@ -276,7 +298,8 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
                 const SizedBox(height: AppSpacing.md),
               ] else
                 ?widget.header,
-              if (types.length > 1 || showSelect) ...[
+              if (types.length > 1 ||
+                  (!_selection.active && shown.isNotEmpty)) ...[
                 Row(
                   children: [
                     Expanded(
@@ -295,6 +318,22 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
                         onPressed: _selection.begin,
                         icon: const Icon(Icons.checklist_rounded, size: 20),
                         label: const Text('Select'),
+                      ),
+                    if (!_selection.active && shown.isNotEmpty)
+                      IconButton(
+                        key: const Key('holdings-view'),
+                        tooltip: cards ? 'Show as a list' : 'Show as cards',
+                        onPressed: () => ref
+                            .read(holdingsViewProvider.notifier)
+                            .set(
+                              cards ? HoldingsView.list : HoldingsView.cards,
+                            ),
+                        icon: Icon(
+                          cards
+                              ? Icons.view_list_rounded
+                              : Icons.grid_view_rounded,
+                          size: 20,
+                        ),
                       ),
                   ],
                 ),

@@ -55,6 +55,7 @@ class Debt {
     required this.installments,
     this.notes,
     this.firstDue,
+    this.countInNetWorth = true,
   });
 
   factory Debt.fromRow(Map<String, dynamic> r) => Debt(
@@ -67,6 +68,8 @@ class Debt {
     duration: (r['duration'] as num?)?.toInt() ?? 0,
     notes: r['notes'] as String?,
     firstDue: asDate(r['first_due_date']),
+    // R6: missing (an older database) or null counts, as before.
+    countInNetWorth: r['count_in_net_worth'] != false,
     installments: [
       for (final i in (r['installments'] as List<dynamic>? ?? const []))
         if (i is Map) DebtInstallment.fromJson(Map<String, dynamic>.from(i)),
@@ -87,6 +90,11 @@ class Debt {
   final DateTime? firstDue;
   final List<DebtInstallment> installments;
 
+  /// R6 (Fold parity #43): false = the loan stays in Debts (EMIs, reminders)
+  /// but net worth, Home and Freedom leave what is left on it out — a loan a
+  /// parent is paying, or one already netted off a property's value.
+  final bool countInNetWorth;
+
   // Same arithmetic as the web's `debtSummary`.
   double get paidAmount =>
       installments.where((i) => i.paid).fold(0, (s, i) => s + i.amount);
@@ -105,6 +113,16 @@ class Debt {
     return null;
   }
 }
+
+const kLoanSwitchNeedsUpdate =
+    "Leaving a loan out of net worth needs this month's database update. "
+    'Every loan still counts.';
+
+/// The database has no `debts.count_in_net_worth` yet (R6 migration not
+/// applied): PostgREST PGRST204 or Postgres 42703, naming the column.
+bool isNetWorthSwitchMissing({String? code, String? message}) =>
+    (code == 'PGRST204' || code == '42703') &&
+    RegExp('count_in_net_worth', caseSensitive: false).hasMatch(message ?? '');
 
 /// [debt]'s installments JSON with [month] marked paid at [now].
 List<Map<String, dynamic>> installmentsPaying(

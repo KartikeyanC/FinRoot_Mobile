@@ -1,3 +1,5 @@
+import 'package:decimal/decimal.dart';
+
 import 'import_rows.dart' show parseImportAmount, parseImportDate;
 
 /// Holdings import, the phone half of the web's `importParsers.ts` /
@@ -169,6 +171,31 @@ class HoldingLot {
   final double cost;
 }
 
+/// One buy (units and amount above zero) or sale (both below: what it
+/// brought in) of a holding, its day yyyy-mm-dd — the history XIRR is worked
+/// out from (web `Txn`, R6).
+class HoldingTxn {
+  const HoldingTxn({
+    required this.date,
+    required this.units,
+    required this.amount,
+  });
+  final String date;
+  final double units;
+  final Decimal amount;
+}
+
+/// [txns] oldest first; those on one day keep their order, as JavaScript's
+/// (stable) sort leaves them.
+List<HoldingTxn> txnsByDate(Iterable<HoldingTxn> txns) {
+  final indexed = [...txns.indexed]
+    ..sort((a, b) {
+      final c = a.$2.date.compareTo(b.$2.date);
+      return c != 0 ? c : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, t) in indexed) t];
+}
+
 /// One line of a holdings table or tradebook (web `ImportedRow`).
 class HoldingImportRow {
   const HoldingImportRow({
@@ -184,6 +211,7 @@ class HoldingImportRow {
     this.exchange,
     this.kind,
     this.lots,
+    this.txns,
     this.needsTicker = false,
     this.currency = 'INR',
   });
@@ -221,6 +249,9 @@ class HoldingImportRow {
   /// The purchases this row stands for, oldest first (a CAS lists them).
   final List<HoldingLot>? lots;
 
+  /// Every purchase and redemption this row stands for (a CAS lists them).
+  final List<HoldingTxn>? txns;
+
   /// [asset] is a name, not a symbol: look the symbol up before saving.
   final bool needsTicker;
   final String currency;
@@ -243,6 +274,7 @@ class HoldingImportRow {
         exchange: exchange,
         kind: kind,
         lots: lots,
+        txns: txns,
         currency: currency,
       );
 }
@@ -374,6 +406,7 @@ class ImportedHolding {
     this.ltp,
     this.since,
     this.lots,
+    this.txns,
     this.currency = 'INR',
   });
 
@@ -393,6 +426,10 @@ class ImportedHolding {
   /// When the open position was first bought (yyyy-mm-dd).
   final String? since;
   final List<HoldingLot>? lots;
+
+  /// Every buy and sale of the open position, oldest first; only when every
+  /// one has a date. Saved as fields._txns.
+  final List<HoldingTxn>? txns;
   final String currency;
 
   /// What it is worth at the file's last price (else at cost).
@@ -449,7 +486,18 @@ List<ImportedHolding> rowsToHoldings(List<HoldingImportRow> rows) {
       final avg = a.qty > 0 ? a.cost / a.qty : 0.0;
       a.qty = (a.qty - r.quantity) < 0 ? 0 : a.qty - r.quantity;
       a.cost = avg * a.qty;
-      if (a.qty == 0) a.since = null;
+      a.txns.add(
+        HoldingTxn(
+          date: r.date,
+          units: -r.quantity,
+          amount: -jsDecimal(_round(r.quantity * r.price, 2)),
+        ),
+      );
+      // Sold down to nothing: a later buy starts a new position and history.
+      if (a.qty == 0) {
+        a.since = null;
+        a.txns = [];
+      }
       var out = r.quantity;
       while (out > 1e-9 && a.queue.isNotEmpty) {
         final first = a.queue.first;
@@ -472,6 +520,16 @@ List<ImportedHolding> rowsToHoldings(List<HoldingImportRow> rows) {
       a.queue.addAll(
         r.lots ?? [HoldingLot(date: r.date, qty: r.quantity, cost: r.price)],
       );
+      a.txns.addAll(
+        r.txns ??
+            [
+              HoldingTxn(
+                date: r.date,
+                units: r.quantity,
+                amount: jsDecimal(_round(_costOf(r), 2)),
+              ),
+            ],
+      );
     }
     if (r.ltp != null && r.ltp! > 0) a.ltp = r.ltp;
   }
@@ -490,6 +548,7 @@ class _Acc {
   double? ltp;
   String? since;
   final queue = <HoldingLot>[];
+  var txns = <HoldingTxn>[];
 
   ImportedHolding toHolding(String key) {
     final fund = first.isFund;
@@ -514,6 +573,9 @@ class _Acc {
                   cost: _round(l.cost),
                 ),
             ]
+          : null,
+      txns: txns.isNotEmpty && txns.every((t) => _isoDate.hasMatch(t.date))
+          ? txnsByDate(txns)
           : null,
       currency: cur == 'USD' || cur == 'AED' ? cur : 'INR',
     );
@@ -590,6 +652,10 @@ String? brokerFromHeader(List<List<Object?>> table) {
 String jsNumber(double v) =>
     v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
+/// Money worked out as the web works it out, as the Decimal of exactly the
+/// digits the web saves for it ([jsNumber]); kept exact from here on.
+Decimal jsDecimal(double v) => Decimal.parse(jsNumber(v));
+
 /// The `investments` row the web's `holdingToRecord` + `recordToRow` would
 /// write for [h] — same id, fields and derived figures — so the web list,
 /// this app and live prices read it like any other holding.
@@ -603,12 +669,17 @@ Map<String, dynamic> holdingToInvestmentRow(
     (b) => b.toLowerCase() == (broker ?? '').toLowerCase(),
     orElse: () => 'Other / Direct Holding',
   );
-  final lots = h.lots == null || h.lots!.isEmpty
-      ? const <String, String>{}
-      : {
-          '_lots':
-              '[${[for (final l in h.lots!) '["${l.date}",${jsNumber(l.qty)},${jsNumber(l.cost)}]'].join(',')}]',
-        };
+  // The web's `lotsField`, character for character. `_lots`: [date, qty,
+  // unit cost] per purchase still held (the tax-harvest planner). `_txns`:
+  // [date, units, amount] per buy (+) and sale (−), for XIRR (R6).
+  final lots = <String, String>{
+    if (h.lots?.isNotEmpty ?? false)
+      '_lots':
+          '[${[for (final l in h.lots!) '["${l.date}",${jsNumber(l.qty)},${jsNumber(l.cost)}]'].join(',')}]',
+    if (h.txns?.isNotEmpty ?? false)
+      '_txns':
+          '[${[for (final t in h.txns!) '["${t.date}",${jsNumber(t.units)},${t.amount}]'].join(',')}]',
+  };
   final base = <String, dynamic>{
     'id': stableUuid('import|$tenantId|$filed|${h.key}'),
     'tenant_id': tenantId,

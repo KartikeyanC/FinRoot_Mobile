@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../core/money/money.dart';
+import 'net_worth_shares.dart';
 
 /// Where a synced (read-only) net-worth row comes from.
 enum NetWorthSource {
@@ -28,20 +29,39 @@ class NetWorthEntry {
     required this.amount,
     this.createdAt,
     this.source,
+    this.sourceId,
+    this.ownershipPct,
   });
 
   final String id;
   final String kind; // asset | liability
   final String group;
   final String name;
+
+  /// The whole item's value.
   final Money amount;
   final DateTime? createdAt;
 
   /// Null for a row the person added; set for a synced, read-only one.
   final NetWorthSource? source;
 
+  /// The account, holding or loan a synced row comes from (its id there).
+  final String? sourceId;
+
+  /// R6: the share of the item that is yours, 0 < x <= 100 (a flat owned
+  /// with a spouse: 50). Null = 100: synced rows, and every row while the
+  /// database lacks the column.
+  final Decimal? ownershipPct;
+
   bool get isAsset => kind == 'asset';
   bool get synced => source != null;
+
+  /// Your share, in percent.
+  Decimal get share => ownershipPct ?? kFullShare;
+  bool get partlyOwned => share < kFullShare;
+
+  /// What net worth counts: the value × your share.
+  Money get counted => partlyOwned ? countedAmount(amount, share) : amount;
 
   factory NetWorthEntry.fromRow(Map<String, dynamic> r) => NetWorthEntry(
     id: r['id'] as String,
@@ -50,6 +70,7 @@ class NetWorthEntry {
     name: (r['name'] as String?) ?? '',
     amount: Money(Decimal.parse((r['amount'] ?? 0).toString())),
     createdAt: DateTime.tryParse((r['created_at'] as String?) ?? ''),
+    ownershipPct: shareFromRow(r['ownership_pct']),
   );
 }
 
@@ -59,12 +80,26 @@ class NetWorthDraft {
     required this.group,
     required this.name,
     required this.amount,
+    this.ownershipPct,
   });
 
   final String kind;
   final String group;
   final String name;
   final Money amount;
+
+  /// R6: your share in percent; null = 100.
+  final Decimal? ownershipPct;
+
+  Decimal get share => ownershipPct ?? kFullShare;
+}
+
+/// What a save of a manual item did.
+enum NetWorthSaved {
+  saved,
+
+  /// Saved at 100 %: the database has no ownership share yet.
+  savedAtFullShare,
 }
 
 /// A point on the net-worth trend, from `net_worth_snapshots`.
@@ -123,10 +158,11 @@ class NetWorthTotals {
     var assets = Money.zero();
     var liabilities = Money.zero();
     for (final e in entries) {
+      // R6: an item owned in part counts at your share.
       if (e.isAsset) {
-        assets = assets + Money(e.amount.amount);
+        assets = assets + Money(e.counted.amount);
       } else {
-        liabilities = liabilities + Money(e.amount.amount);
+        liabilities = liabilities + Money(e.counted.amount);
       }
     }
     return NetWorthTotals(assets: assets, liabilities: liabilities);
@@ -148,4 +184,6 @@ abstract final class NetWorthValidators {
     if (m > Money.parse('999999999999.99')) return 'That amount is too large';
     return null;
   }
+
+  static String? share(String? v) => validateShare(v);
 }

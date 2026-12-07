@@ -11,6 +11,19 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  WhatsNewEntry('0.1.49', '7 Dec 2026', [
+    'Investments show your return as XIRR, a yearly rate, beside what the '
+        'same money would have made in the Nifty 50 on the same days. Under '
+        'a year old, it is the plain gain.',
+    'Your best and worst holdings, and what you bought and sold each month '
+        'for the last year.',
+    'See holdings as cards or as a list. Imported CAS statements and broker '
+        'tradebooks now keep every buy and sale, so the return is exact.',
+    'Net worth: count only your share of something you own with others, and '
+        'see what an item was worth over time.',
+    'Leave a loan out of net worth (one a parent pays, say), and tap any '
+        'item on Net worth to open it.',
+  ]),
   WhatsNewEntry('0.1.48', '5 Dec 2026', [
     'Will be paid back: mark an expense you expect money back for (a '
         "friend's share, a return, a work expense), then match the money "

@@ -15,8 +15,10 @@ import '../application/investments_providers.dart';
 import '../domain/bond.dart';
 import '../domain/dividend_links.dart';
 import '../domain/holding_figures.dart';
+import '../domain/holding_returns.dart';
 import '../domain/investment.dart';
 import '../domain/maturity_due.dart';
+import '../domain/returns.dart';
 import '../domain/stock_lots.dart';
 import 'account_shares.dart';
 import 'dividend_history_sheet.dart';
@@ -102,6 +104,8 @@ class HoldingRow extends ConsumerWidget {
       if (h.qty > 0) 'Qty. ${m(qtyLabel(h.qty))}',
       if (h.avgPrice > 0) 'Avg. ${m(plainAmount(h.avgPrice, h.currency))}',
       if (h.isGroup) '${h.lots.length} buys',
+      // R6: the yearly return, once the first buy is a year old.
+      ?xirrLine(itemReturn(item, prices, todayInIndia())),
     ];
     void openDividends() => showDividendHistory(
       context,
@@ -121,15 +125,8 @@ class HoldingRow extends ConsumerWidget {
           onLongPress: onLongPress,
           onTap: selecting
               ? onToggle
-              : () => showHoldingSheet(
-                  context,
-                  item: item,
-                  canWrite: canWrite,
-                  onEdit: (r) => openInvestmentForm(context, editing: r),
-                  onDelete: (r, what) => deleteHolding(context, ref, r, what),
-                  onNeedTicker: () => _needTicker(context, h.record),
-                  onDividends: stock == null ? null : openDividends,
-                ),
+              : () =>
+                    openHoldingDetails(context, ref, item, canWrite: canWrite),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenGutter,
@@ -316,6 +313,47 @@ class HoldingRow extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// "XIRR +12.40% a year" for a holding held a year or more ("est." for a
+/// SIP added by hand); null otherwise — under a year the row's own % is the
+/// plain gain already.
+String? xirrLine(HoldingReturn? r) {
+  final f = r?.figure;
+  if (f == null || f.kind != ReturnKind.xirr) return null;
+  return 'XIRR ${f.text}${r!.estimated ? ' (est.)' : ''}';
+}
+
+/// Opens [item]'s detail sheet, as tapping its row does (the cards view
+/// uses it too).
+Future<void> openHoldingDetails(
+  BuildContext context,
+  WidgetRef ref,
+  PortfolioItem item, {
+  required bool canWrite,
+}) {
+  final prices = ref.read(holdingPricesProvider).value ?? const {};
+  final h = figuresFor(item, prices);
+  final stock = stockKeyOf(h.record);
+  final dividends = stock == null
+      ? null
+      : ref.read(holdingDividendsProvider).value?[stock];
+  return showHoldingSheet(
+    context,
+    item: item,
+    canWrite: canWrite,
+    onEdit: (r) => openInvestmentForm(context, editing: r),
+    onDelete: (r, what) => deleteHolding(context, ref, r, what),
+    onNeedTicker: () => _needTicker(context, h.record),
+    onDividends: stock == null
+        ? null
+        : () => showDividendHistory(
+            context,
+            figures: h,
+            dividends: dividends,
+            canWrite: canWrite,
+          ),
+  );
 }
 
 void _needTicker(BuildContext context, InvestmentRecord record) {
