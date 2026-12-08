@@ -15,7 +15,7 @@ import 'finance_colors.dart';
 /// [FinanceColors].
 /// - Material 3 throughout (`useMaterial3: true`).
 /// - Warm surfaces: white cards with a hairline border and a warm, low shadow
-///   on a cream page (#FAF7F0); dark uses NineFlow's dark surfaces and black
+///   on a cool gray page (#F4F5F7); dark uses NineFlow's dark surfaces and black
 ///   shadows.
 /// - Corners from [AppRadius]: 12 inputs, 20 cards/dialogs, 24 sheet tops,
 ///   fully round buttons, chips, tabs and segmented controls.
