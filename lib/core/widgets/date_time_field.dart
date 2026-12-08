@@ -133,7 +133,7 @@ class DateTimeField extends StatelessWidget {
     );
     final timeField = _Part(
       label: timeLabel,
-      icon: Icons.schedule_rounded,
+      icon: Icons.schedule_outlined,
       text: v == null ? 'Select time' : formatTime(v),
       isEmpty: v == null,
       onTap: enabled ? () => _pickTime(context) : null,

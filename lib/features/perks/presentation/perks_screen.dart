@@ -207,7 +207,7 @@ class _OfferCard extends StatelessWidget {
                         const SnackBar(content: Text('Code copied')),
                       );
                     },
-                    icon: const Icon(Icons.copy_rounded, size: 18),
+                    icon: const Icon(Icons.copy_outlined, size: 18),
                     label: Text(o.code),
                   ),
                 if (o.url.isNotEmpty)

@@ -227,7 +227,7 @@ class _SearchField extends StatelessWidget {
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: 'Search notes and categories',
-          prefixIcon: const Icon(Icons.search_rounded),
+          prefixIcon: const Icon(Icons.search_outlined),
           filled: true,
           fillColor: palette.card,
           contentPadding: const EdgeInsets.symmetric(
@@ -286,7 +286,7 @@ class _AccountFilterBanner extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountByIdProvider(accountId));
     return InfoPill(
-      icon: Icons.filter_alt_rounded,
+      icon: Icons.filter_alt_outlined,
       text: account?.name ?? 'Account',
       detail: 'Filtered by account',
       onClose: () => ref.read(ledgerFilterProvider.notifier).setAccount(null),

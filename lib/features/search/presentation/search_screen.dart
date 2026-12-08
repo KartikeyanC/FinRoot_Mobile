@@ -187,7 +187,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       padding: const EdgeInsets.only(left: AppSpacing.lg, right: AppSpacing.xs),
       child: Row(
         children: [
-          Icon(Icons.search_rounded, color: palette.muted),
+          Icon(Icons.search_outlined, color: palette.muted),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: TextField(
@@ -257,7 +257,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (q.isEmpty) {
       body = txns.isEmpty
           ? const _Hint(
-              icon: Icons.search_rounded,
+              icon: Icons.search_outlined,
               title: 'Search your workspace',
               message:
                   'Type to search transactions, accounts, trackers and goals. '
@@ -282,7 +282,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             );
     } else if (none) {
       final hint = _Hint(
-        icon: Icons.search_off_rounded,
+        icon: Icons.search_off_outlined,
         title: 'No matches',
         message: 'Nothing matches "$q". Try other words.',
       );

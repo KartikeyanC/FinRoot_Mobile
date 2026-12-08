@@ -228,7 +228,7 @@ class _CardAlertsScreenState extends ConsumerState<CardAlertsScreen> {
       onPressed: _busy
           ? null
           : () => _run(() => ref.read(cardAlertsControllerProvider).connect()),
-      icon: const Icon(Icons.alternate_email_rounded),
+      icon: const Icon(Icons.alternate_email_outlined),
       label: const Text('Get my forwarding address'),
     ),
   ];
@@ -441,7 +441,7 @@ class _CopyBox extends StatelessWidget {
           const SizedBox(width: AppSpacing.xs),
           TextButton.icon(
             onPressed: () => _copy(context),
-            icon: const Icon(Icons.copy_rounded, size: 18),
+            icon: const Icon(Icons.copy_outlined, size: 18),
             label: const Text('Copy'),
           ),
         ],

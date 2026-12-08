@@ -123,7 +123,7 @@ class _GoalFormSheetState extends ConsumerState<_GoalFormSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: '0',
-              prefixIcon: Icon(Icons.currency_rupee),
+              prefixIcon: Icon(Icons.currency_rupee_outlined),
             ),
             validator: GoalValidators.target,
           ),
@@ -166,7 +166,7 @@ class _GoalFormSheetState extends ConsumerState<_GoalFormSheet> {
                     ? null
                     : IconButton(
                         tooltip: 'Clear target date',
-                        icon: const Icon(Icons.close),
+                        icon: const Icon(Icons.close_rounded),
                         onPressed: () => setState(() => _targetDate = null),
                       ),
               ),

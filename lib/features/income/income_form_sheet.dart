@@ -206,7 +206,7 @@ class _IncomeFormSheetState extends ConsumerState<_IncomeFormSheet> {
         ),
         child: Row(
           children: [
-            Icon(Icons.currency_rupee_rounded, color: palette.muted),
+            Icon(Icons.currency_rupee_outlined, color: palette.muted),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
@@ -359,7 +359,7 @@ class _IncomeFormSheetState extends ConsumerState<_IncomeFormSheet> {
                 decimal: true,
               ),
               decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.currency_exchange_rounded),
+                prefixIcon: Icon(Icons.currency_exchange_outlined),
                 helperText: 'Used to show this stream in rupees.',
               ),
               onChanged: (_) => setState(() {}),
@@ -456,7 +456,7 @@ class _IncomeFormSheetState extends ConsumerState<_IncomeFormSheet> {
             maxLines: 2,
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.notes_rounded),
+              prefixIcon: Icon(Icons.notes_outlined),
             ),
           ),
         ),

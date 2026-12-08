@@ -82,7 +82,7 @@ class _Staging extends ConsumerWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const IconTile(icon: Icons.document_scanner_rounded),
+              const IconTile(icon: Icons.document_scanner_outlined),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Text(
@@ -134,7 +134,7 @@ class _Staging extends ConsumerWidget {
           const Padding(
             padding: EdgeInsets.only(top: AppSpacing.sm),
             child: CardEmpty(
-              icon: Icons.receipt_long_rounded,
+              icon: Icons.receipt_long_outlined,
               title: 'No photo yet',
               message: 'Add up to 5 photos of one receipt.',
             ),
@@ -442,7 +442,7 @@ class _SplitOptions extends StatelessWidget {
                 key: const ValueKey('bill-people-more'),
                 tooltip: 'One person more',
                 onPressed: people < 20 ? () => onPeople(people + 1) : null,
-                icon: const Icon(Icons.person_add_alt_rounded),
+                icon: const Icon(Icons.person_add_alt_outlined),
               ),
             ],
           ),
@@ -467,7 +467,7 @@ class _ItemCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: ListRow(
-        icon: Icons.receipt_long_rounded,
+        icon: Icons.receipt_long_outlined,
         title: row.name,
         titleMaxLines: 2,
         subtitle: row.category,
@@ -511,7 +511,7 @@ class _TaxStrip extends StatelessWidget {
                 Text(rows[i].amount.format(), style: tt.bodyMedium),
                 IconButton(
                   tooltip: 'Remove tax line',
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onRemove(rows[i].id),
                 ),

@@ -184,7 +184,7 @@ class SettingsScreen extends ConsumerWidget {
           const SectionTitle('Account'),
           ListRow(
             leading: IconTile(
-              icon: Icons.logout_rounded,
+              icon: Icons.logout_outlined,
               tint: context.finance.danger.withValues(alpha: 0.14),
               color: context.finance.danger,
             ),

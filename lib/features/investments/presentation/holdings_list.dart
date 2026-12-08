@@ -328,7 +328,7 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
                       TextButton.icon(
                         key: const Key('select-holdings'),
                         onPressed: _selection.begin,
-                        icon: const Icon(Icons.checklist_rounded, size: 20),
+                        icon: const Icon(Icons.checklist_outlined, size: 20),
                         label: const Text('Select'),
                       ),
                     if (!_selection.active && shown.isNotEmpty)

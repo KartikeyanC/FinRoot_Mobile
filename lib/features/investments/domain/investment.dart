@@ -140,7 +140,7 @@ const Map<String, String> kAssetLabels = {
 String assetLabel(String asset) => kAssetLabels[asset] ?? asset;
 
 IconData assetIcon(String asset) => switch (asset) {
-  'stocks' => Icons.show_chart,
+  'stocks' => Icons.show_chart_rounded,
   'mutual_funds' => Icons.pie_chart_outline,
   'bonds' => Icons.receipt_long_outlined,
   'fd' => Icons.lock_clock_outlined,
@@ -148,7 +148,7 @@ IconData assetIcon(String asset) => switch (asset) {
   'pf' => Icons.savings_outlined,
   'gold' => Icons.diamond_outlined,
   'real_estate' => Icons.home_work_outlined,
-  'crypto' => Icons.currency_bitcoin,
+  'crypto' => Icons.currency_bitcoin_outlined,
   _ => Icons.account_balance_outlined,
 };
 

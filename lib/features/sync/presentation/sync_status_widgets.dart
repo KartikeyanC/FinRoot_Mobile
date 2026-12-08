@@ -118,25 +118,25 @@ class SyncStatusChip extends ConsumerWidget {
 
     final (IconData? icon, String label, Color color) = switch (view.tone) {
       SyncTone.offline => (
-        Icons.cloud_off_rounded,
+        Icons.cloud_off_outlined,
         'Offline',
         scheme.onSurfaceVariant,
       ),
       SyncTone.problem => (
-        Icons.sync_problem_rounded,
+        Icons.sync_problem_outlined,
         view.failedCount > 0 ? '${view.unsyncedCount} didn\'t sync' : 'Sync failed',
         scheme.error,
       ),
       SyncTone.working => (null, 'Syncing…', scheme.onSurfaceVariant),
       SyncTone.waiting => (
-        Icons.cloud_upload_rounded,
+        Icons.cloud_upload_outlined,
         view.pendingCount == 1
             ? '1 change to sync'
             : '${view.pendingCount} changes to sync',
         scheme.onSurfaceVariant,
       ),
       SyncTone.synced => (
-        Icons.cloud_done_rounded,
+        Icons.cloud_done_outlined,
         view.lastSyncedAt == null
             ? 'Up to date'
             : 'Synced ${RelativeTime.short(view.lastSyncedAt!)}',

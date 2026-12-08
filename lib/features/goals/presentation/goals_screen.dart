@@ -124,7 +124,7 @@ class _Summary extends StatelessWidget {
 IconData _iconFor(String? category) => switch (category) {
   'Emergency Fund' => Icons.shield_outlined,
   'Insurance' => Icons.health_and_safety_outlined,
-  'Travel' => Icons.flight_takeoff_rounded,
+  'Travel' => Icons.flight_takeoff_outlined,
   'Education' => Icons.school_outlined,
   'Vehicle' => Icons.directions_car_outlined,
   'Home' => Icons.home_outlined,

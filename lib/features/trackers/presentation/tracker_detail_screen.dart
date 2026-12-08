@@ -60,7 +60,7 @@ class TrackerDetailScreen extends ConsumerWidget {
       floatingActionButton: canWrite
           ? AddFab(
               label: 'Assign',
-              icon: Icons.playlist_add_rounded,
+              icon: Icons.playlist_add_outlined,
               onPressed: () => openAssignTransactions(context, trackerId),
             )
           : null,
@@ -145,7 +145,7 @@ class TrackerDetailView extends ConsumerWidget {
                 ),
                 if (canWrite) ...[
                   RoundIconButton(
-                    icon: Icons.playlist_add_rounded,
+                    icon: Icons.playlist_add_outlined,
                     tooltip: 'Assign transactions',
                     onPressed: () =>
                         openAssignTransactions(context, trackerId),
@@ -237,7 +237,7 @@ class TrackerDetailView extends ConsumerWidget {
           error: (e, st) => ErrorView(e, stackTrace: st),
           data: (list) => list.isEmpty
               ? CardEmpty(
-                  icon: Icons.receipt_long_rounded,
+                  icon: Icons.receipt_long_outlined,
                   title: 'Nothing tagged yet',
                   message:
                       'No transactions tagged to this tracker yet. Use '

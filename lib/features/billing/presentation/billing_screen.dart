@@ -771,7 +771,7 @@ class _TransactionRow extends StatelessWidget {
                   )
                 : IconButton(
                     tooltip: 'Download receipt',
-                    icon: const Icon(Icons.download_rounded),
+                    icon: const Icon(Icons.download_outlined),
                     onPressed: enabled && t.canDownload ? onReceipt : null,
                   ),
         ],

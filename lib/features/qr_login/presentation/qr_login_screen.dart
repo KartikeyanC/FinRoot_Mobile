@@ -111,7 +111,7 @@ class _QrLoginScreenState extends ConsumerState<QrLoginScreen> {
         _Phase.scanning => const LoadingView(label: 'Opening the scanner…'),
         _Phase.waiting => const LoadingView(label: 'Checking the code…'),
         _Phase.unavailable => EmptyView(
-          icon: Icons.qr_code_scanner,
+          icon: Icons.qr_code_scanner_outlined,
           title: _downloading
               ? 'The scanner is still downloading'
               : "The scanner couldn't open",
@@ -180,7 +180,7 @@ class _QrLoginScreenState extends ConsumerState<QrLoginScreen> {
               PillButton(
                 key: const ValueKey('qr-login-scan'),
                 label: 'Scan the code',
-                icon: Icons.qr_code_scanner,
+                icon: Icons.qr_code_scanner_outlined,
                 expand: true,
                 onPressed: _scan,
               ),
@@ -209,7 +209,7 @@ class _QrLoginScreenState extends ConsumerState<QrLoginScreen> {
             children: [
               Row(
                 children: [
-                  const IconTile(icon: Icons.computer_rounded),
+                  const IconTile(icon: Icons.computer_outlined),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(

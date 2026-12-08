@@ -242,7 +242,7 @@ class _SubscriptionFormSheetState
                   ),
                   decoration: const InputDecoration(
                     hintText: '649',
-                    prefixIcon: Icon(Icons.currency_rupee_rounded),
+                    prefixIcon: Icon(Icons.currency_rupee_outlined),
                   ),
                   validator: (v) {
                     final n = double.tryParse(
@@ -285,7 +285,7 @@ class _SubscriptionFormSheetState
               decoration: const InputDecoration(
                 hintText: '2',
                 suffixText: 'months',
-                prefixIcon: Icon(Icons.event_repeat_rounded),
+                prefixIcon: Icon(Icons.event_repeat_outlined),
               ),
               onChanged: (_) => setState(() {}),
               validator: (v) {

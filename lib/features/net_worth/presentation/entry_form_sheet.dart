@@ -202,7 +202,7 @@ class _EntryFormSheetState extends ConsumerState<_EntryFormSheet> {
                   ),
                   decoration: const InputDecoration(
                     hintText: '0',
-                    prefixIcon: Icon(Icons.currency_rupee),
+                    prefixIcon: Icon(Icons.currency_rupee_outlined),
                   ),
                   onChanged: (_) => setState(() {}),
                   validator: NetWorthValidators.amount,

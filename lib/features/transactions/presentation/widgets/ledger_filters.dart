@@ -27,7 +27,7 @@ class LedgerFilterBar extends ConsumerWidget {
           children: [
             Expanded(
               child: _FilterButton(
-                icon: Icons.calendar_month_rounded,
+                icon: Icons.calendar_month_outlined,
                 label: filter.range?.label ?? 'Any date',
                 on: filter.range != null,
                 tooltip: 'Filter by date',
@@ -61,7 +61,7 @@ class LedgerFilterBar extends ConsumerWidget {
               if (filter.range != null)
                 InputChip(
                   key: const ValueKey('ledger-range-chip'),
-                  avatar: const Icon(Icons.calendar_month_rounded, size: 16),
+                  avatar: const Icon(Icons.calendar_month_outlined, size: 16),
                   label: Text(filter.range!.label),
                   onDeleted: () => notifier.setRange(null),
                   deleteButtonTooltipMessage: 'Remove date filter',
@@ -69,7 +69,7 @@ class LedgerFilterBar extends ConsumerWidget {
               if (filter.bookmarked)
                 InputChip(
                   key: const ValueKey('ledger-bookmarked-chip'),
-                  avatar: const Icon(Icons.bookmark_rounded, size: 16),
+                  avatar: const Icon(Icons.bookmark_outlined, size: 16),
                   label: const Text('Bookmarked'),
                   onDeleted: () => notifier.setBookmarked(false),
                   deleteButtonTooltipMessage: 'Show every transaction',
@@ -414,7 +414,7 @@ class LedgerCacheNotice extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(
-              Icons.history_toggle_off_rounded,
+              Icons.history_toggle_off_outlined,
               size: 18,
               color: palette.muted,
             ),

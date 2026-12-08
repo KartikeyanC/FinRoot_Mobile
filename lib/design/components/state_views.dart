@@ -133,7 +133,7 @@ class ErrorView extends StatelessWidget {
               FilledButton.tonalIcon(
                 style: AppButtonStyles.noGradient,
                 onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(Icons.refresh_rounded),
                 label: const Text('Try again'),
               ),
             ],

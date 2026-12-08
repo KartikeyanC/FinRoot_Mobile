@@ -113,13 +113,13 @@ class _AccountClosedSectionState extends ConsumerState<AccountClosedSection> {
                   ? FilledButton.tonalIcon(
                       key: const ValueKey('account-reopen'),
                       onPressed: _busy ? null : () => _set(null),
-                      icon: const Icon(Icons.lock_open_rounded, size: 18),
+                      icon: const Icon(Icons.lock_open_outlined, size: 18),
                       label: const Text('Reopen'),
                     )
                   : OutlinedButton.icon(
                       key: const ValueKey('account-close'),
                       onPressed: _busy ? null : _close,
-                      icon: const Icon(Icons.block_rounded, size: 18),
+                      icon: const Icon(Icons.block_outlined, size: 18),
                       label: const Text('Mark closed'),
                     ),
             ),

@@ -472,7 +472,7 @@ class _WorkspaceChip extends StatelessWidget {
               ),
               if (onTap != null)
                 Icon(
-                  Icons.unfold_more,
+                  Icons.unfold_more_rounded,
                   size: 16,
                   color: scheme.onSurfaceVariant,
                 ),

@@ -182,7 +182,7 @@ class _AskScreenState extends ConsumerState<AskScreen> {
                       IconButton.filled(
                         tooltip: 'Ask',
                         onPressed: s.busy ? null : () => _send(_draft.text),
-                        icon: const Icon(Icons.send_rounded),
+                        icon: const Icon(Icons.send_outlined),
                       ),
                     ],
                   ),

@@ -96,7 +96,7 @@ class _DetectedPaymentsScreenState
                   )
                 else if (!value.status.included)
                   const EmptyView(
-                    icon: Icons.ios_share_rounded,
+                    icon: Icons.ios_share_outlined,
                     title: 'Share bank SMS to FinRoot',
                     message:
                         'In Messages, long-press a bank SMS, tap Share, then '

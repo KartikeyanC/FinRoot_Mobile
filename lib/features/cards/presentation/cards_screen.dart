@@ -116,7 +116,7 @@ class CardsScreen extends ConsumerWidget {
         children: [
           if (open.isEmpty)
             CardEmpty(
-              icon: Icons.credit_card_rounded,
+              icon: Icons.credit_card_outlined,
               title: 'No credit cards yet',
               message:
                   'Add a credit card account to see its spending this '
@@ -314,7 +314,7 @@ class _CardTile extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const IconTile(icon: Icons.credit_card_rounded),
+                const IconTile(icon: Icons.credit_card_outlined),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
                   child: Column(

@@ -124,7 +124,7 @@ class _MerchantRulesScreenState extends ConsumerState<MerchantRulesScreen> {
               key: const Key('merchant-rules-search'),
               decoration: const InputDecoration(
                 hintText: 'Search rules',
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: Icon(Icons.search_outlined),
               ),
               onChanged: (v) => setState(() => _query = v),
             ),

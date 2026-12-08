@@ -77,7 +77,7 @@ const kAndroidOnlyRoutes = <String>{
 
 const kMoreEntries = <MoreEntry>[
   MoreEntry('Accounts', Icons.account_balance_wallet_outlined, '/accounts'),
-  MoreEntry('Cards', Icons.credit_card_rounded, '/cards'),
+  MoreEntry('Cards', Icons.credit_card_outlined, '/cards'),
   MoreEntry('Credit score', Icons.speed_outlined, '/credit-score'),
   MoreEntry('Pay bills', Icons.receipt_long_outlined, '/pay-bills'),
   MoreEntry(
@@ -95,13 +95,13 @@ const kMoreEntries = <MoreEntry>[
   MoreEntry('Goals', Icons.flag_outlined, '/goals', menu: FeatureMenu.goals),
   MoreEntry(
     'Investments',
-    Icons.trending_up,
+    Icons.trending_up_rounded,
     '/investments',
     menu: FeatureMenu.investments,
   ),
   MoreEntry(
     'Live prices',
-    Icons.show_chart,
+    Icons.show_chart_rounded,
     '/live-prices',
     menu: FeatureMenu.investments,
   ),
@@ -149,7 +149,7 @@ const kMoreEntries = <MoreEntry>[
     '/bill-scan',
     menu: FeatureMenu.billScan,
   ),
-  MoreEntry('Scan & pay', Icons.qr_code_scanner, '/scan-pay'),
+  MoreEntry('Scan & pay', Icons.qr_code_scanner_outlined, '/scan-pay'),
   MoreEntry(
     'Calculator',
     Icons.calculate_outlined,
@@ -169,15 +169,15 @@ const kMoreEntries = <MoreEntry>[
     menu: FeatureMenu.export,
   ),
   MoreEntry('Voice', Icons.mic_none, '/voice'),
-  MoreEntry('Bank sync', Icons.sync_alt_rounded, '/bank-sync'),
+  MoreEntry('Bank sync', Icons.sync_alt_outlined, '/bank-sync'),
   MoreEntry('Detected payments', Icons.bolt_outlined, '/detected-payments'),
   MoreEntry('Insights', Icons.insights_outlined, '/insights'),
-  MoreEntry('Search', Icons.search, '/search'),
-  MoreEntry('Sync & backup', Icons.add_to_drive, '/backup'),
+  MoreEntry('Search', Icons.search_outlined, '/search'),
+  MoreEntry('Sync & backup', Icons.add_to_drive_outlined, '/backup'),
   MoreEntry('Workspace', Icons.workspaces_outline, '/workspace'),
   MoreEntry(
     'Sign in on a computer',
-    Icons.qr_code_2_rounded,
+    Icons.qr_code_2_outlined,
     '/sign-in-on-computer',
   ),
   MoreEntry(

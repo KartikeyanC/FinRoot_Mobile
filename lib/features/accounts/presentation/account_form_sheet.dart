@@ -233,7 +233,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
             ),
             decoration: const InputDecoration(
               hintText: '0',
-              prefixIcon: Icon(Icons.currency_rupee),
+              prefixIcon: Icon(Icons.currency_rupee_outlined),
             ),
             validator: AccountValidators.openingBalance,
           ),
@@ -249,7 +249,7 @@ class _AccountFormSheetState extends ConsumerState<_AccountFormSheet> {
               ),
               decoration: const InputDecoration(
                 hintText: 'e.g. 5000',
-                prefixIcon: Icon(Icons.currency_rupee),
+                prefixIcon: Icon(Icons.currency_rupee_outlined),
                 helperText:
                     'An alert when the balance drops under this. Leave '
                     'empty for none.',

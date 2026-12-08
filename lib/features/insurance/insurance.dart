@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -20,13 +22,13 @@ import 'premium_due.dart';
 /// (`src/lib/insuranceDocs.ts`), so a policy made on either app opens on the
 /// other.
 
-/// Category id → label and emoji (web `CATEGORY_META`, same order).
+/// Category id → label and icon (web `CATEGORY_META`, same order and icons).
 const kInsuranceCategories = {
-  'health': ('Health', '🏥'),
-  'life': ('Life', '🛡️'),
-  'vehicle': ('Vehicle', '🚗'),
-  'gadget': ('Gadget', '📱'),
-  'other': ('Other', '📦'),
+  'health': ('Health', Icons.monitor_heart_outlined),
+  'life': ('Life', Icons.verified_user_outlined),
+  'vehicle': ('Vehicle', Icons.directions_car_outlined),
+  'gadget': ('Gadget', Icons.smartphone_outlined),
+  'other': ('Other', Icons.inventory_2_outlined),
 };
 
 /// Web `PAY_STRUCTURES`.

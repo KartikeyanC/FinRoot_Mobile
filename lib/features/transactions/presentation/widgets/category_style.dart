@@ -64,19 +64,19 @@ class CategoryStyle {
     final c = category.toLowerCase();
     bool has(String s) => c.contains(s);
     if (has('food') || has('dining') || has('grocer')) {
-      return Icons.restaurant_rounded;
+      return Icons.restaurant_outlined;
     }
-    if (has('transport') || has('fuel')) return Icons.directions_car_rounded;
-    if (has('shop')) return Icons.shopping_bag_rounded;
+    if (has('transport') || has('fuel')) return Icons.directions_car_outlined;
+    if (has('shop')) return Icons.shopping_bag_outlined;
     if (has('health') || has('medic')) return Icons.favorite_rounded;
-    if (has('educat') || has('school')) return Icons.school_rounded;
-    if (has('travel') || has('trip')) return Icons.flight_takeoff_rounded;
-    if (has('subscri') || has('entertain')) return Icons.movie_rounded;
-    if (has('utilit') || has('bill')) return Icons.bolt_rounded;
-    if (has('rent') || has('home') || has('house')) return Icons.home_rounded;
-    if (has('personal')) return Icons.spa_rounded;
+    if (has('educat') || has('school')) return Icons.school_outlined;
+    if (has('travel') || has('trip')) return Icons.flight_takeoff_outlined;
+    if (has('subscri') || has('entertain')) return Icons.movie_outlined;
+    if (has('utilit') || has('bill')) return Icons.bolt_outlined;
+    if (has('rent') || has('home') || has('house')) return Icons.home_outlined;
+    if (has('personal')) return Icons.spa_outlined;
     if (has('salary') || has('freelance') || has('business')) {
-      return Icons.payments_rounded;
+      return Icons.payments_outlined;
     }
     if (has('invest') || has('dividend') || has('interest')) {
       return Icons.trending_up_rounded;

@@ -163,7 +163,7 @@ class _AllocationSheetState extends ConsumerState<_AllocationSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: '0',
-              prefixIcon: Icon(Icons.currency_rupee),
+              prefixIcon: Icon(Icons.currency_rupee_outlined),
             ),
             validator: BudgetValidators.allocated,
           ),

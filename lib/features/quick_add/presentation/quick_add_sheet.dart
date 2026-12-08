@@ -1120,7 +1120,7 @@ class _TransferForm extends StatelessWidget {
           isExpanded: true,
           style: _valueStyle(context),
           decoration: _fieldDecoration(
-            Icons.logout_rounded,
+            Icons.logout_outlined,
             hint: 'Choose an account',
           ),
           items: items,
@@ -1135,7 +1135,7 @@ class _TransferForm extends StatelessWidget {
           isExpanded: true,
           style: _valueStyle(context),
           decoration: _fieldDecoration(
-            Icons.login_rounded,
+            Icons.login_outlined,
             hint: 'Choose an account',
           ),
           items: items,
@@ -1309,7 +1309,7 @@ class _KindSwitch extends StatelessWidget {
       (QuickAddKind.expense, false, 'Expense', Icons.south_west_rounded),
       (QuickAddKind.income, false, 'Income', Icons.north_east_rounded),
       (QuickAddKind.transfer, false, 'Transfer', Icons.swap_horiz_rounded),
-      (QuickAddKind.transfer, true, 'ATM', Icons.local_atm_rounded),
+      (QuickAddKind.transfer, true, 'ATM', Icons.local_atm_outlined),
     ];
     // The arrows go when the widest label plus its icon would not fit a
     // segment of the track with room to spare (a 360dp phone at 1.3x text),
@@ -1692,7 +1692,7 @@ class _NoteField extends StatelessWidget {
           maxLength: 400,
           textCapitalization: TextCapitalization.sentences,
           decoration: _fieldDecoration(
-            Icons.notes_rounded,
+            Icons.notes_outlined,
             hint: 'Add a note',
           ).copyWith(counterText: ''),
           validator: QuickAddValidators.note,

@@ -694,14 +694,14 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       PillButton(
                         key: const ValueKey('import-pick-file'),
                         label: 'Choose a file',
-                        icon: Icons.upload_file_rounded,
+                        icon: Icons.upload_file_outlined,
                         expand: true,
                         onPressed: canWrite && !_busy ? _pickFile : null,
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       TextButton.icon(
                         onPressed: _shareTemplate,
-                        icon: const Icon(Icons.download_rounded),
+                        icon: const Icon(Icons.download_outlined),
                         label: const Text('Get the template'),
                       ),
                     ],
@@ -722,7 +722,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       PillButton(
                         key: const ValueKey('import-pick-holdings'),
                         label: 'Choose a holdings file',
-                        icon: Icons.upload_file_rounded,
+                        icon: Icons.upload_file_outlined,
                         expand: true,
                         onPressed: canWrite && !_busy ? _pickFile : null,
                       ),
@@ -730,7 +730,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       TextButton.icon(
                         key: const ValueKey('import-holdings-example'),
                         onPressed: _shareHoldingsExample,
-                        icon: const Icon(Icons.download_rounded),
+                        icon: const Icon(Icons.download_outlined),
                         label: const Text('Get the example Excel sheet'),
                       ),
                     ],
@@ -759,7 +759,7 @@ class _ImportScreenState extends ConsumerState<ImportScreen> {
                       const SizedBox(height: AppSpacing.md),
                       PillButton(
                         label: 'Read messages',
-                        icon: Icons.auto_awesome_rounded,
+                        icon: Icons.auto_awesome_outlined,
                         expand: true,
                         onPressed: canWrite && _sms.text.trim().isNotEmpty
                             ? _readSms
@@ -1058,13 +1058,13 @@ class _PreviewRow extends StatelessWidget {
                           label: Text(
                             DateFormat('d MMM yyyy').format(row.date),
                           ),
-                          avatar: const Icon(Icons.event_rounded, size: 14),
+                          avatar: const Icon(Icons.event_outlined, size: 14),
                           onPressed: on ? onDate : null,
                         ),
                         ActionChip(
                           visualDensity: VisualDensity.compact,
                           label: Text(row.category),
-                          avatar: const Icon(Icons.edit_rounded, size: 14),
+                          avatar: const Icon(Icons.edit_outlined, size: 14),
                           onPressed: on ? onCategory : null,
                         ),
                       ],

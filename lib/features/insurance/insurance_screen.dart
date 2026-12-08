@@ -26,7 +26,7 @@ IconData _iconFor(String category) {
     return Icons.directions_car_outlined;
   }
   if (c.contains('home') || c.contains('property')) return Icons.home_outlined;
-  if (c.contains('travel')) return Icons.flight_takeoff_rounded;
+  if (c.contains('travel')) return Icons.flight_takeoff_outlined;
   return Icons.verified_user_outlined;
 }
 
@@ -235,7 +235,7 @@ class _PolicyCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.attach_file_rounded,
+                        Icons.attach_file_outlined,
                         size: 16,
                         color: palette.muted,
                       ),

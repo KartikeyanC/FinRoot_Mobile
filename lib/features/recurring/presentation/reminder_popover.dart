@@ -147,7 +147,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
               initialValue: _daysBefore,
               decoration: const InputDecoration(
                 labelText: 'How early',
-                prefixIcon: Icon(Icons.schedule),
+                prefixIcon: Icon(Icons.schedule_outlined),
               ),
               items: [
                 for (final n in ReminderSetting.dayChoices)
@@ -167,7 +167,7 @@ class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
               decoration: const InputDecoration(
                 labelText: 'Note (optional)',
                 hintText: 'e.g. check the bank balance first',
-                prefixIcon: Icon(Icons.notes),
+                prefixIcon: Icon(Icons.notes_outlined),
               ),
             ),
           ],

@@ -64,7 +64,7 @@ class _LivePricesScreenState extends ConsumerState<LivePricesScreen> {
     if (locked) {
       return const AppPage(
         title: 'Live prices',
-        body: MenuLockedView(feature: 'Investments', icon: Icons.trending_up),
+        body: MenuLockedView(feature: 'Investments', icon: Icons.trending_up_rounded),
       );
     }
 
@@ -100,14 +100,14 @@ class _LivePricesScreenState extends ConsumerState<LivePricesScreen> {
                   SizedBox(
                     height: 420,
                     child: EmptyView(
-                      icon: Icons.show_chart,
+                      icon: Icons.show_chart_rounded,
                       title: 'No live prices yet',
                       message:
                           'Add a ticker to a stock, crypto or fund holding to '
                           'see live prices.',
                       action: PillButton(
                         label: 'Open investments',
-                        icon: Icons.trending_up,
+                        icon: Icons.trending_up_rounded,
                         onPressed: () => context.push('/investments'),
                       ),
                     ),

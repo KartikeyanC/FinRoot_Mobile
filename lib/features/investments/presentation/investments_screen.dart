@@ -53,7 +53,7 @@ class _InvestmentsScreenState extends ConsumerState<InvestmentsScreen> {
     if (locked) {
       return const AppPage(
         title: 'Investments',
-        body: MenuLockedView(feature: 'Investments', icon: Icons.trending_up),
+        body: MenuLockedView(feature: 'Investments', icon: Icons.trending_up_rounded),
       );
     }
 
@@ -149,7 +149,7 @@ class _Empty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EmptyView(
-      icon: Icons.trending_up,
+      icon: Icons.trending_up_rounded,
       title: 'No holdings yet',
       message:
           'Track what you have invested and what it is worth now — stocks, '

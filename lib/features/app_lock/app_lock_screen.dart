@@ -204,7 +204,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
       body = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.lock_rounded, size: 40, color: palette.accent),
+          Icon(Icons.lock_outlined, size: 40, color: palette.accent),
           const SizedBox(height: AppSpacing.lg),
           Text(
             'FinRoot is locked',
@@ -265,7 +265,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen>
             FilledButton.icon(
               key: const ValueKey('app-lock-device'),
               onPressed: _busy ? null : _unlockDevice,
-              icon: const Icon(Icons.fingerprint_rounded),
+              icon: const Icon(Icons.fingerprint_outlined),
               label: const Text('Unlock'),
             ),
             const SizedBox(height: AppSpacing.lg),

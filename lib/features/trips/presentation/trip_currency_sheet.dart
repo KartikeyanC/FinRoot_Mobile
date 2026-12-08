@@ -202,7 +202,7 @@ class _TripCurrencySheetState extends ConsumerState<TripCurrencySheet> {
                       'Spent ${money(spent, from)} → '
                           '${money(after(trip.expenses.map((e) => e.amount)), _to)}',
                   ].join('\n'),
-                  icon: Icons.currency_exchange,
+                  icon: Icons.currency_exchange_outlined,
                 ),
               ],
             ],

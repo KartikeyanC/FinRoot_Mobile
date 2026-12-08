@@ -203,7 +203,7 @@ class _RetirementImportSectionState
                         key: const ValueKey('pf-open-epfo'),
                         style: compact,
                         onPressed: enabled ? _openEpfo : null,
-                        icon: const Icon(Icons.public_rounded, size: 18),
+                        icon: const Icon(Icons.public_outlined, size: 18),
                         label: const Text('Open EPFO passbook'),
                       ),
                   ],

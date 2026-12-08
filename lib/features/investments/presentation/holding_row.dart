@@ -519,7 +519,7 @@ class HoldingAlarmTag extends ConsumerWidget {
               widthFactor: 1,
               child: t == null
                   ? Icon(
-                      Icons.alarm_add_rounded,
+                      Icons.alarm_add_outlined,
                       size: 16,
                       color: palette.faint,
                     )

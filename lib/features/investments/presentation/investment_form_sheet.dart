@@ -433,7 +433,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: '$kDefaultFdTenureYears',
-              prefixIcon: Icon(Icons.hourglass_bottom_rounded),
+              prefixIcon: Icon(Icons.hourglass_bottom_outlined),
             ),
             validator: (v) => _positive(v, 'a tenure'),
           ),
@@ -447,7 +447,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
               hintText: '$kDefaultRdMonths',
-              prefixIcon: Icon(Icons.hourglass_bottom_rounded),
+              prefixIcon: Icon(Icons.hourglass_bottom_outlined),
             ),
             validator: (v) => _positive(v, 'a duration'),
           ),
@@ -483,7 +483,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
               onChanged: _onTickerChanged,
               decoration: InputDecoration(
                 hintText: fund ? '119551' : (crypto ? 'BTC' : 'NSE:RELIANCE'),
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search_outlined),
                 helperText: helper,
                 helperMaxLines: 2,
               ),
@@ -541,7 +541,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: const InputDecoration(
             hintText: '0',
-            prefixIcon: Icon(Icons.numbers),
+            prefixIcon: Icon(Icons.numbers_outlined),
             helperText:
                 'With a ticker and quantity, the current value follows the '
                 'live price automatically.',
@@ -732,7 +732,7 @@ class _InvestmentFormSheetState extends ConsumerState<_InvestmentFormSheet> {
               onChanged: (_) => setState(() => _currentTouched = true),
               decoration: InputDecoration(
                 hintText: 'Same as amount invested',
-                prefixIcon: const Icon(Icons.trending_up),
+                prefixIcon: const Icon(Icons.trending_up_rounded),
                 helperText: _isBond
                     ? (_currentTouched
                           ? 'Entered by you'

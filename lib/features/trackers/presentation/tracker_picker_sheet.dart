@@ -45,7 +45,7 @@ class _TrackerPickerSheet extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             if (active.isEmpty)
               const CardEmpty(
-                icon: Icons.donut_large_rounded,
+                icon: Icons.donut_large_outlined,
                 title: 'No active trackers',
                 message:
                     'No active trackers. Create one from the Trackers tab '

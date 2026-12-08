@@ -522,7 +522,7 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
                   key: const ValueKey('policy-doc-pick'),
                   style: compact,
                   onPressed: _busy ? null : _pickDoc,
-                  icon: const Icon(Icons.attach_file_rounded, size: 18),
+                  icon: const Icon(Icons.attach_file_outlined, size: 18),
                   label: Text(
                     _newDoc != null || hasStored
                         ? 'Replace'
@@ -600,7 +600,8 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
             children: [
               for (final e in kInsuranceCategories.entries)
                 ChoiceChip(
-                  label: Text('${e.value.$2} ${e.value.$1}'),
+                  avatar: Icon(e.value.$2, size: 18),
+                  label: Text(e.value.$1),
                   selected: _category == e.key,
                   onSelected: (_) => setState(() => _category = e.key),
                 ),
@@ -627,7 +628,7 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
             controller: _number,
             textCapitalization: TextCapitalization.characters,
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.tag_rounded),
+              prefixIcon: Icon(Icons.tag_outlined),
             ),
             validator: (v) => _required(v, 'policy number'),
           ),
@@ -664,7 +665,7 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
                   ),
                   decoration: const InputDecoration(
                     hintText: '18000',
-                    prefixIcon: Icon(Icons.currency_rupee_rounded),
+                    prefixIcon: Icon(Icons.currency_rupee_outlined),
                   ),
                   validator: (v) => _money(v, required: true),
                 ),
@@ -726,7 +727,7 @@ class _PolicyFormSheetState extends ConsumerState<_PolicyFormSheet> {
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
               hintText: 'Nominee, agent, what it covers…',
-              prefixIcon: Icon(Icons.notes_rounded),
+              prefixIcon: Icon(Icons.notes_outlined),
             ),
           ),
         ),

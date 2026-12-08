@@ -75,7 +75,7 @@ class CardFormFields extends StatelessWidget {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: 'e.g. 100000',
-              prefixIcon: Icon(Icons.currency_rupee),
+              prefixIcon: Icon(Icons.currency_rupee_outlined),
             ),
             validator: (v) {
               final t = (v ?? '').trim();

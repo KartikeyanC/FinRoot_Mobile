@@ -56,10 +56,10 @@ class PayBillsScreen extends ConsumerWidget {
 }
 
 IconData _iconFor(String category) => switch (category) {
-  'Credit Card' => Icons.credit_card_rounded,
+  'Credit Card' => Icons.credit_card_outlined,
   'Electricity' => Icons.bolt_outlined,
   'Mobile Postpaid' => Icons.smartphone_outlined,
-  'Broadband' => Icons.wifi_rounded,
+  'Broadband' => Icons.wifi_outlined,
   'Piped Gas' || 'LPG' => Icons.local_fire_department_outlined,
   'Water' => Icons.water_drop_outlined,
   'DTH' => Icons.satellite_alt_outlined,
@@ -94,7 +94,7 @@ class _BillersPageState extends ConsumerState<_BillersPage> {
       subtitle: 'Pick your biller',
       header: TextField(
         decoration: const InputDecoration(
-          prefixIcon: Icon(Icons.search),
+          prefixIcon: Icon(Icons.search_outlined),
           hintText: 'Search billers',
         ),
         onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),

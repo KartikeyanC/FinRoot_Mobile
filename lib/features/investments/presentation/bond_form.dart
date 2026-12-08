@@ -232,7 +232,7 @@ List<Widget> bondPurchaseFields(
         key: const ValueKey('bond-units'),
         label: 'Number of bonds',
         controller: s.units,
-        icon: Icons.numbers,
+        icon: Icons.numbers_outlined,
         hint: '10',
         validator: BondValidators.positiveOptional,
       ),
@@ -353,7 +353,7 @@ List<Widget> bondInterestFields(
       key: const ValueKey('bond-coupon'),
       label: 'Coupon rate (% a year)',
       controller: s.coupon,
-      icon: Icons.percent_rounded,
+      icon: Icons.percent_outlined,
       hint: '7.5',
       validator: BondValidators.couponRate,
     ),
@@ -617,7 +617,7 @@ class BondDateField extends FormField<DateTime> {
                      ? null
                      : IconButton(
                          tooltip: 'Clear $label',
-                         icon: const Icon(Icons.close),
+                         icon: const Icon(Icons.close_rounded),
                          onPressed: onClear,
                        ),
                ),

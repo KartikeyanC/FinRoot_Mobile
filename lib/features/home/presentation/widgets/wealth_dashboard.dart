@@ -335,7 +335,7 @@ class _Nudge extends StatelessWidget {
         _ => 'due in ${days}d',
       };
       return InfoPill(
-        icon: Icons.event_rounded,
+        icon: Icons.event_outlined,
         text: '${bill.name} $when',
         detail: MoneyFormat.compact(
           bill.amount.amount.toDouble(),

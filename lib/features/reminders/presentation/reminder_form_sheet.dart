@@ -189,7 +189,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
                   child: DropdownButtonFormField<ReminderFrequency>(
                     initialValue: _frequency,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.repeat),
+                      prefixIcon: Icon(Icons.repeat_rounded),
                     ),
                     items: [
                       for (final f in ReminderFrequency.values)
@@ -208,7 +208,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
                   ),
                   decoration: const InputDecoration(
                     hintText: '0',
-                    prefixIcon: Icon(Icons.currency_rupee),
+                    prefixIcon: Icon(Icons.currency_rupee_outlined),
                   ),
                   validator: ReminderValidators.amount,
                 ),
@@ -221,7 +221,7 @@ class _ReminderFormSheetState extends ConsumerState<_ReminderFormSheet> {
                   maxLength: 200,
                   decoration: const InputDecoration(
                     hintText: 'Anything to remember',
-                    prefixIcon: Icon(Icons.notes),
+                    prefixIcon: Icon(Icons.notes_outlined),
                   ),
                 ),
               ),

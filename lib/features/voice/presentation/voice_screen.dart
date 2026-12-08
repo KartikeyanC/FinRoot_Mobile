@@ -265,7 +265,7 @@ class _ReviewState extends ConsumerState<_Review> {
                 ),
                 style: AppTypography.moneyLarge,
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.currency_rupee),
+                  prefixIcon: Icon(Icons.currency_rupee_outlined),
                 ),
               ),
               const SizedBox(height: AppSpacing.lg),
@@ -309,7 +309,7 @@ class _ReviewState extends ConsumerState<_Review> {
               TextField(
                 controller: _note,
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.notes),
+                  prefixIcon: Icon(Icons.notes_outlined),
                 ),
               ),
             ],

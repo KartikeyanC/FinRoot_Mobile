@@ -184,7 +184,7 @@ class _EntryValueHistoryState extends ConsumerState<EntryValueHistory> {
         Divider(height: AppSpacing.xl, color: palette.line),
         Row(
           children: [
-            Icon(Icons.history, size: 18, color: palette.muted),
+            Icon(Icons.history_rounded, size: 18, color: palette.muted),
             const SizedBox(width: AppSpacing.xs),
             Expanded(
               child: Text(
@@ -196,7 +196,7 @@ class _EntryValueHistoryState extends ConsumerState<EntryValueHistory> {
               TextButton.icon(
                 key: const Key('nw-value-add'),
                 onPressed: _busy ? null : () => setState(() => _adding = true),
-                icon: const Icon(Icons.add, size: 18),
+                icon: const Icon(Icons.add_rounded, size: 18),
                 label: const Text('Add a past value'),
               ),
           ],
@@ -272,7 +272,7 @@ class _EntryValueHistoryState extends ConsumerState<EntryValueHistory> {
             decoration: const InputDecoration(
               isDense: true,
               hintText: 'Value then',
-              prefixIcon: Icon(Icons.currency_rupee, size: 18),
+              prefixIcon: Icon(Icons.currency_rupee_outlined, size: 18),
             ),
           ),
         ),

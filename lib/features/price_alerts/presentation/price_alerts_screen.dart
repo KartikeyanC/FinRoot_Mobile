@@ -150,7 +150,7 @@ class _PriceAlertsViewState extends ConsumerState<PriceAlertsView> {
               ]),
               const SizedBox(height: AppSpacing.md),
               const InfoPill(
-                icon: Icons.schedule_rounded,
+                icon: Icons.schedule_outlined,
                 text: 'Checked every minute while open',
               ),
               if (watching.isNotEmpty) const SectionTitle('Watching'),
@@ -417,7 +417,7 @@ class _AddAlertSheetState extends ConsumerState<_AddAlertSheet> {
                               : null)),
               suffixIcon: IconButton(
                 tooltip: 'Look up the live price',
-                icon: const Icon(Icons.search),
+                icon: const Icon(Icons.search_outlined),
                 onPressed: _lookUp,
               ),
             ),
@@ -443,12 +443,12 @@ class _AddAlertSheetState extends ConsumerState<_AddAlertSheet> {
               ButtonSegment(
                 value: AlertDirection.below,
                 label: Text('Falls to'),
-                icon: Icon(Icons.south),
+                icon: Icon(Icons.south_rounded),
               ),
               ButtonSegment(
                 value: AlertDirection.above,
                 label: Text('Rises to'),
-                icon: Icon(Icons.north),
+                icon: Icon(Icons.north_rounded),
               ),
             ],
             selected: {_direction},

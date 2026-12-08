@@ -133,7 +133,7 @@ class _NotificationSettingsScreenState
           const SectionTitle('Time'),
           ListRow(
             key: const ValueKey('notify-time'),
-            icon: Icons.schedule_rounded,
+            icon: Icons.schedule_outlined,
             title: MaterialLocalizations.of(context).formatTimeOfDay(s.time),
             subtitle: 'When reminders arrive on the day they fire',
             trailing: Icon(Icons.edit_outlined, size: 20, color: palette.muted),

@@ -220,7 +220,7 @@ class _CreditScreenState extends ConsumerState<CreditScreen> {
               FilledButton.tonalIcon(
                 key: const ValueKey('credit-add-loans'),
                 onPressed: () => _addLoans(candidates),
-                icon: const Icon(Icons.playlist_add_rounded),
+                icon: const Icon(Icons.playlist_add_outlined),
                 label: Text(
                   candidates.length == 1
                       ? 'Add 1 loan to Debts'

@@ -191,7 +191,7 @@ class TransactionDetailView extends ConsumerWidget {
                   onTap: () => context.push('/tracker/${txn.trackerId}'),
                   child: StatusPill(
                     trackerDisplayLabel(tracker.name),
-                    icon: Icons.donut_large_rounded,
+                    icon: Icons.donut_large_outlined,
                     background: palette.tint,
                     foreground: palette.accentText,
                   ),
@@ -199,14 +199,14 @@ class TransactionDetailView extends ConsumerWidget {
               if (txn.hasFailedSync)
                 StatusPill(
                   'Not synced yet',
-                  icon: Icons.sync_problem_rounded,
+                  icon: Icons.sync_problem_outlined,
                   background: _coral(context).$1,
                   foreground: _coral(context).$2,
                 )
               else if (txn.isPending)
                 StatusPill(
                   'Pending sync',
-                  icon: Icons.schedule_rounded,
+                  icon: Icons.schedule_outlined,
                   background: finance.warningContainer,
                   foreground: finance.warning,
                 ),
@@ -439,7 +439,7 @@ class _TrackerRow extends ConsumerWidget {
               padding: const EdgeInsets.only(right: AppSpacing.md),
               alignment: Alignment.centerLeft,
             ),
-            icon: const Icon(Icons.playlist_add, size: 18),
+            icon: const Icon(Icons.playlist_add_outlined, size: 18),
             label: const Text('Assign to a tracker'),
           ),
         ),

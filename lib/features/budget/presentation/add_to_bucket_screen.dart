@@ -110,7 +110,7 @@ class _AddToBucketScreenState extends ConsumerState<AddToBucketScreen> {
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
           hintText: 'Search categories and subcategories',
-          prefixIcon: const Icon(Icons.search_rounded),
+          prefixIcon: const Icon(Icons.search_outlined),
           filled: true,
           fillColor: palette.card,
           contentPadding: const EdgeInsets.symmetric(

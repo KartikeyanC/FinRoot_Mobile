@@ -201,7 +201,7 @@ class _EmiRow extends StatelessWidget {
             ),
             if (onTap != null) ...[
               const SizedBox(width: AppSpacing.xs),
-              Icon(Icons.edit_rounded, size: 16, color: palette.muted),
+              Icon(Icons.edit_outlined, size: 16, color: palette.muted),
             ],
           ],
         ),
@@ -268,7 +268,7 @@ class _EmiDialogState extends State<_EmiDialog> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: 'Amount',
-              prefixIcon: const Icon(Icons.currency_rupee_rounded),
+              prefixIcon: const Icon(Icons.currency_rupee_outlined),
               errorText: _error,
             ),
             onSubmitted: (_) => _save(),

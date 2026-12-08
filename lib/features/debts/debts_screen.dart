@@ -337,7 +337,7 @@ class _DebtCard extends ConsumerWidget {
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               onPressed: () => openEmiSchedule(context, debt.id),
-              icon: const Icon(Icons.list_alt_rounded, size: 18),
+              icon: const Icon(Icons.list_alt_outlined, size: 18),
               label: Text(canWrite ? 'All EMIs · change amounts' : 'All EMIs'),
             ),
           ),

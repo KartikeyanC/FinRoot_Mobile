@@ -50,17 +50,17 @@ class QuickCategory {
 }
 
 const quickCategories = [
-  QuickCategory(Icons.restaurant_rounded, 'Food', 'Food & Dining'),
-  QuickCategory(Icons.flight_takeoff_rounded, 'Travel', 'Travel'),
+  QuickCategory(Icons.restaurant_outlined, 'Food', 'Food & Dining'),
+  QuickCategory(Icons.flight_takeoff_outlined, 'Travel', 'Travel'),
   QuickCategory(
-    Icons.local_grocery_store_rounded,
+    Icons.local_grocery_store_outlined,
     'Grocery',
     'Food & Dining',
     'Groceries',
   ),
-  QuickCategory(Icons.shopping_bag_rounded, 'Shopping', 'Shopping'),
-  QuickCategory(Icons.bolt_rounded, 'Bills', 'Utilities'),
-  QuickCategory(Icons.movie_rounded, 'Entertainment', 'Entertainment'),
+  QuickCategory(Icons.shopping_bag_outlined, 'Shopping', 'Shopping'),
+  QuickCategory(Icons.bolt_outlined, 'Bills', 'Utilities'),
+  QuickCategory(Icons.movie_outlined, 'Entertainment', 'Entertainment'),
 ];
 
 /// What a save with no pill picked is filed under.
@@ -1168,7 +1168,7 @@ class _Numpad extends StatelessWidget {
                     ),
                     child: key == backspaceKey
                         ? Icon(
-                            Icons.backspace_rounded,
+                            Icons.backspace_outlined,
                             size: 22,
                             color: palette.muted,
                             semanticLabel: 'Delete',

@@ -220,7 +220,7 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
                 ),
                 decoration: const InputDecoration(
                   hintText: '0',
-                  prefixIcon: Icon(Icons.currency_rupee),
+                  prefixIcon: Icon(Icons.currency_rupee_outlined),
                 ),
                 validator: TrackerValidators.budget,
               ),
@@ -233,7 +233,7 @@ class _TrackerFormSheetState extends ConsumerState<_TrackerFormSheet> {
                 maxLines: 3,
                 decoration: const InputDecoration(
                   hintText: 'What is this tracker for?',
-                  prefixIcon: Icon(Icons.notes_rounded),
+                  prefixIcon: Icon(Icons.notes_outlined),
                   counterText: '',
                 ),
                 validator: TrackerValidators.description,
@@ -321,7 +321,7 @@ class _DateField extends StatelessWidget {
                   ? null
                   : IconButton(
                       tooltip: 'Clear date',
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.close_rounded),
                       onPressed: onClear,
                     ),
             ),

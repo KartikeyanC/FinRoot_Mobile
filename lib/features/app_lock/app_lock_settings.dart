@@ -33,7 +33,7 @@ class AppLockSettingsCard extends ConsumerWidget {
               FilterPill(
                 AppLockMode.device,
                 'Fingerprint or screen lock',
-                icon: Icons.fingerprint_rounded,
+                icon: Icons.fingerprint_outlined,
               ),
               FilterPill(
                 AppLockMode.pin,

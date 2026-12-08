@@ -185,7 +185,7 @@ class _RefundsBodyState extends ConsumerState<_RefundsBody> {
             title: 'Everything here has come back',
           )
         else if (_settled && settled.isEmpty)
-          const CardEmpty(icon: Icons.history, title: 'Nothing settled yet')
+          const CardEmpty(icon: Icons.history_rounded, title: 'Nothing settled yet')
         else
           for (final c in _settled ? settled : open)
             _ClaimCard(

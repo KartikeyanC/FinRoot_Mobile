@@ -404,7 +404,7 @@ class _SpaceView extends ConsumerWidget {
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => _leave(context, ref),
-            icon: const Icon(Icons.logout_rounded, size: 18),
+            icon: const Icon(Icons.logout_outlined, size: 18),
             label: Text(mine ? 'Delete Space' : 'Leave'),
           ),
         ),
@@ -872,7 +872,7 @@ class _InviteSheetState extends ConsumerState<_InviteSheet> {
                     await Clipboard.setData(ClipboardData(text: inv.code));
                     if (context.mounted) _say(context, 'Code copied');
                   },
-                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  icon: const Icon(Icons.copy_outlined, size: 18),
                   label: const Text('Copy code'),
                 ),
               ),

@@ -118,7 +118,7 @@ class _InvestmentsByTypeCardState extends State<InvestmentsByTypeCard> {
           if (groups.isEmpty) ...[
             const SizedBox(height: AppSpacing.lg),
             const HomeEmpty(
-              icon: Icons.bar_chart_rounded,
+              icon: Icons.bar_chart_outlined,
               title: 'No holdings yet',
               message:
                   'Add holdings on the Investments page to see them by type.',

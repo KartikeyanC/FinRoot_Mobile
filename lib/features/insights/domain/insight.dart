@@ -50,7 +50,7 @@ class Insight {
 
   IconData get icon => switch (kind) {
     InsightKind.positive => Icons.trending_up_rounded,
-    InsightKind.neutral => Icons.insights_rounded,
+    InsightKind.neutral => Icons.insights_outlined,
     InsightKind.watch => Icons.visibility_outlined,
     InsightKind.alert => Icons.warning_amber_rounded,
   };

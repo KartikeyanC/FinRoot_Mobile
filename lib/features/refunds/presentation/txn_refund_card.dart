@@ -47,7 +47,7 @@ class TxnRefundCard extends ConsumerWidget {
     final waitForSync = txn.isPending || txn.hasFailedSync;
     const syncFirst = InlineNote(
       'Sync this transaction first, then match it.',
-      icon: Icons.schedule_rounded,
+      icon: Icons.schedule_outlined,
     );
 
     if (txn.type == TxnType.expense) {

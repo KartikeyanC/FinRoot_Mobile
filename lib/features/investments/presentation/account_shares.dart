@@ -111,7 +111,7 @@ class AccountSharesChart extends ConsumerWidget {
                     ),
                   ),
                   onPressed: () => context.push(importRouteFor(picked)),
-                  icon: const Icon(Icons.upload_file_rounded, size: 18),
+                  icon: const Icon(Icons.upload_file_outlined, size: 18),
                   label: Text(
                     'Import',
                     semanticsLabel:

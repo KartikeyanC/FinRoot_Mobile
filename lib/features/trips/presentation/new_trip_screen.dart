@@ -286,7 +286,7 @@ class _NewTripScreenState extends ConsumerState<NewTripScreen> {
           PillButton(
             key: const Key('new-trip-create'),
             label: _busy ? 'Saving…' : 'Start trip',
-            icon: Icons.flight_takeoff_rounded,
+            icon: Icons.flight_takeoff_outlined,
             expand: true,
             onPressed: _busy ? null : _submit,
           ),

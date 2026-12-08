@@ -49,7 +49,7 @@ class WhoOwesWhatScreen extends ConsumerWidget {
       floatingActionButton: canWrite && online && dues.hasValue
           ? AddFab(
               label: 'Split',
-              icon: Icons.call_split,
+              icon: Icons.call_split_rounded,
               onPressed: () => context.push(SplitWithFriendsScreen.route),
             )
           : null,
@@ -127,7 +127,7 @@ class _DuesBodyState extends State<_DuesBody> {
               _PersonCard(balance: g, canWrite: widget.canWrite),
           ],
         ] else if (settled.isEmpty)
-          const CardEmpty(icon: Icons.history, title: 'Nothing settled yet')
+          const CardEmpty(icon: Icons.history_rounded, title: 'Nothing settled yet')
         else
           AppCard(
             padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),

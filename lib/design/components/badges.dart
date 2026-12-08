@@ -37,7 +37,7 @@ class TrackerBadge extends StatelessWidget {
       // Accent tint with primary-text green (5.06:1).
       background: context.finance.positiveContainer,
       foreground: context.finance.brandText,
-      icon: Icons.donut_large_rounded,
+      icon: Icons.donut_large_outlined,
     );
   }
 }

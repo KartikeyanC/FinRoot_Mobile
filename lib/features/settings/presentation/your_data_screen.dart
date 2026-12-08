@@ -53,7 +53,7 @@ class YourDataScreen extends StatelessWidget {
     ),
     (
       'Leave',
-      Icons.logout_rounded,
+      Icons.logout_outlined,
       [
         'On the web: Settings → Delete your account. The request can be '
             'cancelled for 30 days.',

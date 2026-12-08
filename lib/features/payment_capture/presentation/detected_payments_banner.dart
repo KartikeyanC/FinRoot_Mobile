@@ -50,7 +50,7 @@ class _DetectedPaymentsBannerState
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: InfoPill(
         key: const Key('review-pill'),
-        icon: Icons.inbox_rounded,
+        icon: Icons.inbox_outlined,
         text: '$count to review',
         detail: 'Confirm in one tap',
         onTap: () => context.push(ReviewScreen.route),

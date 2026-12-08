@@ -44,13 +44,13 @@ enum HomeBlock {
   spending(
     'Net spending',
     'Spending chart by category',
-    Icons.donut_large_rounded,
+    Icons.donut_large_outlined,
   ),
   bills('Upcoming bills', 'Your next bill reminders', Icons.event_outlined),
   investments(
     'Investments',
     'Value by type and how each is doing',
-    Icons.bar_chart_rounded,
+    Icons.bar_chart_outlined,
   ),
   recent(
     'Recent activity',
@@ -60,7 +60,7 @@ enum HomeBlock {
   trackers(
     'Trackers',
     'Active trackers, when you have some',
-    Icons.track_changes_rounded,
+    Icons.track_changes_outlined,
   ),
   insights(
     'Insights',

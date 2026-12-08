@@ -183,7 +183,7 @@ class PrivateAccountsBanner extends ConsumerWidget {
         padding: const EdgeInsets.only(left: AppSpacing.md),
         child: Row(
           children: [
-            Icon(Icons.lock_open_rounded, size: 16, color: palette.accentText),
+            Icon(Icons.lock_open_outlined, size: 16, color: palette.accentText),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(

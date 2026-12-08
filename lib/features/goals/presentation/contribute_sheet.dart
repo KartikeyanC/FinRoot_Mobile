@@ -123,7 +123,7 @@ class _ContributeSheetState extends ConsumerState<_ContributeSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: '0',
-              prefixIcon: Icon(Icons.currency_rupee),
+              prefixIcon: Icon(Icons.currency_rupee_outlined),
             ),
             validator: GoalValidators.contribution,
           ),

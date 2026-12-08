@@ -175,7 +175,7 @@ class _RecurringList extends ConsumerWidget {
               padding: padding,
               children: [
                 CardEmpty(
-                  icon: Icons.event_repeat_rounded,
+                  icon: Icons.event_repeat_outlined,
                   title: income
                       ? 'No recurring income'
                       : 'No recurring expenses',

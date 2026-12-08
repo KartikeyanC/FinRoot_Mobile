@@ -201,7 +201,7 @@ class _DebtFormSheetState extends ConsumerState<_DebtFormSheet> {
         ),
         child: Row(
           children: [
-            Icon(Icons.calendar_month_rounded, color: palette.muted),
+            Icon(Icons.calendar_month_outlined, color: palette.muted),
             const SizedBox(width: AppSpacing.md),
             Expanded(
               child: Column(
@@ -374,7 +374,7 @@ class _DebtFormSheetState extends ConsumerState<_DebtFormSheet> {
               ),
               decoration: const InputDecoration(
                 hintText: '2500',
-                prefixIcon: Icon(Icons.currency_rupee_rounded),
+                prefixIcon: Icon(Icons.currency_rupee_outlined),
               ),
               onChanged: (_) => setState(() {}),
               validator: (v) => DebtValidators.total(v) == null
@@ -394,7 +394,7 @@ class _DebtFormSheetState extends ConsumerState<_DebtFormSheet> {
               ),
               decoration: const InputDecoration(
                 hintText: '30000',
-                prefixIcon: Icon(Icons.currency_rupee_rounded),
+                prefixIcon: Icon(Icons.currency_rupee_outlined),
               ),
               onChanged: (_) => setState(() {}),
               validator: DebtValidators.total,
@@ -475,7 +475,7 @@ class _DebtFormSheetState extends ConsumerState<_DebtFormSheet> {
             textCapitalization: TextCapitalization.sentences,
             decoration: const InputDecoration(
               hintText: 'Loan account number, interest rate…',
-              prefixIcon: Icon(Icons.notes_rounded),
+              prefixIcon: Icon(Icons.notes_outlined),
             ),
           ),
         ),

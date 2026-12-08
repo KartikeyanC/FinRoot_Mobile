@@ -39,7 +39,7 @@ const kIncomeIcons = <String, IconData>{
   'Megaphone': Icons.campaign_outlined,
   'School': Icons.account_balance_outlined,
   'Mic': Icons.mic_none_rounded,
-  'Scissors': Icons.content_cut_rounded,
+  'Scissors': Icons.content_cut_outlined,
   'Palette': Icons.palette_outlined,
   'PiggyBank': Icons.savings_outlined,
   'Building2': Icons.business_outlined,

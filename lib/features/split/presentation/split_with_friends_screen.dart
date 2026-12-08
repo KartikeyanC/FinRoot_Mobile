@@ -387,7 +387,7 @@ class _SplitWithFriendsScreenState
                           if (_friends.length > 1)
                             IconButton(
                               tooltip: 'Remove',
-                              icon: const Icon(Icons.close, size: 18),
+                              icon: const Icon(Icons.close_rounded, size: 18),
                               onPressed: () => setState(() {
                                 final f = _friends.removeAt(i);
                                 if (_paidBy == f.id) _paidBy = kPaidByMe;
@@ -435,7 +435,7 @@ class _SplitWithFriendsScreenState
             const SizedBox(height: AppSpacing.xl),
             PillButton(
               label: _busy ? 'Saving…' : 'Save split',
-              icon: Icons.call_split,
+              icon: Icons.call_split_rounded,
               expand: true,
               onPressed: _busy || !canWrite || !online ? null : _save,
             ),

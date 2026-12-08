@@ -234,7 +234,7 @@ class _BankSyncScreenState extends ConsumerState<BankSyncScreen> {
             if (canConnect)
               FilledButton.icon(
                 onPressed: _connect,
-                icon: const Icon(Icons.add_link_rounded, size: 18),
+                icon: const Icon(Icons.add_link_outlined, size: 18),
                 label: const Text('Connect a bank'),
               )
             else
@@ -474,7 +474,7 @@ class _ConnectionCard extends ConsumerWidget {
               if (c.status.canReconnect && onReconnect != null)
                 OutlinedButton.icon(
                   onPressed: onReconnect,
-                  icon: const Icon(Icons.link_rounded, size: 18),
+                  icon: const Icon(Icons.link_outlined, size: 18),
                   label: const Text('Reconnect'),
                 ),
               if (c.status != AaStatus.revoked)

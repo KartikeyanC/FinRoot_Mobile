@@ -97,7 +97,7 @@ class BudgetScreen extends ConsumerWidget {
               ],
               ListRow(
                 key: const Key('category-buckets-row'),
-                icon: Icons.shuffle_rounded,
+                icon: Icons.shuffle_outlined,
                 title: 'What counts where',
                 subtitle: 'Choose what is a Need and what is a Want',
                 chevron: true,

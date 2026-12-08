@@ -463,20 +463,20 @@ class _AlertPanel extends ConsumerWidget {
     final Color color;
     if (sym == null) {
       text = 'Add the ticker to set a price alert and see the live price';
-      icon = Icons.alarm_add_rounded;
+      icon = Icons.alarm_add_outlined;
       color = palette.muted;
     } else if (t == null) {
       text = 'No price alert yet';
-      icon = Icons.alarm_add_rounded;
+      icon = Icons.alarm_add_outlined;
       color = palette.muted;
     } else if (t.triggered) {
       text = 'Hit $amount';
-      icon = Icons.alarm_on_rounded;
+      icon = Icons.alarm_on_outlined;
       color = context.finance.income;
     } else {
       final dir = t.direction == AlertDirection.below ? 'Falls to' : 'Rises to';
       text = '$dir $amount${t.more > 0 ? '  •  +${t.more} more' : ''}';
-      icon = Icons.alarm_rounded;
+      icon = Icons.alarm_outlined;
       color = palette.accentText;
     }
 

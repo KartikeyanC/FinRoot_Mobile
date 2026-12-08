@@ -197,7 +197,7 @@ class BankDetailsSection extends ConsumerWidget {
                         const SnackBar(content: Text('Bank details copied')),
                       );
                   },
-                  icon: const Icon(Icons.copy_rounded, size: 18),
+                  icon: const Icon(Icons.copy_outlined, size: 18),
                   label: const Text('Copy'),
                 ),
                 OutlinedButton.icon(
@@ -317,7 +317,7 @@ class _BankDetailsSheetState extends ConsumerState<_BankDetailsSheet> {
             controller: _number,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.numbers_rounded),
+              prefixIcon: Icon(Icons.numbers_outlined),
             ),
           ),
         ),
@@ -344,7 +344,7 @@ class _BankDetailsSheetState extends ConsumerState<_BankDetailsSheet> {
             autocorrect: false,
             decoration: const InputDecoration(
               hintText: 'HDFCINBB',
-              prefixIcon: Icon(Icons.public_rounded),
+              prefixIcon: Icon(Icons.public_outlined),
             ),
             validator: BankDetailsValidators.swift,
           ),
@@ -358,7 +358,7 @@ class _BankDetailsSheetState extends ConsumerState<_BankDetailsSheet> {
             autocorrect: false,
             decoration: const InputDecoration(
               hintText: 'name@bank',
-              prefixIcon: Icon(Icons.alternate_email_rounded),
+              prefixIcon: Icon(Icons.alternate_email_outlined),
             ),
           ),
         ),

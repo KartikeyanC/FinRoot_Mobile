@@ -119,7 +119,7 @@ class _RowEditSheetState extends ConsumerState<_RowEditSheet> {
                   decimal: true,
                 ),
                 decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.currency_rupee),
+                  prefixIcon: Icon(Icons.currency_rupee_outlined),
                 ),
                 validator: (v) {
                   final m = Money.tryParse(v ?? '');

@@ -329,7 +329,7 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
           label: 'Finish the payment in your UPI app…',
         ),
         _Phase.unavailable => EmptyView(
-          icon: Icons.qr_code_scanner,
+          icon: Icons.qr_code_scanner_outlined,
           title: _downloading
               ? 'The scanner is still downloading'
               : 'The scanner couldn\'t open',
@@ -341,7 +341,7 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
           action: PillButton(label: 'Try again', onPressed: _scan),
         ),
         _Phase.notUpi => EmptyView(
-          icon: Icons.qr_code_2,
+          icon: Icons.qr_code_2_outlined,
           title: 'That isn\'t a UPI payment QR',
           message:
               'Scan the shop\'s UPI QR — the one Google Pay, PhonePe or '
@@ -452,7 +452,7 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
           label: amount == null
               ? 'Enter an amount'
               : 'Pay ${_money(amount)} with a UPI app',
-          icon: Icons.qr_code_scanner,
+          icon: Icons.qr_code_scanner_outlined,
           expand: true,
           onPressed: amount == null ? null : _pay,
         ),
@@ -474,7 +474,7 @@ class _ScanPayScreenState extends ConsumerState<ScanPayScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: _scan,
-            icon: const Icon(Icons.qr_code_scanner),
+            icon: const Icon(Icons.qr_code_scanner_outlined),
             label: const Text('Scan a different QR'),
           ),
         ),

@@ -188,7 +188,7 @@ class _TripCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right, color: palette.faint),
+                Icon(Icons.chevron_right_rounded, color: palette.faint),
               ],
             ),
             const SizedBox(height: AppSpacing.md),

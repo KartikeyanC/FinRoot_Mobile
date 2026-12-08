@@ -219,7 +219,7 @@ class _StatementSheetState extends ConsumerState<StatementSheet> {
             key: key,
             tooltip: 'Copy ${what.toLowerCase()}',
             onPressed: () => _copy(value, what),
-            icon: const Icon(Icons.copy_rounded),
+            icon: const Icon(Icons.copy_outlined),
           ),
         ],
       ),

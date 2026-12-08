@@ -99,7 +99,7 @@ class _TripSettleUpCardState extends ConsumerState<TripSettleUpCard> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         child: Icon(
-                          Icons.arrow_forward,
+                          Icons.arrow_forward_rounded,
                           size: 16,
                           color: palette.muted,
                         ),

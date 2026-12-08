@@ -161,7 +161,7 @@ class _TripBody extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: ListRow(
             key: const Key('trip-currency'),
-            icon: Icons.currency_exchange,
+            icon: Icons.currency_exchange_outlined,
             title: 'Currency',
             subtitle: canEdit ? 'Tap to change' : null,
             onTap: canEdit ? () => openTripCurrencySheet(context, trip) : null,
@@ -206,7 +206,7 @@ class _TripBody extends StatelessWidget {
             runSpacing: AppSpacing.xs,
             children: [
               const Chip(
-                avatar: Icon(Icons.person, size: 16),
+                avatar: Icon(Icons.person_outlined, size: 16),
                 label: Text(kMe),
               ),
               for (final c in trip.companions)

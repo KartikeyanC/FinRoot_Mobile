@@ -134,7 +134,7 @@ IconData _iconFor(String type) => switch (type) {
   'debit' || 'credit' => Icons.credit_card_outlined,
   'wallet' => Icons.account_balance_wallet_outlined,
   'cash' => Icons.payments_outlined,
-  'investment' => Icons.trending_up,
+  'investment' => Icons.trending_up_rounded,
   _ => Icons.savings_outlined,
 };
 

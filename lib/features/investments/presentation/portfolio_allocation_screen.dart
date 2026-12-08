@@ -977,7 +977,7 @@ class _HoldingSharesState extends ConsumerState<HoldingShares> {
             onChanged: (_) => setState(() {}),
             decoration: const InputDecoration(
               isDense: true,
-              prefixIcon: Icon(Icons.search, size: 20),
+              prefixIcon: Icon(Icons.search_outlined, size: 20),
               hintText: 'Search holdings',
             ),
           ),
@@ -1020,7 +1020,7 @@ class _HoldingSharesState extends ConsumerState<HoldingShares> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.sort, size: 18, color: palette.muted),
+                          Icon(Icons.sort_rounded, size: 18, color: palette.muted),
                           const SizedBox(width: AppSpacing.xs),
                           Flexible(
                             child: Text(
@@ -1124,7 +1124,7 @@ class AllocationEntryCard extends ConsumerWidget {
                   style: AppTypography.bodyStrong.copyWith(color: palette.ink),
                 ),
               ),
-              Icon(Icons.chevron_right, color: palette.muted),
+              Icon(Icons.chevron_right_rounded, color: palette.muted),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),

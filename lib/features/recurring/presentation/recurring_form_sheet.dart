@@ -228,7 +228,7 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                   ),
                   decoration: const InputDecoration(
                     hintText: '0',
-                    prefixIcon: Icon(Icons.currency_rupee),
+                    prefixIcon: Icon(Icons.currency_rupee_outlined),
                   ),
                   validator: RecurringValidators.amount,
                 ),
@@ -238,7 +238,7 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                 child: DropdownButtonFormField<RecurringFrequency>(
                   initialValue: _frequency,
                   decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.repeat),
+                    prefixIcon: Icon(Icons.repeat_rounded),
                   ),
                   items: [
                     for (final f in RecurringFrequency.values)
@@ -267,7 +267,7 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                   maxLength: 500,
                   decoration: const InputDecoration(
                     hintText: 'Anything to remember',
-                    prefixIcon: Icon(Icons.notes),
+                    prefixIcon: Icon(Icons.notes_outlined),
                   ),
                   validator: RecurringValidators.notes,
                 ),
@@ -291,7 +291,7 @@ class _RecurringFormSheetState extends ConsumerState<_RecurringFormSheet> {
                     child: DropdownButtonFormField<int>(
                       initialValue: _reminderDays,
                       decoration: const InputDecoration(
-                        prefixIcon: Icon(Icons.schedule),
+                        prefixIcon: Icon(Icons.schedule_outlined),
                       ),
                       items: [
                         for (final n in ReminderSetting.dayChoices)

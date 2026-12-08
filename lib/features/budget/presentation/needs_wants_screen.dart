@@ -113,7 +113,7 @@ class _NeedsWantsScreenState extends ConsumerState<NeedsWantsScreen> {
           const SizedBox(height: AppSpacing.lg),
           ListRow(
             key: const Key('needs-wants-guide'),
-            icon: Icons.menu_book_rounded,
+            icon: Icons.menu_book_outlined,
             title: 'Need or want?',
             subtitle: 'What people usually put where',
             chevron: true,
