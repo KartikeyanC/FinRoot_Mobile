@@ -13,12 +13,14 @@ import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/backup/backup_screen.dart';
 import '../features/bank_sync/domain/bank_sync.dart';
 import '../features/bank_sync/presentation/bank_sync_screen.dart';
+import '../features/bill_pay/presentation/pay_bills_screen.dart';
 import '../features/bill_scan/presentation/bill_scan_screen.dart';
 import '../features/billing/presentation/billing_screen.dart';
 import '../features/budget/presentation/budget_screen.dart';
 import '../features/calculator/presentation/calculator_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/cards/presentation/cards_screen.dart';
+import '../features/credit/presentation/credit_screen.dart';
 import '../features/debts/debts_screen.dart';
 import '../features/export/presentation/export_screen.dart';
 import '../features/freedom/presentation/freedom_screen.dart';
@@ -98,6 +100,8 @@ class _Routes {
   static const ask = AskScreen.route;
   static const perks = PerksScreen.route;
   static const bankSync = BankSyncScreen.route;
+  static const creditScore = CreditScreen.route;
+  static const payBills = PayBillsScreen.route;
   static const split = SplitWithFriendsScreen.route;
   static const calculator = '/calculator';
   static const import = '/import';
@@ -140,6 +144,8 @@ class _Routes {
     ask,
     perks,
     bankSync,
+    creditScore,
+    payBills,
     split,
     calculator,
     import,
@@ -445,6 +451,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.bankSync,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const BankSyncScreen(),
+      ),
+      GoRoute(
+        path: _Routes.creditScore,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const CreditScreen(),
+      ),
+      GoRoute(
+        path: _Routes.payBills,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const PayBillsScreen(),
       ),
       GoRoute(
         path: _Routes.split,

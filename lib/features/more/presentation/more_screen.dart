@@ -12,11 +12,14 @@ import '../../ask/application/ask_providers.dart';
 import '../../ask/presentation/ask_screen.dart';
 import '../../bank_sync/application/bank_sync_providers.dart';
 import '../../bank_sync/presentation/bank_sync_screen.dart';
+import '../../bill_pay/application/bill_pay_providers.dart';
+import '../../bill_pay/presentation/pay_bills_screen.dart';
 import '../../bill_scan/presentation/bill_scan_screen.dart';
 import '../../billing/presentation/billing_screen.dart';
 import '../../budget/presentation/budget_screen.dart';
 import '../../calculator/presentation/calculator_screen.dart';
 import '../../cards/presentation/cards_screen.dart';
+import '../../credit/presentation/credit_screen.dart';
 import '../../export/presentation/export_screen.dart';
 import '../../freedom/presentation/freedom_screen.dart';
 import '../../goals/presentation/goals_screen.dart';
@@ -113,6 +116,8 @@ const _kMoreGroups = <(String, List<String>)>[
     [
       '/accounts',
       CardsScreen.route,
+      CreditScreen.route,
+      PayBillsScreen.route,
       '/budget',
       '/goals',
       '/investments',
@@ -164,8 +169,8 @@ const _kMoreGroups = <(String, List<String>)>[
 /// less Refunds until its tables answer ([refundsAvailableProvider]), less
 /// Spaces until its tables answer and Ask FinRoot until its server function
 /// is deployed (R8), and less Bank sync until aa-connect answers its ping
-/// with ok and ready (R9). On iPhone, the Android-only entries
-/// ([kAndroidOnlyRoutes]) are left out.
+/// with ok and ready (R9), and less Pay bills until bbps does (R10). On
+/// iPhone, the Android-only entries ([kAndroidOnlyRoutes]) are left out.
 List<MoreEntry> shownMoreEntries(WidgetRef ref) {
   final qr = ref.watch(qrLoginAvailableProvider);
   final qrOn = qr is AsyncData<bool> && qr.value;
@@ -173,6 +178,7 @@ List<MoreEntry> shownMoreEntries(WidgetRef ref) {
   final spacesOn = ref.watch(spacesAvailableProvider);
   final askOn = ref.watch(askAvailableProvider).value == true;
   final bankSyncOn = ref.watch(bankSyncAvailableProvider).value == true;
+  final billPayOn = ref.watch(billPayAvailableProvider).value == true;
   return [
     for (final e in kMoreEntries)
       if ((qrOn || e.route != QrLoginScreen.route) &&
@@ -180,6 +186,7 @@ List<MoreEntry> shownMoreEntries(WidgetRef ref) {
           (spacesOn || e.route != SpacesScreen.route) &&
           (askOn || e.route != AskScreen.route) &&
           (bankSyncOn || e.route != BankSyncScreen.route) &&
+          (billPayOn || e.route != PayBillsScreen.route) &&
           (!isIPhone || !kAndroidOnlyRoutes.contains(e.route)))
         e,
   ];
@@ -343,6 +350,10 @@ class _MorePaneDetail extends StatelessWidget {
         return const PerksScreen();
       case BankSyncScreen.route:
         return const BankSyncScreen();
+      case CreditScreen.route:
+        return const CreditScreen();
+      case PayBillsScreen.route:
+        return const PayBillsScreen();
       case '/split':
         return const SplitWithFriendsScreen();
       case '/calculator':

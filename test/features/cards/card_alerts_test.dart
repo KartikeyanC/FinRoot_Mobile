@@ -11,6 +11,7 @@ import 'package:finroot_mobile/features/cards/domain/card_alerts.dart';
 import 'package:finroot_mobile/features/cards/domain/card_cycle.dart';
 import 'package:finroot_mobile/features/cards/presentation/card_alerts_sheet.dart';
 import 'package:finroot_mobile/features/cards/presentation/cards_screen.dart';
+import 'package:finroot_mobile/features/credit/application/credit_providers.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/transactions/domain/transaction.dart';
 import 'package:finroot_mobile/features/workspace/application/workspace_providers.dart';
@@ -75,6 +76,9 @@ Widget _host(
       (ref) => Stream.value(const <TransactionEntity>[]),
     ),
     debtsProvider.overrideWith((ref) async => const <Debt>[]),
+    // R10: no credit report saved, no card UPI IDs.
+    creditReportProvider.overrideWithValue(null),
+    cardBillPayProvider.overrideWithValue(const <String, String>{}),
   ],
   child: MaterialApp(
     theme: AppTheme.light,

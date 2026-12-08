@@ -11,7 +11,10 @@ enum PlanLimitKey {
   // R9 (0.1.52): bank sync.
   aaConnections('aa_connections', 'Banks you can connect'),
   aaRefreshesDaily('aa_refreshes_daily', 'Sync now taps a day'),
-  syncRefundDays('sync_refund_days', 'Days of broken sync before a refund');
+  syncRefundDays('sync_refund_days', 'Days of broken sync before a refund'),
+  // R10 (0.1.53): credit reports through a bureau partner.
+  creditScoresMonthly('credit_scores_monthly', 'Credit score checks a month'),
+  cibilReportsMonthly('cibil_reports_monthly', 'CIBIL reports a month');
 
   const PlanLimitKey(this.wire, this.label);
   final String wire;

@@ -6,6 +6,7 @@ import '../../accounts/domain/account_closed.dart';
 import '../../categories/data/category_settings.dart';
 import '../../transactions/domain/bookmarks.dart';
 import '../../workspace/application/workspace_providers.dart';
+import '../domain/card_bill.dart';
 import '../domain/card_cycle.dart';
 
 /// The five R4 workspace settings (Fold-parity plan, 0.1.47), read and
@@ -59,6 +60,15 @@ final bookmarkedIdsProvider = Provider<Set<String>>(
   name: 'bookmarkedIds',
 );
 
+/// R10: `{accountId: upiId}`, the UPI ID each card's bank gave for paying
+/// its bill ("Pay by UPI"). Stored as `{accountId: {upiId}}`.
+final cardBillPayProvider = Provider<Map<String, String>>(
+  (ref) => parseCardBillPay(
+    ref.watch(categorySettingProvider(cardBillPaySettingKey)).value,
+  ),
+  name: 'cardBillPay',
+);
+
 class CardSettingsWriter {
   CardSettingsWriter(this._ref);
   final Ref _ref;
@@ -109,6 +119,14 @@ class CardSettingsWriter {
   Future<void> setBookmarked(Iterable<String> ids, bool on) => _update(
     bookmarksSettingKey,
     (raw) => withBookmarks(parseBookmarks(raw), ids, on),
+  );
+
+  /// Saves [accountId]'s bill-pay UPI ID, or removes it with null. IDs the
+  /// phone can't read are dropped, as the web does.
+  Future<void> setCardUpi(String accountId, String? upiId) => _update(
+    cardBillPaySettingKey,
+    (raw) =>
+        cardBillPayToJson(withCardUpi(parseCardBillPay(raw), accountId, upiId)),
   );
 
   /// Reads the row fresh before writing, so an entry saved meanwhile (here

@@ -49,9 +49,14 @@ class QuickAddSheet extends ConsumerStatefulWidget {
     this.editing,
     this.prefill,
     this.initialAtm = false,
+    this.onSaved,
   });
 
   final QuickAddKind initialKind;
+
+  /// Told the saved transaction's id (R10: a bill paid through BBPS is
+  /// linked to the entry that records it).
+  final void Function(String id)? onSaved;
 
   /// Open on ATM: a transfer from a bank account into Cash. Ignored when
   /// [editing].
@@ -446,6 +451,7 @@ class _QuickAddSheetState extends ConsumerState<QuickAddSheet> {
             toAccountId: toId,
             editingId: widget.editing?.id,
           );
+      widget.onSaved?.call(id);
       navigator.pop(true);
       final saved =
           (widget.isEditing
@@ -716,7 +722,8 @@ class QuickAddPrefill {
   /// A category of the entry's kind ("Dividend" for a dividend credit).
   final String? category;
 
-  /// Where a transfer goes: the card, for Pay bill on the Cards screen.
+  /// Where a transfer goes: the card, for Record a payment on the Cards
+  /// screen.
   final String? toAccountId;
 }
 

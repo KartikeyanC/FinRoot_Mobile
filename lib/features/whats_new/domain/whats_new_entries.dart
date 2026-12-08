@@ -11,6 +11,16 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  // Credit score, loans from the report, card bills (R10).
+  WhatsNewEntry('0.1.53', '8 Dec 2026', [
+    'Credit score: upload the free report from CIBIL, Experian, Equifax or '
+        'CRIF and see your score, every loan and card on it, and what is '
+        'overdue. It is read on your device.',
+    'Loans on your credit report go into Debts in a tap, with their EMIs.',
+    "Card bills: see each card's last statement and what is left to pay, and "
+        'pay it by UPI from your phone. Bill pay for electricity, mobile and '
+        'more switches on with a server update.',
+  ]),
   // Bank sync through an Account Aggregator (R9).
   WhatsNewEntry('0.1.52', '7 Dec 2026', [
     'Bank sync: connect a bank through an Account Aggregator and its spends '

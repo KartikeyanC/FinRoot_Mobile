@@ -11,6 +11,9 @@ import 'package:finroot_mobile/features/ask/application/ask_providers.dart';
 import 'package:finroot_mobile/features/ask/domain/ask_chat.dart';
 import 'package:finroot_mobile/features/bank_sync/application/bank_sync_providers.dart';
 import 'package:finroot_mobile/features/bank_sync/domain/bank_sync.dart';
+import 'package:finroot_mobile/features/bill_pay/application/bill_pay_providers.dart';
+import 'package:finroot_mobile/features/bill_pay/data/bbps_gateway.dart';
+import 'package:finroot_mobile/features/credit/application/credit_providers.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
@@ -90,6 +93,21 @@ List<Override> _overrides(SharedPreferences prefs) => [
   bankConnectionsProvider.overrideWith((ref) async => const <AaConnection>[]),
   bankSyncQuotaProvider.overrideWith((ref) async => const AaQuota(0, 5)),
   syncRefundDaysProvider.overrideWith((ref) async => 0),
+  // R10: bbps answered its ping (ok and ready), so More lists Pay bills;
+  // credit-bureau did too, and no credit report is saved yet.
+  billPayAvailableProvider.overrideWith((ref) async => true),
+  billersProvider.overrideWith(
+    (ref, category) async => [
+      Biller(
+        id: 'b1',
+        name: '$category Board',
+        category: category,
+        params: const [],
+      ),
+    ],
+  ),
+  creditBureauAvailableProvider.overrideWith((ref) async => true),
+  creditReportProvider.overrideWithValue(null),
   isSignedInProvider.overrideWithValue(true),
   authEventProvider.overrideWith((ref) => const Stream<AuthState>.empty()),
   membershipsProvider.overrideWith(_Memberships.new),
@@ -302,6 +320,36 @@ void main() {
     await Navigator.of(tester.element(find.byType(FilledButton).last)).maybePop();
     await _settle(tester);
     expect(find.text('New goal'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  _test('Cards: the Credit score row opens Credit score', (tester) async {
+    final router = await _pumpApp(tester);
+    unawaited(router.push('/cards'));
+    await _settle(tester);
+    final row = find.byKey(const ValueKey('cards-credit-score'));
+    await tester.ensureVisible(row);
+    await tester.pump();
+    await tester.tap(row);
+    await _settle(tester);
+    expect(_loc(router), '/credit-score');
+    expect(find.text('Upload credit report'), findsOneWidget);
+    expect(find.text('Get my score'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  _test('Pay bills: a category opens its billers and a bill form', (
+    tester,
+  ) async {
+    final router = await _pumpApp(tester);
+    unawaited(router.push('/pay-bills'));
+    await _settle(tester);
+    await tester.tap(find.text('Electricity'));
+    await _settle(tester);
+    expect(find.text('Electricity Board'), findsOneWidget);
+    await tester.tap(find.text('Electricity Board'));
+    await _settle(tester);
+    expect(find.text('Get the bill'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

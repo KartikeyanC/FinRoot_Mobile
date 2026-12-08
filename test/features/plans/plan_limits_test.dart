@@ -31,6 +31,8 @@ void main() {
       'aa_connections',
       'aa_refreshes_daily',
       'sync_refund_days',
+      'credit_scores_monthly',
+      'cibil_reports_monthly',
     ]);
   });
 }

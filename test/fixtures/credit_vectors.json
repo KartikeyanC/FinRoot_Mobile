@@ -1,0 +1,1182 @@
+{
+  "note": "Shared by the web (src/lib/credit/creditVectors.json) and the phone (test/fixtures/credit_vectors.json). Keep byte-identical.",
+  "reports": [
+    {
+      "name": "CIBIL, label: value lines, with an enquiry",
+      "lines": [
+        "TransUnion CIBIL Limited",
+        "CONSUMER CIR",
+        "CONSUMER NAME: RAVI KUMAR",
+        "DATE: 02/12/2026",
+        "CIBIL TRANSUNION SCORE VERSION 3.0",
+        "CREDITVISION® SCORE 762",
+        "ACCOUNT(S)",
+        "MEMBER NAME: HDFC BANK",
+        "ACCOUNT NUMBER: XXXXXXXX4821",
+        "TYPE: HOUSING LOAN",
+        "OWNERSHIP: INDIVIDUAL",
+        "OPENED: 15-03-2021",
+        "SANCTIONED: 25,00,000",
+        "CURRENT BALANCE: 18,40,500",
+        "AMOUNT OVERDUE: 0",
+        "EMI: 24,500",
+        "REPAYMENT TENURE: 180",
+        "MEMBER NAME: ICICI BANK",
+        "ACCOUNT NUMBER: XXXXXXXXXXXX9012",
+        "TYPE: CREDIT CARD",
+        "OPENED: 01-07-2019",
+        "CREDIT LIMIT: 2,00,000",
+        "CURRENT BALANCE: 38,250",
+        "AMOUNT OVERDUE: 0",
+        "MEMBER NAME: BAJAJ FINANCE LTD",
+        "ACCOUNT NUMBER: 4040XXXX7733",
+        "TYPE: CONSUMER LOAN",
+        "OPENED: 10-01-2022",
+        "CLOSED: 10-01-2023",
+        "SANCTIONED: 45,000",
+        "CURRENT BALANCE: 0",
+        "ENQUIRIES",
+        "MEMBER NAME: AXIS BANK",
+        "DATE OF ENQUIRY: 20-11-2026",
+        "ENQUIRY PURPOSE: PERSONAL LOAN",
+        "ENQUIRY AMOUNT: 3,00,000"
+      ],
+      "expect": {
+        "bureau": "cibil",
+        "score": 762,
+        "reportDate": "2026-12-02",
+        "name": "RAVI KUMAR",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "Experian, a row of labels with the values below",
+      "lines": [
+        "Experian Credit Report",
+        "Report Date: 28 Nov 2026",
+        "Name: Priya Sharma",
+        "Your Experian Credit Score",
+        "781",
+        "Score ranges from 300 to 900",
+        "Credit Account Information Details",
+        "Lender: State Bank of India",
+        "Account Type   Account No   Date Opened   Sanctioned Amt   Current Balance   Amount Overdue",
+        "Auto Loan   XXXXXX5590   05/08/2024   8,50,000   5,12,300   0",
+        "EMI Amount: 17,800",
+        "Account Status: Active",
+        "Lender: Kotak Mahindra Bank",
+        "Account Type   Account No   Date Opened   Sanctioned Amt   Current Balance   Amount Overdue",
+        "Personal Loan   XXXXXX1187   12/02/2025   3,00,000   1,96,400   4,250",
+        "Account Status: Active"
+      ],
+      "expect": {
+        "bureau": "experian",
+        "score": 781,
+        "reportDate": "2026-11-28",
+        "name": "Priya Sharma",
+        "accounts": [
+          {
+            "lender": "State Bank of India",
+            "kind": "auto",
+            "typeLabel": "Auto Loan",
+            "last4": "5590",
+            "opened": "2024-08-05",
+            "closed": null,
+            "open": true,
+            "sanctioned": 850000,
+            "balance": 512300,
+            "overdue": 0,
+            "emi": 17800,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Kotak Mahindra Bank",
+            "kind": "personal",
+            "typeLabel": "Personal Loan",
+            "last4": "1187",
+            "opened": "2025-02-12",
+            "closed": null,
+            "open": true,
+            "sanctioned": 300000,
+            "balance": 196400,
+            "overdue": 4250,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "Equifax, Open: Yes / No",
+      "lines": [
+        "EQUIFAX",
+        "Credit Report",
+        "Report generated on: 15/10/2026",
+        "Consumer Name: Arjun Menon",
+        "Equifax Risk Score 3.1",
+        "Score: 694",
+        "Account Details",
+        "Institution: AXIS BANK",
+        "Type: Two-Wheeler Loan",
+        "Account No: 9871XXXX2210",
+        "Open: Yes",
+        "Date Opened: 20-06-2025",
+        "Sanction Amount: 1,20,000",
+        "Balance: 74,000",
+        "Installment Amt: 4,150",
+        "Institution: MUTHOOT FINANCE",
+        "Type: Gold Loan",
+        "Account No: 0045XXXX6612",
+        "Open: No",
+        "Sanction Amount: 60,000",
+        "Balance: 0"
+      ],
+      "expect": {
+        "bureau": "equifax",
+        "score": 694,
+        "reportDate": "2026-10-15",
+        "name": "Arjun Menon",
+        "accounts": [
+          {
+            "lender": "Axis Bank",
+            "kind": "two-wheeler",
+            "typeLabel": "Two-Wheeler Loan",
+            "last4": "2210",
+            "opened": "2025-06-20",
+            "closed": null,
+            "open": true,
+            "sanctioned": 120000,
+            "balance": 74000,
+            "overdue": null,
+            "emi": 4150,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Muthoot Finance",
+            "kind": "gold",
+            "typeLabel": "Gold Loan",
+            "last4": "6612",
+            "opened": null,
+            "closed": null,
+            "open": false,
+            "sanctioned": 60000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "CRIF High Mark, no score yet",
+      "lines": [
+        "CRIF High Mark Credit Information Services",
+        "As on: 01-12-2026",
+        "CRIF HM Score (S): -1 (No history)",
+        "Account Information",
+        "Credit Grantor: FULLERTON INDIA CREDIT COMPANY",
+        "Account Type: Business Loan - General",
+        "Account Number: XXXX3345",
+        "Disbursed Date: 03-04-2024",
+        "Disbursed Amt: 5,00,000",
+        "Current Bal: 2,80,000",
+        "Account Status: Active",
+        "Tenure: 36"
+      ],
+      "expect": {
+        "bureau": "crif",
+        "score": null,
+        "reportDate": "2026-12-01",
+        "name": null,
+        "accounts": [
+          {
+            "lender": "Fullerton India Credit Company",
+            "kind": "business",
+            "typeLabel": "Business Loan - General",
+            "last4": "3345",
+            "opened": "2024-04-03",
+            "closed": null,
+            "open": true,
+            "sanctioned": 500000,
+            "balance": 280000,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": 36
+          }
+        ]
+      }
+    },
+    {
+      "name": "not a credit report",
+      "lines": [
+        "Grocery bill",
+        "Total 1,234.00",
+        "Thank you"
+      ],
+      "expect": {
+        "bureau": null,
+        "score": null,
+        "reportDate": null,
+        "name": null,
+        "accounts": []
+      }
+    }
+  ],
+  "loans": [
+    {
+      "name": "home loan, EMI and tenure: whole plan, past EMIs paid",
+      "today": "2026-12-08",
+      "emi": null,
+      "account": {
+        "lender": "HDFC Bank",
+        "kind": "home",
+        "typeLabel": "Housing Loan",
+        "last4": "4821",
+        "opened": "2021-03-15",
+        "closed": null,
+        "open": true,
+        "sanctioned": 2500000,
+        "balance": 1840500,
+        "overdue": 0,
+        "emi": 24500,
+        "tenureMonths": 180
+      },
+      "expect": {
+        "lender": "HDFC Bank",
+        "category": "Debt & Shared Tabs",
+        "monthly": 24500,
+        "notes": "Housing Loan · from your credit report · account ••4821",
+        "totalAmount": 4410000,
+        "duration": 180,
+        "firstDueDate": "2021-04-15",
+        "paidBefore": 68,
+        "basis": "full"
+      }
+    },
+    {
+      "name": "car loan, EMI but no tenure: what is left",
+      "today": "2026-12-08",
+      "emi": null,
+      "account": {
+        "lender": "State Bank of India",
+        "kind": "auto",
+        "typeLabel": "Auto Loan",
+        "last4": "5590",
+        "opened": "2024-08-05",
+        "closed": null,
+        "open": true,
+        "sanctioned": 850000,
+        "balance": 512300,
+        "overdue": 0,
+        "emi": 17800,
+        "tenureMonths": null
+      },
+      "expect": {
+        "lender": "State Bank of India",
+        "category": "Debt & Shared Tabs",
+        "monthly": 17800,
+        "notes": "Auto Loan · from your credit report · account ••5590",
+        "totalAmount": 516200,
+        "duration": 29,
+        "firstDueDate": "2027-01-05",
+        "paidBefore": 0,
+        "basis": "remaining"
+      }
+    },
+    {
+      "name": "personal loan, no EMI: nothing",
+      "today": "2026-12-08",
+      "emi": null,
+      "account": {
+        "lender": "Kotak Mahindra Bank",
+        "kind": "personal",
+        "typeLabel": "Personal Loan",
+        "last4": "1187",
+        "opened": "2025-02-12",
+        "closed": null,
+        "open": true,
+        "sanctioned": 300000,
+        "balance": 196400,
+        "overdue": 4250,
+        "emi": null,
+        "tenureMonths": null
+      },
+      "expect": null
+    },
+    {
+      "name": "personal loan, EMI typed in",
+      "today": "2026-12-08",
+      "emi": 9400,
+      "account": {
+        "lender": "Kotak Mahindra Bank",
+        "kind": "personal",
+        "typeLabel": "Personal Loan",
+        "last4": "1187",
+        "opened": "2025-02-12",
+        "closed": null,
+        "open": true,
+        "sanctioned": 300000,
+        "balance": 196400,
+        "overdue": 4250,
+        "emi": null,
+        "tenureMonths": null
+      },
+      "expect": {
+        "lender": "Kotak Mahindra Bank",
+        "category": "Debt & Shared Tabs",
+        "monthly": 9400,
+        "notes": "Personal Loan · from your credit report · account ••1187",
+        "totalAmount": 197400,
+        "duration": 21,
+        "firstDueDate": "2026-12-12",
+        "paidBefore": 0,
+        "basis": "remaining"
+      }
+    },
+    {
+      "name": "business loan, tenure but no EMI, EMI typed in",
+      "today": "2026-12-08",
+      "emi": 16500,
+      "account": {
+        "lender": "Fullerton India Credit Company",
+        "kind": "business",
+        "typeLabel": "Business Loan - General",
+        "last4": "3345",
+        "opened": "2024-04-03",
+        "closed": null,
+        "open": true,
+        "sanctioned": 500000,
+        "balance": 280000,
+        "overdue": null,
+        "emi": null,
+        "tenureMonths": 36
+      },
+      "expect": {
+        "lender": "Fullerton India Credit Company",
+        "category": "Debt & Shared Tabs",
+        "monthly": 16500,
+        "notes": "Business Loan - General · from your credit report · account ••3345",
+        "totalAmount": 594000,
+        "duration": 36,
+        "firstDueDate": "2024-05-03",
+        "paidBefore": 32,
+        "basis": "full"
+      }
+    },
+    {
+      "name": "credit card: never a debt",
+      "today": "2026-12-08",
+      "emi": 5000,
+      "account": {
+        "lender": "ICICI Bank",
+        "kind": "credit-card",
+        "typeLabel": "Credit Card",
+        "last4": "9012",
+        "opened": "2019-07-01",
+        "closed": null,
+        "open": true,
+        "sanctioned": 200000,
+        "balance": 38250,
+        "overdue": 0,
+        "emi": null,
+        "tenureMonths": null
+      },
+      "expect": null
+    },
+    {
+      "name": "closed loan: never a debt",
+      "today": "2026-12-08",
+      "emi": 3000,
+      "account": {
+        "lender": "Bajaj Finance Ltd",
+        "kind": "consumer",
+        "typeLabel": "Consumer Loan",
+        "last4": "7733",
+        "opened": "2022-01-10",
+        "closed": "2023-01-10",
+        "open": false,
+        "sanctioned": 45000,
+        "balance": 0,
+        "overdue": null,
+        "emi": null,
+        "tenureMonths": null
+      },
+      "expect": null
+    }
+  ],
+  "tracked": [
+    {
+      "name": "same last four in a note",
+      "account": {
+        "lender": "HDFC Bank",
+        "kind": "home",
+        "typeLabel": "Housing Loan",
+        "last4": "4821",
+        "opened": "2021-03-15",
+        "closed": null,
+        "open": true,
+        "sanctioned": 2500000,
+        "balance": 1840500,
+        "overdue": 0,
+        "emi": 24500,
+        "tenureMonths": 180
+      },
+      "debts": [
+        {
+          "lender": "Home loan",
+          "notes": "Housing Loan · from your credit report · account ••4821"
+        }
+      ],
+      "expect": true
+    },
+    {
+      "name": "same lender, no number",
+      "account": {
+        "lender": "Axis Bank",
+        "kind": "two-wheeler",
+        "typeLabel": "Two-Wheeler Loan",
+        "last4": "2210",
+        "opened": "2025-06-20",
+        "closed": null,
+        "open": true,
+        "sanctioned": 120000,
+        "balance": 74000,
+        "overdue": null,
+        "emi": 4150,
+        "tenureMonths": null
+      },
+      "debts": [
+        {
+          "lender": "AXIS BANK LTD."
+        }
+      ],
+      "expect": true
+    },
+    {
+      "name": "same lender, another account",
+      "account": {
+        "lender": "Axis Bank",
+        "kind": "two-wheeler",
+        "typeLabel": "Two-Wheeler Loan",
+        "last4": "2210",
+        "opened": "2025-06-20",
+        "closed": null,
+        "open": true,
+        "sanctioned": 120000,
+        "balance": 74000,
+        "overdue": null,
+        "emi": 4150,
+        "tenureMonths": null
+      },
+      "debts": [
+        {
+          "lender": "Axis Bank",
+          "notes": "account ••1111"
+        }
+      ],
+      "expect": false
+    },
+    {
+      "name": "nothing alike",
+      "account": {
+        "lender": "State Bank of India",
+        "kind": "auto",
+        "typeLabel": "Auto Loan",
+        "last4": "5590",
+        "opened": "2024-08-05",
+        "closed": null,
+        "open": true,
+        "sanctioned": 850000,
+        "balance": 512300,
+        "overdue": 0,
+        "emi": 17800,
+        "tenureMonths": null
+      },
+      "debts": [
+        {
+          "lender": "HDFC Bank"
+        }
+      ],
+      "expect": false
+    }
+  ],
+  "bills": [
+    {
+      "name": "no statement day yet",
+      "summary": {
+        "lastCycle": null,
+        "lastSpent": 0,
+        "paid": 0
+      },
+      "expect": {
+        "amount": 0,
+        "paid": 0,
+        "left": 0,
+        "status": "none"
+      }
+    },
+    {
+      "name": "statement unpaid",
+      "summary": {
+        "lastCycle": "2026-11",
+        "lastSpent": 18234.5,
+        "paid": 0
+      },
+      "expect": {
+        "amount": 18234.5,
+        "paid": 0,
+        "left": 18234.5,
+        "status": "due"
+      }
+    },
+    {
+      "name": "paid in part",
+      "summary": {
+        "lastCycle": "2026-11",
+        "lastSpent": 18234.5,
+        "paid": 10000
+      },
+      "expect": {
+        "amount": 18234.5,
+        "paid": 10000,
+        "left": 8234.5,
+        "status": "part"
+      }
+    },
+    {
+      "name": "paid in full and more",
+      "summary": {
+        "lastCycle": "2026-11",
+        "lastSpent": 18234.5,
+        "paid": 20000
+      },
+      "expect": {
+        "amount": 18234.5,
+        "paid": 20000,
+        "left": 0,
+        "status": "paid"
+      }
+    },
+    {
+      "name": "refunds beat spending",
+      "summary": {
+        "lastCycle": "2026-11",
+        "lastSpent": -500,
+        "paid": 0
+      },
+      "expect": {
+        "amount": 0,
+        "paid": 0,
+        "left": 0,
+        "status": "none"
+      }
+    }
+  ],
+  "upi": [
+    {
+      "name": "card bill with a note",
+      "input": {
+        "upiId": "4321xxxxxxxx1234@hdfcbank",
+        "name": "HDFC Regalia",
+        "amount": 18234.5,
+        "note": "HDFC Regalia bill · Nov 2026"
+      },
+      "expect": "upi://pay?pa=4321xxxxxxxx1234@hdfcbank&pn=HDFC%20Regalia&am=18234.50&cu=INR&tn=HDFC%20Regalia%20bill%20%C2%B7%20Nov%202026"
+    },
+    {
+      "name": "round amount, spaces trimmed",
+      "input": {
+        "upiId": " billpay@icici ",
+        "name": "ICICI Amazon Pay & more",
+        "amount": 500
+      },
+      "expect": "upi://pay?pa=billpay@icici&pn=ICICI%20Amazon%20Pay%20%26%20more&am=500.00&cu=INR"
+    }
+  ],
+  "upiIds": [
+    {
+      "value": "name@okhdfcbank",
+      "expect": true
+    },
+    {
+      "value": "9876543210@ybl",
+      "expect": true
+    },
+    {
+      "value": "no-at-sign",
+      "expect": false
+    },
+    {
+      "value": "a@b",
+      "expect": false
+    },
+    {
+      "value": "x y@upi",
+      "expect": false
+    }
+  ],
+  "store": [
+    {
+      "name": "first upload",
+      "prev": null,
+      "read": {
+        "bureau": "cibil",
+        "score": 762,
+        "reportDate": "2026-12-02",
+        "name": "RAVI KUMAR",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      },
+      "source": "upload",
+      "now": "2026-12-08T05:00:00.000Z",
+      "expect": {
+        "bureau": "cibil",
+        "score": 762,
+        "reportDate": "2026-12-02",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "upload",
+        "readAt": "2026-12-08T05:00:00.000Z",
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 762,
+            "bureau": "cibil"
+          }
+        ]
+      },
+      "change": null
+    },
+    {
+      "name": "a month later, same bureau",
+      "prev": {
+        "bureau": "cibil",
+        "score": 762,
+        "reportDate": "2026-12-02",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "upload",
+        "readAt": "2026-12-08T05:00:00.000Z",
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 762,
+            "bureau": "cibil"
+          }
+        ]
+      },
+      "read": {
+        "bureau": "cibil",
+        "score": 771,
+        "reportDate": "2027-01-05",
+        "name": "RAVI KUMAR",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      },
+      "source": "partner",
+      "now": "2027-01-05T05:00:00.000Z",
+      "expect": {
+        "bureau": "cibil",
+        "score": 771,
+        "reportDate": "2027-01-05",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "partner",
+        "readAt": "2027-01-05T05:00:00.000Z",
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 762,
+            "bureau": "cibil"
+          },
+          {
+            "date": "2027-01-05",
+            "score": 771,
+            "bureau": "cibil"
+          }
+        ]
+      },
+      "change": 9
+    },
+    {
+      "name": "another bureau",
+      "prev": {
+        "bureau": "cibil",
+        "score": 771,
+        "reportDate": "2027-01-05",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Housing Loan",
+            "last4": "4821",
+            "opened": "2021-03-15",
+            "closed": null,
+            "open": true,
+            "sanctioned": 2500000,
+            "balance": 1840500,
+            "overdue": 0,
+            "emi": 24500,
+            "tenureMonths": 180
+          },
+          {
+            "lender": "ICICI Bank",
+            "kind": "credit-card",
+            "typeLabel": "Credit Card",
+            "last4": "9012",
+            "opened": "2019-07-01",
+            "closed": null,
+            "open": true,
+            "sanctioned": 200000,
+            "balance": 38250,
+            "overdue": 0,
+            "emi": null,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Bajaj Finance Ltd",
+            "kind": "consumer",
+            "typeLabel": "Consumer Loan",
+            "last4": "7733",
+            "opened": "2022-01-10",
+            "closed": "2023-01-10",
+            "open": false,
+            "sanctioned": 45000,
+            "balance": 0,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "partner",
+        "readAt": "2027-01-05T05:00:00.000Z",
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 762,
+            "bureau": "cibil"
+          },
+          {
+            "date": "2027-01-05",
+            "score": 771,
+            "bureau": "cibil"
+          }
+        ]
+      },
+      "read": {
+        "bureau": "experian",
+        "score": 781,
+        "reportDate": "2026-11-28",
+        "name": "Priya Sharma",
+        "accounts": [
+          {
+            "lender": "State Bank of India",
+            "kind": "auto",
+            "typeLabel": "Auto Loan",
+            "last4": "5590",
+            "opened": "2024-08-05",
+            "closed": null,
+            "open": true,
+            "sanctioned": 850000,
+            "balance": 512300,
+            "overdue": 0,
+            "emi": 17800,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Kotak Mahindra Bank",
+            "kind": "personal",
+            "typeLabel": "Personal Loan",
+            "last4": "1187",
+            "opened": "2025-02-12",
+            "closed": null,
+            "open": true,
+            "sanctioned": 300000,
+            "balance": 196400,
+            "overdue": 4250,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ]
+      },
+      "source": "upload",
+      "now": "2027-01-06T05:00:00.000Z",
+      "expect": {
+        "bureau": "experian",
+        "score": 781,
+        "reportDate": "2026-11-28",
+        "accounts": [
+          {
+            "lender": "State Bank of India",
+            "kind": "auto",
+            "typeLabel": "Auto Loan",
+            "last4": "5590",
+            "opened": "2024-08-05",
+            "closed": null,
+            "open": true,
+            "sanctioned": 850000,
+            "balance": 512300,
+            "overdue": 0,
+            "emi": 17800,
+            "tenureMonths": null
+          },
+          {
+            "lender": "Kotak Mahindra Bank",
+            "kind": "personal",
+            "typeLabel": "Personal Loan",
+            "last4": "1187",
+            "opened": "2025-02-12",
+            "closed": null,
+            "open": true,
+            "sanctioned": 300000,
+            "balance": 196400,
+            "overdue": 4250,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "upload",
+        "readAt": "2027-01-06T05:00:00.000Z",
+        "history": [
+          {
+            "date": "2026-11-28",
+            "score": 781,
+            "bureau": "experian"
+          },
+          {
+            "date": "2026-12-02",
+            "score": 762,
+            "bureau": "cibil"
+          },
+          {
+            "date": "2027-01-05",
+            "score": 771,
+            "bureau": "cibil"
+          }
+        ]
+      },
+      "change": null
+    }
+  ],
+  "storeParse": [
+    {
+      "name": "junk",
+      "raw": "nope",
+      "expect": null
+    },
+    {
+      "name": "bad fields dropped",
+      "raw": {
+        "bureau": "x",
+        "score": 1200,
+        "reportDate": "02/12/2026",
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "typeLabel": "Home Loan",
+            "last4": "12",
+            "balance": "10"
+          },
+          {
+            "lender": ""
+          }
+        ],
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 700,
+            "bureau": "cibil"
+          },
+          {
+            "date": "bad",
+            "score": 1
+          }
+        ]
+      },
+      "expect": {
+        "bureau": null,
+        "score": null,
+        "reportDate": null,
+        "accounts": [
+          {
+            "lender": "HDFC Bank",
+            "kind": "home",
+            "typeLabel": "Home Loan",
+            "last4": null,
+            "opened": null,
+            "closed": null,
+            "open": true,
+            "sanctioned": null,
+            "balance": null,
+            "overdue": null,
+            "emi": null,
+            "tenureMonths": null
+          }
+        ],
+        "source": "upload",
+        "readAt": "",
+        "history": [
+          {
+            "date": "2026-12-02",
+            "score": 700,
+            "bureau": "cibil"
+          }
+        ]
+      }
+    }
+  ]
+}
