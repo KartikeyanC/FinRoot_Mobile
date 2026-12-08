@@ -9,6 +9,8 @@ import 'package:finroot_mobile/domain/constants.dart';
 import 'package:finroot_mobile/features/accounts/application/accounts_providers.dart';
 import 'package:finroot_mobile/features/ask/application/ask_providers.dart';
 import 'package:finroot_mobile/features/ask/domain/ask_chat.dart';
+import 'package:finroot_mobile/features/bank_sync/application/bank_sync_providers.dart';
+import 'package:finroot_mobile/features/bank_sync/domain/bank_sync.dart';
 import 'package:finroot_mobile/features/debts/debts.dart';
 import 'package:finroot_mobile/features/goals/application/goals_providers.dart';
 import 'package:finroot_mobile/features/home/application/home_providers.dart';
@@ -82,6 +84,12 @@ List<Override> _overrides(SharedPreferences prefs) => [
       limits: {},
     ),
   ),
+  // R9: aa-connect answered its ping (ok and ready) and nothing is
+  // connected yet, so More lists Bank sync and it opens without the network.
+  bankSyncAvailableProvider.overrideWith((ref) async => true),
+  bankConnectionsProvider.overrideWith((ref) async => const <AaConnection>[]),
+  bankSyncQuotaProvider.overrideWith((ref) async => const AaQuota(0, 5)),
+  syncRefundDaysProvider.overrideWith((ref) async => 0),
   isSignedInProvider.overrideWithValue(true),
   authEventProvider.overrideWith((ref) => const Stream<AuthState>.empty()),
   membershipsProvider.overrideWith(_Memberships.new),

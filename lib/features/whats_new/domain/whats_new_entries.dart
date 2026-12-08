@@ -11,6 +11,16 @@ class WhatsNewEntry {
 }
 
 const List<WhatsNewEntry> kWhatsNew = [
+  // Bank sync through an Account Aggregator (R9).
+  WhatsNewEntry('0.1.52', '7 Dec 2026', [
+    'Bank sync: connect a bank through an Account Aggregator and its spends '
+        'arrive by themselves, daily at a time you choose or when you tap '
+        'Sync now. Pick the date to track from, use a different mobile number '
+        'for each bank, and reconnect in a tap. It switches on with a server '
+        'update.',
+    'Bank sync says when it is late, and lists the mutual funds, shares and '
+        'balances your bank shares.',
+  ]),
   // Family and AI chat (R8).
   WhatsNewEntry('0.1.51', '7 Dec 2026', [
     "Spaces: see your family's money together as totals (net worth, "

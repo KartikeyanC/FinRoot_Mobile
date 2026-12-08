@@ -12,6 +12,10 @@
 	<string>FinRoot uses the microphone so you can speak an expense to log it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>FinRoot transcribes your speech on device to pre-fill a transaction.</string>
+	<!-- local_auth (app lock). Without this key Face ID crashes the app. R9,
+	     device-unverified. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>FinRoot uses Face ID to unlock the app.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -39,6 +43,9 @@
 	<!-- Auth deep link: finroot://auth-callback (password-reset / magic links).
 	     Keep in step with AUTH_DEEP_LINK_SCHEME (config/*.json) and the
 	     Supabase project's Redirect URLs allow-list. -->
+	<!-- The same finroot:// scheme also brings people back from their
+	     Account Aggregator to finroot://bank-sync (R9), and the widgets open
+	     finroot://home. The router sends each by host. -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

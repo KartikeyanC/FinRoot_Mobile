@@ -27,6 +27,9 @@
 	<dict>
 		<key>com.finroot.mobile</key>
 		<string>FinRoot App Store</string>
+		<!-- The widget extension (R9, docs/ios-build.md) signs separately. -->
+		<key>com.finroot.mobile.FinRootWidgets</key>
+		<string>FinRoot Widgets App Store</string>
 	</dict>
 
 	<key>signingCertificate</key>

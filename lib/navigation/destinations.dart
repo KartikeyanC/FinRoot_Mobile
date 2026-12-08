@@ -65,6 +65,11 @@ class MoreEntry {
   final String? phase;
 }
 
+/// More entries left out on iPhone: Scan & pay needs Android's QR scanner
+/// and UPI hand-off (`finroot/upi`); Detected payments reads notifications
+/// and SMS (`finroot/payment_capture`), which iOS never allows.
+const kAndroidOnlyRoutes = <String>{'/scan-pay', '/detected-payments'};
+
 const kMoreEntries = <MoreEntry>[
   MoreEntry('Accounts', Icons.account_balance_wallet_outlined, '/accounts'),
   MoreEntry('Cards', Icons.credit_card_rounded, '/cards'),
@@ -157,6 +162,7 @@ const kMoreEntries = <MoreEntry>[
     menu: FeatureMenu.export,
   ),
   MoreEntry('Voice', Icons.mic_none, '/voice'),
+  MoreEntry('Bank sync', Icons.sync_alt_rounded, '/bank-sync'),
   MoreEntry('Detected payments', Icons.bolt_outlined, '/detected-payments'),
   MoreEntry('Insights', Icons.insights_outlined, '/insights'),
   MoreEntry('Search', Icons.search, '/search'),

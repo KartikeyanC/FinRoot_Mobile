@@ -1,3 +1,6 @@
+import 'dart:io' show Platform;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/upi_qr.dart';
@@ -39,7 +42,10 @@ class PayAnswered extends PayResult {
   final UpiOutcome outcome;
 }
 
-/// Android side: `UpiBridge.kt` (channel "finroot/upi").
+/// Android side: `UpiBridge.kt` (channel "finroot/upi"). There is no iPhone
+/// side: iOS has no Google code scanner and no UPI intent that answers back,
+/// so on iPhone [UpiGateway.scanQr] is unavailable and [UpiGateway.pay] says
+/// there is no UPI app (Scan & pay is hidden there).
 abstract interface class UpiGateway {
   Future<QrScan> scanQr();
   Future<PayResult> pay(Uri upiLink);
@@ -48,8 +54,12 @@ abstract interface class UpiGateway {
 class MethodChannelUpiGateway implements UpiGateway {
   static const _channel = MethodChannel('finroot/upi');
 
+  // dart:io, not defaultTargetPlatform: widget tests run as "android".
+  static bool get _iPhone => !kIsWeb && Platform.isIOS;
+
   @override
   Future<QrScan> scanQr() async {
+    if (_iPhone) return const QrUnavailable();
     try {
       final m = await _channel.invokeMapMethod<String, Object?>('scanQr') ?? {};
       final code = m['code'];
@@ -65,12 +75,18 @@ class MethodChannelUpiGateway implements UpiGateway {
 
   @override
   Future<PayResult> pay(Uri upiLink) async {
-    final m =
-        await _channel.invokeMapMethod<String, Object?>(
-          'pay',
-          upiLink.toString(),
-        ) ??
-        {};
+    if (_iPhone) return const NoUpiApp();
+    final Map<String, Object?> m;
+    try {
+      m =
+          await _channel.invokeMapMethod<String, Object?>(
+            'pay',
+            upiLink.toString(),
+          ) ??
+          {};
+    } on MissingPluginException {
+      return const NoUpiApp();
+    }
     if (m['noApp'] == true) return const NoUpiApp();
     return PayAnswered(parseUpiResponse(m['response'] as String?));
   }

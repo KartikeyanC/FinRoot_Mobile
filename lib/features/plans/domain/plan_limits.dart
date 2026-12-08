@@ -7,7 +7,11 @@ library;
 enum PlanLimitKey {
   aiChatMonthly('ai_chat_monthly', 'Ask FinRoot questions a month'),
   spaces('spaces', 'Spaces you can make'),
-  spaceMembers('space_members', 'People in each Space');
+  spaceMembers('space_members', 'People in each Space'),
+  // R9 (0.1.52): bank sync.
+  aaConnections('aa_connections', 'Banks you can connect'),
+  aaRefreshesDaily('aa_refreshes_daily', 'Sync now taps a day'),
+  syncRefundDays('sync_refund_days', 'Days of broken sync before a refund');
 
   const PlanLimitKey(this.wire, this.label);
   final String wire;

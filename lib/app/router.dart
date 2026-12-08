@@ -11,6 +11,8 @@ import '../features/auth/application/password_recovery.dart';
 import '../features/auth/presentation/auth_screen.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/backup/backup_screen.dart';
+import '../features/bank_sync/domain/bank_sync.dart';
+import '../features/bank_sync/presentation/bank_sync_screen.dart';
 import '../features/bill_scan/presentation/bill_scan_screen.dart';
 import '../features/billing/presentation/billing_screen.dart';
 import '../features/budget/presentation/budget_screen.dart';
@@ -95,6 +97,7 @@ class _Routes {
   static const spaces = SpacesScreen.route;
   static const ask = AskScreen.route;
   static const perks = PerksScreen.route;
+  static const bankSync = BankSyncScreen.route;
   static const split = SplitWithFriendsScreen.route;
   static const calculator = '/calculator';
   static const import = '/import';
@@ -136,6 +139,7 @@ class _Routes {
     spaces,
     ask,
     perks,
+    bankSync,
     split,
     calculator,
     import,
@@ -182,6 +186,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!signedIn) {
         return loc == _Routes.auth ? null : _Routes.auth;
       }
+
+      // The Account Aggregator sends people back to finroot://bank-sync
+      // (aa-connect APP_RETURN_URL). Flutter hands the router the whole URI;
+      // its path is empty, so send it to the Bank sync screen by host.
+      if (isBankSyncReturn(state.uri)) return _Routes.bankSync;
 
       // Signed in. Decide on workspace once memberships have resolved; while
       // they load, let the destination render its own loading state.
@@ -431,6 +440,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: _Routes.perks,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const PerksScreen(),
+      ),
+      GoRoute(
+        path: _Routes.bankSync,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const BankSyncScreen(),
       ),
       GoRoute(
         path: _Routes.split,

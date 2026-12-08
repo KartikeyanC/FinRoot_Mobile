@@ -104,20 +104,23 @@ class MethodChannelPaymentCaptureGateway implements PaymentCaptureGateway {
     );
   }
 
-  @override
-  Future<void> setEnabled(bool on) => _channel.invokeMethod('setEnabled', on);
+  // Off Android (iPhone has no way for an app to read notifications or SMS)
+  // every call is a no-op, so nothing can throw MissingPluginException.
+  Future<void> _call(String method, [Object? args]) async {
+    if (_supported) await _channel.invokeMethod<void>(method, args);
+  }
 
   @override
-  Future<void> setSmsEnabled(bool on) =>
-      _channel.invokeMethod('setSmsEnabled', on);
+  Future<void> setEnabled(bool on) => _call('setEnabled', on);
 
   @override
-  Future<void> setPopupEnabled(bool on) =>
-      _channel.invokeMethod('setPopupEnabled', on);
+  Future<void> setSmsEnabled(bool on) => _call('setSmsEnabled', on);
 
   @override
-  Future<void> requestPopupPermission() =>
-      _channel.invokeMethod('requestPopupPermission');
+  Future<void> setPopupEnabled(bool on) => _call('setPopupEnabled', on);
+
+  @override
+  Future<void> requestPopupPermission() => _call('requestPopupPermission');
 
   @override
   Future<String?> takeLaunchNotice() async =>
@@ -134,8 +137,7 @@ class MethodChannelPaymentCaptureGateway implements PaymentCaptureGateway {
   Stream<String> get sharedTexts => _shared.stream;
 
   @override
-  Future<void> openAccessSettings() =>
-      _channel.invokeMethod('openAccessSettings');
+  Future<void> openAccessSettings() => _call('openAccessSettings');
 
   @override
   Future<List<PaymentNotice>> pending() async {
@@ -148,6 +150,5 @@ class MethodChannelPaymentCaptureGateway implements PaymentCaptureGateway {
   }
 
   @override
-  Future<void> remove(List<String> noticeIds) =>
-      _channel.invokeMethod('remove', noticeIds);
+  Future<void> remove(List<String> noticeIds) => _call('remove', noticeIds);
 }

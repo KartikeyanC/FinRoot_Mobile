@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/platform/iphone.dart';
 import '../../../design/design.dart';
 import '../../../navigation/destinations.dart';
 import '../../../navigation/pane_selection.dart';
@@ -9,6 +10,8 @@ import '../../../navigation/two_pane.dart';
 import '../../accounts/presentation/accounts_screen.dart';
 import '../../ask/application/ask_providers.dart';
 import '../../ask/presentation/ask_screen.dart';
+import '../../bank_sync/application/bank_sync_providers.dart';
+import '../../bank_sync/presentation/bank_sync_screen.dart';
 import '../../bill_scan/presentation/bill_scan_screen.dart';
 import '../../billing/presentation/billing_screen.dart';
 import '../../budget/presentation/budget_screen.dart';
@@ -132,6 +135,7 @@ const _kMoreGroups = <(String, List<String>)>[
     'Capture and tools',
     [
       AskScreen.route,
+      BankSyncScreen.route,
       '/bill-scan',
       '/voice',
       '/detected-payments',
@@ -159,19 +163,24 @@ const _kMoreGroups = <(String, List<String>)>[
 /// the server side of QR sign-in is switched on ([qrLoginAvailableProvider]),
 /// less Refunds until its tables answer ([refundsAvailableProvider]), less
 /// Spaces until its tables answer and Ask FinRoot until its server function
-/// is deployed (R8).
+/// is deployed (R8), and less Bank sync until aa-connect answers its ping
+/// with ok and ready (R9). On iPhone, the Android-only entries
+/// ([kAndroidOnlyRoutes]) are left out.
 List<MoreEntry> shownMoreEntries(WidgetRef ref) {
   final qr = ref.watch(qrLoginAvailableProvider);
   final qrOn = qr is AsyncData<bool> && qr.value;
   final refundsOn = ref.watch(refundsAvailableProvider);
   final spacesOn = ref.watch(spacesAvailableProvider);
   final askOn = ref.watch(askAvailableProvider).value == true;
+  final bankSyncOn = ref.watch(bankSyncAvailableProvider).value == true;
   return [
     for (final e in kMoreEntries)
       if ((qrOn || e.route != QrLoginScreen.route) &&
           (refundsOn || e.route != RefundsScreen.route) &&
           (spacesOn || e.route != SpacesScreen.route) &&
-          (askOn || e.route != AskScreen.route))
+          (askOn || e.route != AskScreen.route) &&
+          (bankSyncOn || e.route != BankSyncScreen.route) &&
+          (!isIPhone || !kAndroidOnlyRoutes.contains(e.route)))
         e,
   ];
 }
@@ -332,6 +341,8 @@ class _MorePaneDetail extends StatelessWidget {
         return const AskScreen();
       case PerksScreen.route:
         return const PerksScreen();
+      case BankSyncScreen.route:
+        return const BankSyncScreen();
       case '/split':
         return const SplitWithFriendsScreen();
       case '/calculator':

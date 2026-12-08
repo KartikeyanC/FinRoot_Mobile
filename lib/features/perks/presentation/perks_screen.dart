@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../design/design.dart';
+import '../../bank_sync/application/bank_sync_providers.dart';
 import '../../billing/presentation/billing_screen.dart';
 import '../../plans/domain/plan_limits.dart';
 import '../data/perks_gateway.dart';
@@ -21,6 +22,9 @@ class PerksScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final perks = ref.watch(perksProvider);
+    // Bank sync limits (R9) only once Bank sync is switched on; the refund
+    // promise is shown on the Bank sync screen, not as a limit.
+    final bankSyncOn = ref.watch(bankSyncAvailableProvider).value == true;
     final palette = context.palette;
     final now = DateTime.now();
     final today =
@@ -71,25 +75,29 @@ class PerksScreen extends ConsumerWidget {
                       if (d.limits.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.md),
                         for (final k in PlanLimitKey.values)
-                          Padding(
-                            padding: const EdgeInsets.only(top: AppSpacing.xs),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    k.label,
-                                    style: AppTypography.body.copyWith(color: palette.ink),
+                          if (k != PlanLimitKey.syncRefundDays &&
+                              (bankSyncOn ||
+                                  (k != PlanLimitKey.aaConnections &&
+                                      k != PlanLimitKey.aaRefreshesDaily)))
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSpacing.xs),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      k.label,
+                                      style: AppTypography.body.copyWith(color: palette.ink),
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  limitText(d.limits[k] ?? 0),
-                                  style: AppTypography.bodyStrong.copyWith(
-                                    color: palette.ink,
+                                  Text(
+                                    limitText(d.limits[k] ?? 0),
+                                    style: AppTypography.bodyStrong.copyWith(
+                                      color: palette.ink,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
                       ],
                       if (!d.paid) ...[
                         const SizedBox(height: AppSpacing.md),

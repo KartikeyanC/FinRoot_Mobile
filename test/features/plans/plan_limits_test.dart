@@ -28,6 +28,9 @@ void main() {
       'ai_chat_monthly',
       'spaces',
       'space_members',
+      'aa_connections',
+      'aa_refreshes_daily',
+      'sync_refund_days',
     ]);
   });
 }
