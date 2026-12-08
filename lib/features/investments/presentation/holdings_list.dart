@@ -16,6 +16,7 @@ import '../domain/stock_lots.dart';
 import 'account_shares.dart';
 import 'holding_cards.dart';
 import 'holding_row.dart';
+import 'portfolio_allocation_screen.dart';
 import 'returns_card.dart';
 
 /// The holdings, split by type so stocks and mutual funds never blur
@@ -228,6 +229,17 @@ class _HoldingsListState extends ConsumerState<HoldingsList> {
           ),
           child: _SummaryCard(summary: summary, chart: chart),
         ),
+        // R11: the way into Portfolio Allocation, on the "All" view only.
+        if (asset == null && account == null && !_selection.active)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screenGutter,
+              0,
+              AppSpacing.screenGutter,
+              AppSpacing.lg,
+            ),
+            child: AllocationEntryCard(),
+          ),
         line,
         if (shown.isEmpty)
           Padding(

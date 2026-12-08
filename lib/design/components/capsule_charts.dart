@@ -541,6 +541,7 @@ class RingGauge extends StatelessWidget {
     required this.stroke,
     this.half = false,
     this.color,
+    this.track,
     this.child,
   });
 
@@ -549,6 +550,9 @@ class RingGauge extends StatelessWidget {
   final double stroke;
   final bool half;
   final Color? color;
+
+  /// The unfilled ring; null is the theme's pale accent.
+  final Color? track;
   final Widget? child;
 
   @override
@@ -563,6 +567,7 @@ class RingGauge extends StatelessWidget {
           stroke: stroke,
           half: half,
           color: color,
+          track: track,
           tones: tones,
         ),
         child: child,
@@ -578,12 +583,14 @@ class _RingPainter extends CustomPainter {
     required this.half,
     required this.color,
     required this.tones,
+    this.track,
   });
 
   final double fraction;
   final double stroke;
   final bool half;
   final Color? color;
+  final Color? track;
   final ChartTones tones;
 
   @override
@@ -601,7 +608,7 @@ class _RingPainter extends CustomPainter {
       ..strokeWidth = stroke
       ..strokeCap = StrokeCap.round
       ..color = c;
-    canvas.drawArc(rect, start, total, false, line(tones.pale));
+    canvas.drawArc(rect, start, total, false, line(track ?? tones.pale));
     if (fraction <= 0) return;
     final sweep = total * fraction;
     if (color == null) {
@@ -623,5 +630,6 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) =>
       old.fraction != fraction ||
       old.color != color ||
+      old.track != track ||
       old.tones.palette != tones.palette;
 }

@@ -9,6 +9,7 @@ import '../../../../core/money/money_format.dart';
 import '../../../../design/design.dart';
 import '../../../budget/application/budget_providers.dart';
 import '../../../budget/data/custom_budgets.dart';
+import '../../../budget/domain/budget_buckets.dart';
 import '../../../budget/domain/budget_spend.dart';
 import '../../../privacy/income_privacy.dart';
 import '../../domain/home_charts.dart';
@@ -419,6 +420,9 @@ final homeBudgetsProvider = Provider<List<BudgetWithSpend>>((ref) {
   ];
 }, name: 'homeBudgets');
 
+/// Home's budgets card: a half gauge with an arc per budget inside the month's
+/// total, then the budgets as rings in two groups. Money put aside
+/// (Financial Freedom, Responsibility) is green; spending is the expense colour.
 class BudgetRingsCard extends ConsumerWidget {
   const BudgetRingsCard({super.key, this.now});
 
@@ -431,27 +435,37 @@ class BudgetRingsCard extends ConsumerWidget {
     if (list.isEmpty) return const SizedBox.shrink();
     final today = now ?? DateTime.now();
     final palette = context.palette;
-    final tones = ChartTones.of(context);
-    final limit = list.fold<double>(
-      0,
-      (s, b) => s + b.budget.allocated.amount.toDouble(),
-    );
-    final spent = list.fold<double>(0, (s, b) => s + b.spent.amount.toDouble());
-    final pace = budgetPace(spent: spent, limit: limit, now: today);
-    final days = daysLeftInMonth(today);
+    final colors = _BudgetColors.of(context);
+    final aside = [
+      for (final b in list)
+        if (isPutAsideBudget(b.budget.bucket)) b,
+    ];
+    final spending = [
+      for (final b in list)
+        if (!isPutAsideBudget(b.budget.bucket)) b,
+    ];
 
-    Color? colorOf(BudgetPace p) => switch (p) {
-      BudgetPace.over => tones.over,
-      BudgetPace.fast => tones.fast,
-      BudgetPace.onTrack => null,
-    };
+    double limitOf(Iterable<BudgetWithSpend> l) =>
+        l.fold(0, (s, b) => s + b.budget.allocated.amount.toDouble());
+    double spentOf(Iterable<BudgetWithSpend> l) =>
+        l.fold(0, (s, b) => s + b.spent.amount.toDouble());
+
+    final limit = limitOf(list);
+    final spent = spentOf(list);
+    final asideDone = spentOf(aside);
+    final spendLimit = limitOf(spending);
+    final spendSpent = spentOf(spending);
+    final days = daysLeftInMonth(today);
+    // The headline pace is about spending only: putting money aside early is
+    // never "spending fast".
+    final pace = budgetPace(spent: spendSpent, limit: spendLimit, now: today);
 
     return HomeSection(
       title: 'Budgets · ${DateFormat('MMMM').format(today)}',
       onTap: () => context.push('/budget'),
       trailing: switch (pace) {
         BudgetPace.over => TonePill(
-          '${MoneyFormat.money(spent - limit)} over',
+          '${MoneyFormat.money(spendSpent - spendLimit)} over',
           HomeTone.coral,
           dot: false,
         ),
@@ -468,36 +482,96 @@ class BudgetRingsCard extends ConsumerWidget {
       },
       child: LayoutBuilder(
         builder: (context, c) {
-          final gauge = math.min(c.maxWidth, 232.0);
+          final width = math.min(c.maxWidth, 288.0);
           final cell = (c.maxWidth - AppSpacing.sm * 2) / 3;
+          final arcs = [
+            for (final b in [...aside, ...spending])
+              (
+                fraction: _fraction(b),
+                color: isPutAsideBudget(b.budget.bucket)
+                    ? colors.green
+                    : colors.red,
+                track: isPutAsideBudget(b.budget.bucket)
+                    ? colors.greenTrack
+                    : colors.redTrack,
+              ),
+          ];
+          Widget group(
+            String label,
+            List<BudgetWithSpend> l,
+            Color tone,
+          ) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.md,
+                  bottom: AppSpacing.xs,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label.toUpperCase(),
+                        style: AppTypography.caption.copyWith(
+                          color: tone,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${MoneyFormat.compact(spentOf(l))} / ${MoneyFormat.compact(limitOf(l))}',
+                      style: AppTypography.caption.copyWith(
+                        color: tone,
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Wrap(
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.md,
+                children: [
+                  for (final b in l)
+                    SizedBox(
+                      width: cell,
+                      child: _BudgetRing(b, today: today, colors: colors),
+                    ),
+                ],
+              ),
+            ],
+          );
           return Column(
             children: [
               Semantics(
                 label:
-                    'Spent ${MoneyFormat.money(spent)} of ${MoneyFormat.money(limit)}',
+                    'Put aside ${MoneyFormat.money(asideDone)}, spent ${MoneyFormat.money(spendSpent)}, ${MoneyFormat.money(spent)} of ${MoneyFormat.money(limit)} in all',
                 excludeSemantics: true,
-                child: RingGauge(
+                child: SizedBox(
                   key: const Key('home-budget-gauge'),
-                  half: true,
-                  size: gauge,
-                  stroke: 16,
-                  fraction: limit > 0 ? spent / limit : 0,
-                  color: colorOf(pace),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          MoneyFormat.compact(spent),
-                          style: AppTypography.title.copyWith(
-                            fontSize: 26,
-                            height: 1.15,
-                            color: palette.ink,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
+                  width: width,
+                  height: width / 2 + 10,
+                  child: CustomPaint(
+                    painter: _NestedArcsPainter(
+                      green: limit > 0 ? asideDone / limit : 0,
+                      red: limit > 0 ? spendSpent / limit : 0,
+                      arcs: arcs,
+                      colors: colors,
+                    ),
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Text(
+                        MoneyFormat.compact(spent),
+                        style: AppTypography.title.copyWith(
+                          fontSize: 26,
+                          height: 1.15,
+                          color: palette.ink,
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -510,26 +584,8 @@ class BudgetRingsCard extends ConsumerWidget {
                 textAlign: TextAlign.center,
                 style: AppTypography.caption.copyWith(color: palette.muted),
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.md,
-                children: [
-                  for (final b in list)
-                    SizedBox(
-                      width: cell,
-                      child: _BudgetRing(
-                        b,
-                        pace: budgetPace(
-                          spent: b.spent.amount.toDouble(),
-                          limit: b.budget.allocated.amount.toDouble(),
-                          now: today,
-                        ),
-                        color: colorOf,
-                      ),
-                    ),
-                ],
-              ),
+              if (aside.isNotEmpty) group('Put aside', aside, colors.green),
+              if (spending.isNotEmpty) group('Spending', spending, colors.red),
             ],
           );
         },
@@ -538,12 +594,136 @@ class BudgetRingsCard extends ConsumerWidget {
   }
 }
 
+double _fraction(BudgetWithSpend b) {
+  final limit = b.budget.allocated.amount.toDouble();
+  return limit > 0 ? b.spent.amount.toDouble() / limit : 0;
+}
+
+/// Green for money put aside, the expense colour for spending, and a dim
+/// track of each.
+class _BudgetColors {
+  _BudgetColors.of(BuildContext context)
+    : dark = context.palette.isDark,
+      fast = ChartTones.of(context).fast,
+      muted = context.palette.muted;
+
+  final bool dark;
+  final Color fast;
+  final Color muted;
+
+  Color get green => dark ? AppColors.mintFgDark : AppColors.mintFgLight;
+  Color get red => dark ? AppColors.coralFgDark : AppColors.coralFgLight;
+  Color get greenTrack => dark ? AppColors.mintDark : AppColors.mintLight;
+  Color get redTrack => dark ? AppColors.coralDark : AppColors.coralLight;
+  Color get pale => dark ? const Color(0xFF2E2D29) : const Color(0xFFEDE8DF);
+}
+
+/// The month's total as a thick half arc (put aside, then spent), with a thin
+/// arc per budget nested inside it. Arcs that would crowd the amount in the
+/// middle are left out; every budget still has its ring below.
+class _NestedArcsPainter extends CustomPainter {
+  _NestedArcsPainter({
+    required this.green,
+    required this.red,
+    required this.arcs,
+    required this.colors,
+  });
+
+  final double green;
+  final double red;
+  final List<({double fraction, Color color, Color track})> arcs;
+  final _BudgetColors colors;
+
+  static const _outer = 16.0;
+  static const _inner = 7.0;
+  static const _gap = 3.5;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.width / 2);
+    final outerR = (size.width - _outer) / 2;
+    Paint line(Color c, double w) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round
+      ..color = c;
+    Rect at(double r) => Rect.fromCircle(center: center, radius: r);
+    double clamp(double v) => v.isFinite ? v.clamp(0, 1).toDouble() : 0;
+
+    final g = clamp(green);
+    final r = clamp(math.min(red, 1 - g));
+    canvas.drawArc(
+      at(outerR),
+      math.pi,
+      math.pi,
+      false,
+      line(colors.pale, _outer),
+    );
+    // Red is drawn from the start and the green laid over it, so the two meet
+    // without a gap and both keep a round outer end.
+    if (g + r > 0) {
+      canvas.drawArc(
+        at(outerR),
+        math.pi,
+        math.pi * (g + r),
+        false,
+        line(r > 0 ? colors.red : colors.green, _outer),
+      );
+    }
+    if (g > 0) {
+      canvas.drawArc(
+        at(outerR),
+        math.pi,
+        math.pi * g,
+        false,
+        line(colors.green, _outer),
+      );
+    }
+
+    var radius = outerR - _outer / 2 - 6 - _inner / 2;
+    final innermost = outerR * 0.46;
+    for (final a in arcs) {
+      if (radius < innermost) break;
+      canvas.drawArc(
+        at(radius),
+        math.pi,
+        math.pi,
+        false,
+        line(a.track, _inner),
+      );
+      final f = clamp(a.fraction);
+      if (f > 0) {
+        canvas.drawArc(
+          at(radius),
+          math.pi,
+          math.pi * f,
+          false,
+          line(a.color, _inner),
+        );
+      }
+      radius -= _inner + _gap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_NestedArcsPainter old) =>
+      old.green != green ||
+      old.red != red ||
+      old.colors.dark != colors.dark ||
+      old.arcs.length != arcs.length ||
+      [
+        for (var i = 0; i < arcs.length; i++)
+          old.arcs[i].fraction != arcs[i].fraction ||
+              old.arcs[i].color != arcs[i].color,
+      ].any((changed) => changed);
+}
+
 class _BudgetRing extends ConsumerWidget {
-  const _BudgetRing(this.b, {required this.pace, required this.color});
+  const _BudgetRing(this.b, {required this.today, required this.colors});
 
   final BudgetWithSpend b;
-  final BudgetPace pace;
-  final Color? Function(BudgetPace) color;
+  final DateTime today;
+  final _BudgetColors colors;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -551,12 +731,28 @@ class _BudgetRing extends ConsumerWidget {
     final limit = b.budget.allocated.amount.toDouble();
     final spent = b.spent.amount.toDouble();
     final pct = limit > 0 ? (spent / limit * 100).round() : 0;
-    final status = switch (pace) {
-      BudgetPace.over => '${MoneyFormat.compact(spent - limit)} over',
-      BudgetPace.fast => 'Spending fast',
-      BudgetPace.onTrack => '${MoneyFormat.compact(limit - spent)} left',
-    };
-    final statusColor = color(pace);
+    final aside = isPutAsideBudget(b.budget.bucket);
+
+    // Money put aside is never "spending fast": it is done, or so much to go.
+    final (String status, Color? statusColor) = aside
+        ? (
+            spent >= limit
+                ? 'Done ✓'
+                : '${MoneyFormat.compact(limit - spent)} to go',
+            colors.green,
+          )
+        : switch (budgetPace(spent: spent, limit: limit, now: today)) {
+            BudgetPace.over => (
+              '${MoneyFormat.compact(spent - limit)} over',
+              colors.red,
+            ),
+            _ when limit > 0 && spent >= limit => ('Used up', null),
+            BudgetPace.fast => ('Going fast', colors.fast),
+            BudgetPace.onTrack => (
+              '${MoneyFormat.compact(limit - spent)} left',
+              null,
+            ),
+          };
     return Semantics(
       label:
           '${ref.bucketName(b.budget.bucket)}: ${MoneyFormat.compact(spent)} of ${MoneyFormat.compact(limit)}, $status',
@@ -567,7 +763,8 @@ class _BudgetRing extends ConsumerWidget {
             size: 64,
             stroke: 7,
             fraction: limit > 0 ? spent / limit : 0,
-            color: statusColor,
+            color: aside ? colors.green : colors.red,
+            track: aside ? colors.greenTrack : colors.redTrack,
             child: Center(
               child: Text(
                 '$pct%',

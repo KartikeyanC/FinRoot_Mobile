@@ -82,6 +82,14 @@ const List<String> kNonExpenseBuckets = [
   'Agri',
 ];
 
+/// Budgets that are money put aside rather than spent, though spending
+/// categories may feed them: Financial Freedom and the workspace's own
+/// "Responsibility". Home draws them in green, the rest in the expense colour.
+const Set<String> kPutAsideBudgets = {'financial freedom', 'responsibility'};
+
+bool isPutAsideBudget(String bucket) =>
+    kPutAsideBudgets.contains(bucket.trim().toLowerCase());
+
 bool isNonExpenseBucket(
   String bucket, [
   Map<String, String> choices = const {},

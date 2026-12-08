@@ -33,6 +33,7 @@ import '../features/insights/presentation/insights_screen.dart';
 import '../features/insurance/insurance_screen.dart';
 import '../features/investments/presentation/investments_screen.dart';
 import '../features/investments/presentation/live_prices_screen.dart';
+import '../features/investments/presentation/portfolio_allocation_screen.dart';
 import '../features/more/presentation/more_screen.dart';
 import '../features/net_worth/presentation/net_worth_screen.dart';
 import '../features/payment_capture/presentation/detected_payments_screen.dart';
@@ -101,6 +102,7 @@ class _Routes {
   static const perks = PerksScreen.route;
   static const bankSync = BankSyncScreen.route;
   static const creditScore = CreditScreen.route;
+  static const portfolioAllocation = PortfolioAllocationScreen.route;
   static const payBills = PayBillsScreen.route;
   static const split = SplitWithFriendsScreen.route;
   static const calculator = '/calculator';
@@ -328,6 +330,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: livePricesPath,
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const LivePricesScreen(),
+      ),
+      GoRoute(
+        path: _Routes.portfolioAllocation,
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const PortfolioAllocationScreen(),
       ),
       GoRoute(
         path: _Routes.netWorth,

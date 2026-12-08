@@ -149,13 +149,47 @@ void main() {
     );
     expect(find.text('Budgets · November'), findsOneWidget);
     expect(find.byKey(const Key('home-budget-gauge')), findsOneWidget);
-    expect(find.text('Spending fast'), findsWidgets); // Needs
+    expect(find.text('Going fast'), findsOneWidget); // Needs
     expect(
       find.text('${MoneyFormat.compact(650)} over'),
       findsOneWidget,
     ); // Play
     expect(find.text('${MoneyFormat.compact(2000)} left'), findsOneWidget);
     expect(find.text('116%'), findsOneWidget);
+    // No put-aside budget: only the Spending group.
+    expect(find.text('PUT ASIDE'), findsNothing);
+    expect(find.text('SPENDING'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('budgets: money put aside is green and never "spending fast"', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        BudgetRingsCard(now: DateTime(2026, 12, 8)),
+        theme: AppTheme.dark,
+        overrides: [
+          homeBudgetsProvider.overrideWithValue([
+            _jar('Food', 5000, 1000),
+            _jar('Financial Freedom', 5000, 5000),
+            _jar('Responsibility', 4000, 2840),
+            _jar('Rent', 6000, 6000),
+          ]),
+        ],
+      ),
+    );
+    expect(find.text('PUT ASIDE'), findsOneWidget);
+    expect(find.text('SPENDING'), findsOneWidget);
+    expect(find.text('Done ✓'), findsOneWidget); // Financial Freedom
+    expect(
+      find.text('${MoneyFormat.compact(1160)} to go'),
+      findsOneWidget,
+    ); // Responsibility
+    expect(find.text('Used up'), findsOneWidget); // Rent, at its limit
+    expect(find.text('${MoneyFormat.compact(4000)} left'), findsOneWidget);
+    // The pill reads spending only (Food + Rent: ₹7,000 of ₹11,000 on day 8).
+    expect(find.text('Spending fast'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -185,7 +219,10 @@ void main() {
         ),
       ),
     );
-    expect(find.textContaining(RegExp(r'₹\d'), findRichText: true), findsNothing);
+    expect(
+      find.textContaining(RegExp(r'₹\d'), findRichText: true),
+      findsNothing,
+    );
     expect(find.textContaining('% of total'), findsOneWidget);
   });
 }
